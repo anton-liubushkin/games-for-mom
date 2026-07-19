@@ -1,0 +1,62 @@
+{
+  "attackTypes": ["normal", "pierce", "siege", "magic", "chaos", "spells", "hero"],
+  "armorTypes": ["unarmored", "light", "medium", "heavy", "fortified", "hero"],
+  "multiplier": {
+    "normal": {
+      "unarmored": 1.0,
+      "light": 1.0,
+      "medium": 1.5,
+      "heavy": 1.0,
+      "fortified": 0.7,
+      "hero": 1.0
+    },
+    "pierce": {
+      "unarmored": 1.5,
+      "light": 1.0,
+      "medium": 0.75,
+      "heavy": 1.5,
+      "fortified": 0.35,
+      "hero": 0.5
+    },
+    "siege": {
+      "unarmored": 1.0,
+      "light": 1.0,
+      "medium": 0.5,
+      "heavy": 1.0,
+      "fortified": 1.5,
+      "hero": 0.5
+    },
+    "magic": {
+      "unarmored": 1.25,
+      "light": 1.25,
+      "medium": 1.0,
+      "heavy": 0.75,
+      "fortified": 0.4,
+      "hero": 0.5
+    },
+    "chaos": {
+      "unarmored": 1.0,
+      "light": 1.0,
+      "medium": 1.0,
+      "heavy": 1.0,
+      "fortified": 1.0,
+      "hero": 1.0
+    },
+    "spells": {
+      "unarmored": 1.0,
+      "light": 1.0,
+      "medium": 1.0,
+      "heavy": 1.0,
+      "fortified": 1.0,
+      "hero": 0.7
+    },
+    "hero": {
+      "unarmored": 1.0,
+      "light": 1.0,
+      "medium": 1.0,
+      "heavy": 1.0,
+      "fortified": 0.5,
+      "hero": 1.0
+    }
+  }
+}

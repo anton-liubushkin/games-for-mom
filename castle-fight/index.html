@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Castle Fight</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <section id="start-screen" class="screen active">
+      <h1 class="hero-title">Castle Fight</h1>
+      <p class="hero-sub">
+        Строй здания у своего замка. Юниты сами выходят на две дороги, сражаются и
+        штурмуют замок врага. Ты против AI — оба за Human.
+      </p>
+      <button id="btn-play" type="button">Играть</button>
+    </section>
+
+    <section id="match-screen" class="screen">
+      <div class="hud">
+        <div>
+          Золото: <strong id="hud-gold">0</strong> · Лес:
+          <strong id="hud-lumber">0</strong>
+        </div>
+        <div>
+          Твой замок: <strong id="hud-player-hp">0</strong> · Враг:
+          <strong id="hud-ai-hp">0</strong>
+        </div>
+        <div>AI: <strong id="hud-ai-name">—</strong></div>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="game" width="1200" height="640"></canvas>
+      </div>
+      <div id="build-panel" class="build-panel"></div>
+      <p class="hint">
+        Выбери здание → сетка → ЛКМ поставить · ПКМ / Esc / клик вне базы — отмена ·
+        горячие клавиши на кнопках
+      </p>
+    </section>
+
+    <section id="end-screen" class="screen">
+      <div id="end-card" class="end-card">
+        <h2 id="end-title">Конец</h2>
+        <button id="btn-rematch" type="button">Ещё раз</button>
+      </div>
+    </section>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
