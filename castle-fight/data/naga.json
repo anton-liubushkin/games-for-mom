@@ -1277,7 +1277,8 @@
           "radius": null,
           "rawDescription": "This unit's attacks can hit up to 4 enemies, dealing 25% less damage on each bounce",
           "maxTargets": 4,
-          "damageReductionPerBounce": 0.25
+          "damageReductionPerBounce": 0.25,
+          "bounceRange": 350
         },
         {
           "id": "riptide_attack",
@@ -1342,7 +1343,8 @@
           "radius": null,
           "rawDescription": "This unit's attacks can hit up to 3 enemies, dealing 30% less damage on each bounce",
           "maxTargets": 3,
-          "damageReductionPerBounce": 0.3
+          "damageReductionPerBounce": 0.3,
+          "bounceRange": 350
         }
       ],
       "icon": "assets/icons/btnwindserpent.webp",

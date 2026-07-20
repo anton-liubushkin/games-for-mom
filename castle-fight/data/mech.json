@@ -251,11 +251,11 @@
           "type": "passive",
           "target": "attack_target",
           "recipient": "attack_target",
-          "radius": 600,
+          "radius": null,
           "rawDescription": "This unit's attacks can hit up to 3 enemies, dealing 30% less damage on each bounce",
           "maxTargets": 3,
           "damageReductionPerBounce": 0.3,
-          "approximation": "CFDE's tooltip gives no explicit bounce-search radius; the tower's own 600 attack range is used as an approximation (the generic radius:null fallback only covers the frozen weapon stats a projectile carries, which drop the tower's range field, so an explicit radius is required for a ranged attacker)."
+          "bounceRange": 600
         },
         {
           "id": "chain_lightning",

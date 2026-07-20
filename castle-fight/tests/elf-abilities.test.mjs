@@ -360,8 +360,28 @@ test("Bloodthirster attacks bounce to up to 3 enemies for 30% less damage per bo
     maxHp: 100000,
   });
 
-  advance(state, 20);
+  // Primary impact should spawn a visible bounce missile before bounce damage lands.
+  let sawBounceMissile = false;
+  for (let i = 0; i < 40; i += 1) {
+    tick(state, 0.05);
+    if (
+      primary.hp < primary.maxHp &&
+      bounce.hp === bounce.maxHp &&
+      (state.projectiles?.length ?? 0) > 0
+    ) {
+      sawBounceMissile = true;
+      break;
+    }
+    if (bounce.hp < bounce.maxHp) break;
+  }
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
+  }
 
+  assert.ok(
+    sawBounceMissile,
+    "a bounce missile must fly toward the secondary target after the primary hit",
+  );
   const primaryDamage = primary.maxHp - primary.hp;
   const bounceDamage = bounce.maxHp - bounce.hp;
   assert.ok(primaryDamage > 0, "primary target takes full weapon damage");
@@ -370,6 +390,14 @@ test("Bloodthirster attacks bounce to up to 3 enemies for 30% less damage per bo
     "bounce target takes reduced damage",
   );
   assert.equal(tooFar.hp, tooFar.maxHp, "a target outside bounce range is unaffected");
+});
+
+test("Bloodthirster bouncing_attack bounceRange matches war3map.w3u ua1f", () => {
+  const unit = elf.units.find((u) => u.id === "h00U");
+  const ability = unit.abilities.find((a) => a.id === "bouncing_attack");
+  assert.equal(ability.bounceRange, 450);
+  assert.equal(ability.maxTargets, 3);
+  assert.equal(ability.damageReductionPerBounce, 0.3);
 });
 
 test("Obelisk of Light's Light Beam deals 180 spell damage and clears the target's status effects", () => {

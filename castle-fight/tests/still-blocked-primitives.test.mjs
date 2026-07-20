@@ -94,6 +94,16 @@ test("bouncingAttackParams reads tooltip text when numeric fields are absent", (
   });
   assert.equal(params.maxTargets, 4);
   assert.equal(params.damageReductionPerBounce, 0.25);
+  assert.equal(params.bounceRange, 0);
+});
+
+test("bouncingAttackParams prefers authored bounceRange from war3map ua1f", () => {
+  const params = bouncingAttackParams({
+    maxTargets: 3,
+    damageReductionPerBounce: 0.3,
+    bounceRange: 450,
+  });
+  assert.equal(params.bounceRange, 450);
 });
 
 test("Greater Elemental of Water Illusion spawns a frailer copy on hit", () => {

@@ -267,11 +267,17 @@ function skillRuntimeFor(_state, definition, idForMana = null) {
   return createSkillRuntime(definition, { initialManaFraction });
 }
 
-/** Active casts: mana/CD/target ready, then a per-cast 0..castWindupMax think delay. */
+/**
+ * Active casts: mana/CD/target ready, then a per-cast 0..castWindupMax think
+ * delay for units. Buildings fire on the first ready frame (no windup).
+ */
 function canCast(state, caster, ability, targetValid) {
+  const isBuilding = Boolean(buildingDefinition(state, caster));
   return canCastActiveAbility(caster, ability, targetValid, {
     rng: state.rng,
-    windupMax: state.castWindupMax ?? ACTIVE_CAST_WINDUP_MAX,
+    windupMax: isBuilding
+      ? 0
+      : (state.castWindupMax ?? ACTIVE_CAST_WINDUP_MAX),
   });
 }
 
@@ -6657,45 +6663,78 @@ function applyClubSwipe(state, sourceSnapshot, ability, primary = null) {
 }
 
 /**
- * Bouncing Attack (e.g. Chaos's Quill Demon): the weapon hit also strikes up
- * to maxTargets-1 additional nearby enemies, each subsequent hit reduced by
- * damageReductionPerBounce. No radius is given by the CFDE tooltip, so — like
- * cleaveAbility()'s frontal-radius fallback — bounce targets are searched
- * within the attacker's own weapon range.
+ * Bouncing Attack (war3map.w3u ua1w=mbounce): after the primary weapon hit,
+ * hop like Chain Lightning — nearest unvisited enemy within ua1f bounce
+ * range from the current victim; damage and missile land together.
+ * Falloff is udl1 (damageReductionPerBounce); max hops from utc1.
  */
 function applyBounceAttack(state, sourceSnapshot, primary, stats, weaponDamage, ability) {
-  const { maxTargets, damageReductionPerBounce: reduction } =
-    bouncingAttackParams(ability);
-  // `stats` here is the slim on-hit payload (no `.range`) — the attacker's
-  // full weapon range lives on the source snapshot's definition instead.
-  const radius = Number.isFinite(ability.radius)
-    ? scaledAoeRadius(ability.radius)
-    : effectiveRange(sourceSnapshot?.definition ?? stats, state.map?.width);
-  const candidates = nearbyUnits(state, primary.x, primary.y, radius)
-    .filter(
-      (unit) =>
-        unit.id !== primary.id &&
-        unit.side !== sourceSnapshot.side &&
-        unit.hp > 0 &&
-        dist2(primary.x, primary.y, unit.x, unit.y) <= radius,
-    )
-    .sort(
-      (a, b) =>
-        dist2(primary.x, primary.y, a.x, a.y) -
-          dist2(primary.x, primary.y, b.x, b.y) ||
-        String(a.id).localeCompare(String(b.id)),
-    );
-  let amount = weaponDamage;
-  for (let index = 0; index < maxTargets - 1 && candidates[index]; index += 1) {
-    amount *= 1 - reduction;
-    applyRawDamageToUnit(
-      state,
-      sourceSnapshot.side,
-      { ...stats, damage: amount },
-      candidates[index],
-      { skipReactive: true },
-    );
+  const {
+    maxTargets,
+    damageReductionPerBounce: reduction,
+    bounceRange: bounceRangeWu,
+  } = bouncingAttackParams(ability);
+  const bounceRange = Math.max(0, bounceRangeWu * COMBAT_RANGE_SCALE);
+  if (
+    !(weaponDamage > 0) ||
+    !primary ||
+    maxTargets <= 1 ||
+    !(bounceRange > 0)
+  ) {
+    return;
   }
+
+  const visited = new Set([primary.id]);
+  const side = sourceSnapshot.side;
+  const hopsRemaining = maxTargets - 1;
+
+  const spawnHop = (from, damage, hopsLeft) => {
+    if (hopsLeft <= 0 || !(bounceRange > 0)) return;
+    const next = nextChainLightningTarget(
+      state,
+      side,
+      from,
+      bounceRange,
+      visited,
+    );
+    if (!next) return;
+    const def = sourceSnapshot?.definition ?? stats;
+    const profile = projectileProfile(def, worldScale(state.map?.width));
+    createProjectile(
+      state,
+      { x: from.x, y: from.y },
+      { x: next.x, y: next.y },
+      side,
+      {
+        profileId: profile.profileId,
+        speed: profile.speed,
+        kind: profile.kind ?? def.attackType,
+        visual: profile.visual,
+        guidance: "home",
+        impact: "spell_payload",
+        payload: {
+          intended: { type: "unit", id: next.id },
+          onImpact: (game, projectile) => {
+            const victim = indexedUnit(game, projectile.payload.intended.id);
+            if (!victim || victim.hp <= 0) return;
+            applyRawDamageToUnit(
+              game,
+              side,
+              { ...stats, damage },
+              victim,
+              { skipReactive: true },
+            );
+            visited.add(victim.id);
+            const left = hopsLeft - 1;
+            if (left <= 0) return;
+            spawnHop(victim, damage * (1 - reduction), left);
+          },
+        },
+      },
+    );
+  };
+
+  spawnHop(primary, weaponDamage * (1 - reduction), hopsRemaining);
 }
 
 function tryReactiveOnDamaged(state, victim) {
@@ -7337,7 +7376,7 @@ function tickLayMine(state, unit, ability, dt) {
     }
   }
 
-  // Same 0..5s think-delay as unit/building actives so mine trails desync.
+  // Same 0..5s unit think-delay as other actives so mine trails desync.
   if (
     !awaitCastWindup(unit, ability.id, {
       rng: state.rng,

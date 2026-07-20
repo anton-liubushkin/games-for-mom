@@ -806,7 +806,8 @@
           "radius": null,
           "rawDescription": "This unit's attacks can hit up to 2 enemies, dealing 40% less damage on each bounce",
           "maxTargets": 2,
-          "damageReductionPerBounce": 0.4
+          "damageReductionPerBounce": 0.4,
+          "bounceRange": 400
         },
         {
           "id": "quill_aura",

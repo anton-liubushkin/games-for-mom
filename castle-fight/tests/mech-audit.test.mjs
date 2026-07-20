@@ -550,6 +550,9 @@ test("Energy Tower's Bouncing Attack hits up to 3 nearby enemies per shot", () =
   });
 
   tick(state, 0.05);
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
+  }
 
   assert.ok(primary.hp < primary.maxHp, "primary target must take damage");
   assert.ok(second.hp < second.maxHp, "Bouncing Attack must also hit a second nearby enemy");

@@ -690,7 +690,8 @@
           "radius": null,
           "rawDescription": "This unit's attacks can hit up to 3 enemies, dealing 30% less damage on each bounce",
           "maxTargets": 3,
-          "damageReductionPerBounce": 0.3
+          "damageReductionPerBounce": 0.3,
+          "bounceRange": 450
         },
         {
           "id": "faerie_fire",

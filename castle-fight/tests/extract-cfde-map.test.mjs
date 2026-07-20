@@ -143,3 +143,26 @@ test("summarizeObject keeps weapon/combat fields used by summon audits", () => {
   assert.equal(tentacle.attackDice, null);
   assert.equal(tentacle.moveSpeed, null);
 });
+
+test("summarizeObject exposes mbounce weapon fields (ua1f/udl1/utc1)", () => {
+  const bloodthirster = summarizeObject({
+    id: "h00U",
+    parentId: "hspt",
+    isCustom: true,
+    mods: {
+      unam: "Bloodthirster",
+      ua1w: "mbounce",
+      ua1f: 450,
+      udl1: 0.3,
+      utc1: 3,
+      umis: 175,
+      ua1r: 390,
+    },
+  });
+
+  assert.equal(bloodthirster.weaponType, "mbounce");
+  assert.equal(bloodthirster.bounceRange, 450);
+  assert.equal(bloodthirster.damageLossFactor, 0.3);
+  assert.equal(bloodthirster.maxBounceTargets, 3);
+  assert.equal(bloodthirster.missileSpeed, 175);
+});

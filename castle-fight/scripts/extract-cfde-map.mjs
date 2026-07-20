@@ -208,6 +208,12 @@ export function summarizeObject(obj) {
     attackRange: numField(mods, "ua1r"),
     attackType: strField(mods, "ua1t"),
     attackTargets: strField(mods, "ua1g"),
+    // Missile (Bounce) weapon fields — Bouncing Attack / Glaive, etc.
+    weaponType: strField(mods, "ua1w"),
+    bounceRange: numField(mods, "ua1f"),
+    damageLossFactor: numField(mods, "udl1"),
+    maxBounceTargets: numField(mods, "utc1"),
+    missileSpeed: numField(mods, "umis"),
     abilityIds:
       typeof mods.uabi === "string"
         ? mods.uabi.split(",").filter(Boolean)

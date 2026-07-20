@@ -335,6 +335,9 @@ test("Bouncing Attack (Glaive Thrower) chains to additional enemies at reduced d
   );
 
   tickMany(state, 10);
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
+  }
 
   const damages = foes.map((foe) => foe.maxHp - foe.hp);
   assert.ok(damages.every((d) => d > 0), "Bouncing Attack must hit up to 4 enemies");

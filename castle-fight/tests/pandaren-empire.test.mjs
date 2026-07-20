@@ -434,12 +434,16 @@ test("Jade Elder's Bouncing Glaive hits 4 enemies with 15% falloff per bounce", 
   ];
   elder.target = { type: "unit", id: "b0" };
 
-  // Stop after the first landed volley so we measure a single bounce chain.
+  // Wait for primary impact, then drain bounce missiles so falloff is measured
+  // from a single volley (not multiple AA cycles).
   let landed = false;
   for (let i = 0; i < 40 && !landed; i += 1) {
     const before = targets.map((t) => t.hp);
     tick(state, 0.05);
     landed = targets.some((t, idx) => t.hp < before[idx]);
+  }
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
   }
 
   assert.ok(landed, "expected a bouncing volley to land");

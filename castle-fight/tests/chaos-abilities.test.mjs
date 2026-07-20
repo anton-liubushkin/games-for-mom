@@ -100,6 +100,9 @@ test("Quill Demon's Bouncing Attack also hits a second nearby enemy for reduced 
   attacker.target = { type: "unit", id: primary.id };
 
   tick(state, 0.05);
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
+  }
 
   const primaryTaken = primary.maxHp - primary.hp;
   const secondTaken = second.maxHp - second.hp;

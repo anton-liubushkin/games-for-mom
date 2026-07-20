@@ -105,6 +105,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Ane2",
         "Aall",
@@ -139,6 +144,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 3,
@@ -175,6 +185,11 @@
       "attackRange": 1000,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,tree,wall,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV"
       ],
@@ -213,6 +228,11 @@
       "attackRange": 500,
       "attackType": null,
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A02L"
@@ -252,6 +272,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -281,6 +306,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -313,6 +343,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -342,6 +377,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -371,6 +411,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -400,6 +445,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -429,6 +479,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -458,6 +513,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -487,6 +547,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -516,6 +581,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -545,6 +615,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -574,6 +649,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul"
       ],
@@ -605,6 +685,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -634,6 +719,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -663,6 +753,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -692,6 +787,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -721,6 +821,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -750,6 +855,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -779,6 +889,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -808,6 +923,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul"
       ],
@@ -839,6 +959,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -868,6 +993,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -897,6 +1027,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -926,6 +1061,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aeth"
@@ -958,6 +1098,11 @@
       "attackRange": 350,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CG",
         "A003"
@@ -997,6 +1142,11 @@
       "attackRange": 400,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A00T"
@@ -1036,6 +1186,11 @@
       "attackRange": 1000,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "mbounce",
+      "bounceRange": 400,
+      "damageLossFactor": 0.30000001192092896,
+      "maxBounceTargets": 4,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 8,
@@ -1072,6 +1227,11 @@
       "attackRange": 425,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A03N",
@@ -1112,6 +1272,11 @@
       "attackRange": 460,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A07H",
@@ -1156,6 +1321,11 @@
       "attackRange": 850,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "mline",
+      "bounceRange": 0,
+      "damageLossFactor": 0,
+      "maxBounceTargets": 0,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 10,
@@ -1192,6 +1362,11 @@
       "attackRange": 400,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A03Q",
@@ -1233,6 +1408,11 @@
       "attackRange": 375,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A07P"
@@ -1272,6 +1452,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc",
@@ -1305,6 +1490,11 @@
       "attackRange": 450,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A03Q",
@@ -1347,6 +1537,11 @@
       "attackRange": 50,
       "attackType": "magic",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A07K",
@@ -1391,6 +1586,11 @@
       "attackRange": 100,
       "attackType": "magic",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A07K",
@@ -1433,6 +1633,11 @@
       "attackRange": 550,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A070",
         "A0BV",
@@ -1472,6 +1677,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07G",
         "A0BK"
@@ -1511,6 +1721,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FO",
         "Avul",
@@ -1545,6 +1760,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CF",
         "A03Q",
@@ -1590,6 +1810,11 @@
       "attackRange": 1000,
       "attackType": "chaos",
       "attackTargets": "debris,enemies,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0FV",
@@ -1630,6 +1855,11 @@
       "attackRange": 375,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A07R"
@@ -1669,6 +1899,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 1,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -1708,6 +1943,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 19,
@@ -1744,6 +1984,11 @@
       "attackRange": 99999,
       "attackType": "siege",
       "attackTargets": "ground",
+      "weaponType": "artillery",
+      "bounceRange": 60,
+      "damageLossFactor": null,
+      "maxBounceTargets": 1,
+      "missileSpeed": null,
       "abilityIds": [
         "A02K"
       ],
@@ -1782,6 +2027,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 23,
@@ -1818,6 +2068,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -1856,6 +2111,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 41,
@@ -1892,6 +2152,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07W"
       ],
@@ -1930,6 +2195,11 @@
       "attackRange": 950,
       "attackType": null,
       "attackTargets": "air,enemies,ground",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -1968,6 +2238,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -2004,6 +2279,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -2040,6 +2320,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 69,
@@ -2076,6 +2361,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A033"
       ],
@@ -2114,6 +2404,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 51,
@@ -2150,6 +2445,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -2187,6 +2487,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -2219,6 +2524,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -2256,6 +2566,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 49,
@@ -2292,6 +2607,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07V",
         "A09A"
@@ -2331,6 +2651,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 23,
@@ -2367,6 +2692,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A00M"
       ],
@@ -2405,6 +2735,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -2441,6 +2776,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 59,
@@ -2477,6 +2817,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul"
       ],
@@ -2508,6 +2853,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A00O"
       ],
@@ -2546,6 +2896,11 @@
       "attackRange": 99999,
       "attackType": "chaos",
       "attackTargets": "enemies,ground",
+      "weaponType": "normal",
+      "bounceRange": 200,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A09X"
@@ -2585,6 +2940,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -2622,6 +2982,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -2659,6 +3024,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 29,
@@ -2695,6 +3065,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 49,
@@ -2731,6 +3106,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 29,
@@ -2767,6 +3147,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 40,
@@ -2803,6 +3188,11 @@
       "attackRange": 390,
       "attackType": "magic",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "mbounce",
+      "bounceRange": 450,
+      "damageLossFactor": 0.30000001192092896,
+      "maxBounceTargets": 3,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A00W"
@@ -2842,6 +3232,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 54,
@@ -2878,6 +3273,11 @@
       "attackRange": 650,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0AH",
@@ -2924,6 +3324,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -2962,6 +3367,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 39,
@@ -2998,6 +3408,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A017"
       ],
@@ -3036,6 +3451,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A01K",
         "A09A"
@@ -3075,6 +3495,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 56,
@@ -3111,6 +3536,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 39,
@@ -3147,6 +3577,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Atol"
       ],
@@ -3185,6 +3620,11 @@
       "attackRange": 675,
       "attackType": "magic",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 5,
+      "missileSpeed": null,
       "abilityIds": [
         "A015",
         "A09A"
@@ -3224,6 +3664,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 49,
@@ -3260,6 +3705,11 @@
       "attackRange": null,
       "attackType": "magic",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A05K",
         "A01B"
@@ -3299,6 +3749,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -3336,6 +3791,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -3373,6 +3833,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -3410,6 +3875,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06E",
         "Aeth",
@@ -3447,6 +3917,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 55,
@@ -3483,6 +3958,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 45,
@@ -3519,6 +3999,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 31,
@@ -3555,6 +4040,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A01E"
@@ -3594,6 +4084,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A01J"
       ],
@@ -3632,6 +4127,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -3664,6 +4164,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Atol"
       ],
@@ -3702,6 +4207,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 23,
@@ -3738,6 +4248,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "Atol"
@@ -3777,6 +4292,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 41,
@@ -3813,6 +4333,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 57,
@@ -3849,6 +4374,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A028",
@@ -3890,6 +4420,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 45,
@@ -3926,6 +4461,11 @@
       "attackRange": 800,
       "attackType": "chaos",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 1,
+      "missileSpeed": null,
       "abilityIds": [
         "A01U",
         "A09A"
@@ -3965,6 +4505,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A01Q"
       ],
@@ -4003,6 +4548,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A01T"
@@ -4042,6 +4592,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 23,
@@ -4078,6 +4633,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -4114,6 +4674,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 73,
@@ -4150,6 +4715,11 @@
       "attackRange": 110,
       "attackType": "pierce",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07K",
         "A01O",
@@ -4190,6 +4760,11 @@
       "attackRange": 70,
       "attackType": "pierce",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 0,
@@ -4226,6 +4801,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A028",
@@ -4267,6 +4847,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A029",
@@ -4308,6 +4893,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 45,
@@ -4344,6 +4934,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 69,
@@ -4380,6 +4975,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A023"
       ],
@@ -4418,6 +5018,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A023"
       ],
@@ -4456,6 +5061,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A024",
         "A023",
@@ -4496,6 +5106,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 51,
@@ -4532,6 +5147,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 43,
@@ -4568,6 +5188,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02A"
       ],
@@ -4606,6 +5231,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 69,
@@ -4642,6 +5272,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 61,
@@ -4678,6 +5313,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 100,
@@ -4714,6 +5354,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 21,
@@ -4750,6 +5395,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0BO",
         "A07E"
@@ -4789,6 +5439,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 33,
@@ -4825,6 +5480,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0BM",
         "A07E"
@@ -4864,6 +5524,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0BS",
         "A06V"
@@ -4903,6 +5568,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -4935,6 +5605,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -4967,6 +5642,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -4999,6 +5679,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 39,
@@ -5035,6 +5720,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 75,
@@ -5071,6 +5761,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5103,6 +5798,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 51,
@@ -5139,6 +5839,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5171,6 +5876,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5203,6 +5913,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02O",
         "A02Z"
@@ -5242,6 +5957,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -5280,6 +6000,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 43,
@@ -5316,6 +6041,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5348,6 +6078,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A039"
       ],
@@ -5386,6 +6121,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5418,6 +6158,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5450,6 +6195,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 41,
@@ -5486,6 +6236,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -5518,6 +6273,11 @@
       "attackRange": 30,
       "attackType": "normal",
       "attackTargets": "debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FH",
         "A0F5",
@@ -5559,6 +6319,11 @@
       "attackRange": 30,
       "attackType": "normal",
       "attackTargets": "debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FI",
         "A0F5",
@@ -5600,6 +6365,11 @@
       "attackRange": 30,
       "attackType": "normal",
       "attackTargets": "debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FJ",
         "A0F5",
@@ -5643,6 +6413,11 @@
       "attackRange": 400,
       "attackType": "chaos",
       "attackTargets": "air,debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5",
         "A0E0"
@@ -5682,6 +6457,11 @@
       "attackRange": 450,
       "attackType": "chaos",
       "attackTargets": "air,debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5",
         "A0E0",
@@ -5722,6 +6502,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 89,
@@ -5758,6 +6543,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02Y"
       ],
@@ -5796,6 +6586,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Asud",
         "Avul"
@@ -5828,6 +6623,11 @@
       "attackRange": 10,
       "attackType": "siege",
       "attackTargets": "debris,enemies,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5",
         "A03Q",
@@ -5869,6 +6669,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A036"
       ],
@@ -5907,6 +6712,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A037"
       ],
@@ -5945,6 +6755,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 49,
@@ -5981,6 +6796,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 104,
@@ -6017,6 +6837,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 54,
@@ -6053,6 +6878,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A00U",
         "A03G"
@@ -6092,6 +6922,11 @@
       "attackRange": null,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FK",
         "A03K",
@@ -6134,6 +6969,11 @@
       "attackRange": null,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FK",
         "A03K",
@@ -6178,6 +7018,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 69,
@@ -6214,6 +7059,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -6252,6 +7102,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 82,
@@ -6288,6 +7143,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -6326,6 +7186,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -6358,6 +7223,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 55,
@@ -6394,6 +7264,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 64,
@@ -6430,6 +7305,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -6466,6 +7346,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A04L"
       ],
@@ -6504,6 +7389,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 84,
@@ -6540,6 +7430,11 @@
       "attackRange": 10,
       "attackType": "siege",
       "attackTargets": "debris,enemies,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5",
         "A03Q",
@@ -6581,6 +7476,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A04I"
@@ -6620,6 +7520,11 @@
       "attackRange": 350,
       "attackType": "magic",
       "attackTargets": "air,debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV",
         "A0F5",
@@ -6663,6 +7568,11 @@
       "attackRange": 750,
       "attackType": null,
       "attackTargets": "air,enemies,ground",
+      "weaponType": "msplash",
+      "bounceRange": 35,
+      "damageLossFactor": null,
+      "maxBounceTargets": 1,
+      "missileSpeed": null,
       "abilityIds": [
         "A03Y",
         "A09A"
@@ -6702,6 +7612,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": "air,debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV",
         "A0F5",
@@ -6745,6 +7660,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E",
         "A04C",
@@ -6785,6 +7705,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 54,
@@ -6821,6 +7746,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 31,
@@ -6857,6 +7787,11 @@
       "attackRange": 500,
       "attackType": "magic",
       "attackTargets": "air,debris,enemies,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV",
         "A0AH",
@@ -6900,6 +7835,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 103,
@@ -6936,6 +7876,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -6974,6 +7919,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7012,6 +7962,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7050,6 +8005,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7088,6 +8048,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7126,6 +8091,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7164,6 +8134,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -7200,6 +8175,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7238,6 +8218,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7276,6 +8261,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7314,6 +8304,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06P"
       ],
@@ -7352,6 +8347,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A04J"
       ],
@@ -7390,6 +8390,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 22,
@@ -7426,6 +8431,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7464,6 +8474,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 75,
@@ -7500,6 +8515,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7538,6 +8558,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DS"
       ],
@@ -7576,6 +8601,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 155,
@@ -7612,6 +8642,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 47,
@@ -7648,6 +8683,11 @@
       "attackRange": 30000,
       "attackType": "chaos",
       "attackTargets": "structure,enemy",
+      "weaponType": "msplash",
+      "bounceRange": 25,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A04F",
         "Aloc",
@@ -7681,6 +8721,11 @@
       "attackRange": 30000,
       "attackType": "chaos",
       "attackTargets": "structure,enemy",
+      "weaponType": "msplash",
+      "bounceRange": 200,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A04K",
         "Aloc",
@@ -7714,6 +8759,11 @@
       "attackRange": 520,
       "attackType": "chaos",
       "attackTargets": "ground,structure,item,air,debris,ward",
+      "weaponType": "msplash",
+      "bounceRange": 50,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A04N"
       ],
@@ -7752,6 +8802,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -7785,6 +8840,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E",
         "A057"
@@ -7824,6 +8884,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 37,
@@ -7860,6 +8925,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A051"
       ],
@@ -7898,6 +8968,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 75,
@@ -7934,6 +9009,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 46,
@@ -7970,6 +9050,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 89,
@@ -8006,6 +9091,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 59,
@@ -8042,6 +9132,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A04U"
       ],
@@ -8080,6 +9175,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 47,
@@ -8116,6 +9216,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02C",
         "A06V"
@@ -8155,6 +9260,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -8193,6 +9303,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -8229,6 +9344,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E",
         "A04M"
@@ -8268,6 +9388,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -8300,6 +9425,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8332,6 +9462,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 43,
@@ -8368,6 +9503,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8400,6 +9540,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -8437,6 +9582,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8469,6 +9619,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8501,6 +9656,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 97,
@@ -8537,6 +9697,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -8575,6 +9740,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A05U"
       ],
@@ -8613,6 +9783,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8645,6 +9820,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8677,6 +9857,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A06A"
@@ -8716,6 +9901,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "artillery",
+      "bounceRange": 20,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -8748,6 +9938,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -8780,6 +9975,11 @@
       "attackRange": 800,
       "attackType": null,
       "attackTargets": "air",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV",
         "A06F"
@@ -8819,6 +10019,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 63,
@@ -8855,6 +10060,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 55,
@@ -8891,6 +10101,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -8929,6 +10144,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A06M"
@@ -8968,6 +10188,11 @@
       "attackRange": 110,
       "attackType": "pierce",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07K",
         "A06O",
@@ -9009,6 +10234,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E",
         "A06R"
@@ -9048,6 +10278,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -9086,6 +10321,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9118,6 +10358,11 @@
       "attackRange": 600,
       "attackType": "chaos",
       "attackTargets": "ground,enemies,air",
+      "weaponType": "mbounce",
+      "bounceRange": 600,
+      "damageLossFactor": 0.30000001192092896,
+      "maxBounceTargets": 3,
+      "missileSpeed": null,
       "abilityIds": [
         "A03Q",
         "A09U",
@@ -9159,6 +10404,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 39,
@@ -9195,6 +10445,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9227,6 +10482,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9259,6 +10519,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9291,6 +10556,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9323,6 +10593,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09O"
       ],
@@ -9361,6 +10636,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9393,6 +10673,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -9431,6 +10716,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 74,
@@ -9467,6 +10757,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -9505,6 +10800,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9537,6 +10837,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -9575,6 +10880,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9607,6 +10917,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 67,
@@ -9643,6 +10958,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DV",
         "A07E"
@@ -9682,6 +11002,11 @@
       "attackRange": 900,
       "attackType": "chaos",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 1,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -9720,6 +11045,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0EK",
         "A07E"
@@ -9759,6 +11089,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0ET",
         "A06V"
@@ -9798,6 +11133,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9830,6 +11170,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9862,6 +11207,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9894,6 +11244,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9926,6 +11281,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -9958,6 +11318,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -9996,6 +11361,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -10028,6 +11398,11 @@
       "attackRange": 30,
       "attackType": "spells",
       "attackTargets": "air,enemies,ground",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "ACmi",
         "Awha",
@@ -10071,6 +11446,11 @@
       "attackRange": 99999,
       "attackType": "chaos",
       "attackTargets": "structure,enemy",
+      "weaponType": null,
+      "bounceRange": 25,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul",
@@ -10105,6 +11485,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -10143,6 +11528,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0FG",
         "A07E"
@@ -10182,6 +11572,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0EI",
         "A07E"
@@ -10221,6 +11616,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -10253,6 +11653,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A05U"
       ],
@@ -10291,6 +11696,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 33,
@@ -10327,6 +11737,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09N"
       ],
@@ -10365,6 +11780,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A072"
       ],
@@ -10403,6 +11823,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -10441,6 +11866,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Ane2",
         "Aall",
@@ -10474,6 +11904,11 @@
       "attackRange": 800,
       "attackType": "chaos",
       "attackTargets": "ground",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -10506,6 +11941,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 69,
@@ -10542,6 +11982,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -10579,6 +12024,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09I"
       ],
@@ -10617,6 +12067,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09J"
       ],
@@ -10655,6 +12110,11 @@
       "attackRange": 400,
       "attackType": "normal",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09Z"
       ],
@@ -10693,6 +12153,11 @@
       "attackRange": 375,
       "attackType": "normal",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0FK",
         "A0A0"
@@ -10732,6 +12197,11 @@
       "attackRange": 100,
       "attackType": "normal",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03U",
         "A0A0",
@@ -10772,6 +12242,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -10804,6 +12279,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -10836,6 +12316,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -10868,6 +12353,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 61,
@@ -10904,6 +12394,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 150,
@@ -10940,6 +12435,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 69,
@@ -10976,6 +12476,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 43,
@@ -11012,6 +12517,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -11050,6 +12560,11 @@
       "attackRange": 850,
       "attackType": "magic",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 1,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E",
         "A07Z",
@@ -11090,6 +12605,11 @@
       "attackRange": null,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0I0",
         "A070",
@@ -11135,6 +12655,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -11172,6 +12697,11 @@
       "attackRange": 800,
       "attackType": "unknown",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 1,
+      "missileSpeed": null,
       "abilityIds": [
         "A0D9",
         "A0EX",
@@ -11212,6 +12742,11 @@
       "attackRange": 500,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0A7",
@@ -11252,6 +12787,11 @@
       "attackRange": 550,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A013",
         "A010",
@@ -11293,6 +12833,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -11331,6 +12876,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A08E",
         "A07E"
@@ -11370,6 +12920,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A07U",
@@ -11410,6 +12965,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -11448,6 +13008,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -11486,6 +13051,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -11524,6 +13094,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -11562,6 +13137,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -11600,6 +13180,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -11637,6 +13222,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -11669,6 +13259,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -11701,6 +13296,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -11733,6 +13333,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -11765,6 +13370,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -11798,6 +13408,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -11831,6 +13446,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -11863,6 +13483,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -11896,6 +13521,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -11928,6 +13558,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -11961,6 +13596,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -11994,6 +13634,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12026,6 +13671,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12059,6 +13709,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12091,6 +13746,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12123,6 +13783,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A08B",
         "A07E"
@@ -12162,6 +13827,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12194,6 +13864,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12226,6 +13901,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12258,6 +13938,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12291,6 +13976,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A081",
         "A080",
@@ -12325,6 +14015,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12358,6 +14053,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12391,6 +14091,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -12429,6 +14134,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -12467,6 +14177,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12499,6 +14214,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12531,6 +14251,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12563,6 +14288,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A08N"
       ],
@@ -12601,6 +14331,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12633,6 +14368,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12665,6 +14405,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12697,6 +14442,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A07E"
@@ -12736,6 +14486,11 @@
       "attackRange": 400,
       "attackType": "normal",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09Z",
         "A09F"
@@ -12775,6 +14530,11 @@
       "attackRange": 550,
       "attackType": "chaos",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "artillery",
+      "bounceRange": 40,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09Y"
       ],
@@ -12813,6 +14573,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12846,6 +14611,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -12884,6 +14654,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -12916,6 +14691,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12949,6 +14729,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -12982,6 +14767,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -13015,6 +14805,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13047,6 +14842,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -13085,6 +14885,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -13123,6 +14928,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -13161,6 +14971,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13193,6 +15008,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -13231,6 +15051,11 @@
       "attackRange": 800,
       "attackType": "chaos",
       "attackTargets": "ground",
+      "weaponType": "artillery",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -13263,6 +15088,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13295,6 +15125,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13327,6 +15162,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -13365,6 +15205,11 @@
       "attackRange": 800,
       "attackType": "chaos",
       "attackTargets": "ground",
+      "weaponType": "artillery",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Avul"
@@ -13397,6 +15242,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13429,6 +15279,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E",
         "A09A"
@@ -13468,6 +15323,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13500,6 +15360,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13532,6 +15397,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Asud",
         "Avul"
@@ -13564,6 +15434,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 71,
@@ -13600,6 +15475,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A07E",
@@ -13640,6 +15520,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -13673,6 +15558,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -13705,6 +15595,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07E"
       ],
@@ -13743,6 +15638,11 @@
       "attackRange": 550,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "msplash",
+      "bounceRange": 50,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV",
         "A06G",
@@ -13783,6 +15683,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -13819,6 +15724,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -13855,6 +15765,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -13891,6 +15806,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 99,
@@ -13927,6 +15847,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": "air,debris,ground,item,structure,tree,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A012"
       ],
@@ -13965,6 +15890,11 @@
       "attackRange": 400,
       "attackType": null,
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 10,
@@ -14001,6 +15931,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A009"
       ],
@@ -14039,6 +15974,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09H"
       ],
@@ -14077,6 +16017,11 @@
       "attackRange": 325,
       "attackType": "normal",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A00C"
       ],
@@ -14115,6 +16060,11 @@
       "attackRange": 160,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0EZ",
         "A0CV",
@@ -14156,6 +16106,11 @@
       "attackRange": 100,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0FK",
         "A0AL",
@@ -14197,6 +16152,11 @@
       "attackRange": 550,
       "attackType": "siege",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A068",
         "A01C"
@@ -14236,6 +16196,11 @@
       "attackRange": 360,
       "attackType": "magic",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A01G"
@@ -14275,6 +16240,11 @@
       "attackRange": null,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A05W"
       ],
@@ -14313,6 +16283,11 @@
       "attackRange": 275,
       "attackType": null,
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV"
       ],
@@ -14344,6 +16319,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A01L"
       ],
@@ -14375,6 +16355,11 @@
       "attackRange": null,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A00D"
       ],
@@ -14413,6 +16398,11 @@
       "attackRange": 350,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 1,
@@ -14449,6 +16439,11 @@
       "attackRange": 120,
       "attackType": "siege",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A01R",
         "A01S"
@@ -14488,6 +16483,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 50,
       "abilityIds": [
         "Aeth",
         "Awan"
@@ -14520,6 +16520,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 50,
       "abilityIds": [],
       "bounty": null
     },
@@ -14549,6 +16554,11 @@
       "attackRange": 420,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": "mbounce",
+      "bounceRange": 350,
+      "damageLossFactor": 0.30000001192092896,
+      "maxBounceTargets": 3,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 6,
@@ -14585,6 +16595,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09H",
         "A00D"
@@ -14624,6 +16639,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09H",
         "A060",
@@ -14666,6 +16686,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0H0",
         "A09H",
@@ -14710,6 +16735,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07J"
       ],
@@ -14748,6 +16778,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -14784,6 +16819,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -14820,6 +16860,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -14856,6 +16901,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -14892,6 +16942,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -14928,6 +16983,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -14964,6 +17024,11 @@
       "attackRange": 400,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A02U",
@@ -15004,6 +17069,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09H"
       ],
@@ -15042,6 +17112,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0AO",
         "A09H"
@@ -15074,6 +17149,11 @@
       "attackRange": 300,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07K",
         "A02I"
@@ -15113,6 +17193,11 @@
       "attackRange": 90,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A07G",
         "A02R",
@@ -15153,6 +17238,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A00D",
         "A02X"
@@ -15192,6 +17282,11 @@
       "attackRange": 120,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0AN",
         "A05Y",
@@ -15233,6 +17328,11 @@
       "attackRange": null,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03V",
         "A00D",
@@ -15274,6 +17374,11 @@
       "attackRange": 250,
       "attackType": "chaos",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": 40,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03Y"
       ],
@@ -15312,6 +17417,11 @@
       "attackRange": 380,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03X"
       ],
@@ -15350,6 +17460,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A059"
       ],
@@ -15388,6 +17503,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A05A",
         "A05C"
@@ -15427,6 +17547,11 @@
       "attackRange": 450,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": 0.20000000298023224,
+      "maxBounceTargets": 3,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A04A",
@@ -15469,6 +17594,11 @@
       "attackRange": 350,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A049",
@@ -15502,6 +17632,11 @@
       "attackRange": 128,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A05E",
         "A04E",
@@ -15542,6 +17677,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A062"
       ],
@@ -15580,6 +17720,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A063",
         "A00D"
@@ -15619,6 +17764,11 @@
       "attackRange": 380,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "ANic",
@@ -15659,6 +17809,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A058",
@@ -15700,6 +17855,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": "ground,structure,item,air,debris,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A069",
         "A053"
@@ -15739,6 +17899,11 @@
       "attackRange": 120,
       "attackType": "hero",
       "attackTargets": "ground,structure,item,debris,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A08H",
         "A07G",
@@ -15779,6 +17944,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": "ground,structure,item,air,debris,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A04Z"
       ],
@@ -15817,6 +17987,11 @@
       "attackRange": null,
       "attackType": "siege",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A04W",
         "A04Y"
@@ -15856,6 +18031,11 @@
       "attackRange": null,
       "attackType": "siege",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": 0,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A04V"
       ],
@@ -15894,6 +18074,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A04T"
       ],
@@ -15925,6 +18110,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A067",
         "A00D",
@@ -15965,6 +18155,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A04P"
       ],
@@ -15996,6 +18191,11 @@
       "attackRange": 800,
       "attackType": "chaos",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "msplash",
+      "bounceRange": 80,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -16034,6 +18234,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A05Q",
         "A05P"
@@ -16073,6 +18278,11 @@
       "attackRange": 350,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV",
         "A03P",
@@ -16113,6 +18323,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A019",
         "A066"
@@ -16145,6 +18360,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0AQ",
         "A0AR",
@@ -16186,6 +18406,11 @@
       "attackRange": 325,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07K",
         "A06I",
@@ -16226,6 +18451,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "msplash",
+      "bounceRange": 10,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0AH",
         "A070",
@@ -16270,6 +18500,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "msplash",
+      "bounceRange": 10,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A07H",
         "A07G",
@@ -16311,6 +18546,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": "msplash",
+      "bounceRange": 10,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A00C"
       ],
@@ -16349,6 +18589,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": null
     },
@@ -16378,6 +18623,11 @@
       "attackRange": 80,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A00J",
         "A09C",
@@ -16419,6 +18669,11 @@
       "attackRange": 500,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "Aeth",
         "A07M",
@@ -16454,6 +18709,11 @@
       "attackRange": 50,
       "attackType": "chaos",
       "attackTargets": "ground,structure,debris,item,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A099",
@@ -16494,6 +18754,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0AS",
         "A0AU",
@@ -16536,6 +18801,11 @@
       "attackRange": null,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A093",
         "A091",
@@ -16576,6 +18846,11 @@
       "attackRange": 450,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A08V"
       ],
@@ -16614,6 +18889,11 @@
       "attackRange": null,
       "attackType": "pierce",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03U",
         "A07M",
@@ -16657,6 +18937,11 @@
       "attackRange": 100,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03U",
         "A07M",
@@ -16700,6 +18985,11 @@
       "attackRange": 120,
       "attackType": "hero",
       "attackTargets": "debris,ground,item,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A08H",
         "A07G",
@@ -16740,6 +19030,11 @@
       "attackRange": 450,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A08I",
@@ -16780,6 +19075,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A08J",
         "A03P"
@@ -16819,6 +19119,11 @@
       "attackRange": null,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A06V",
         "A07H",
@@ -16862,6 +19167,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "A097",
@@ -16895,6 +19205,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0C0"
@@ -16934,6 +19249,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0AH",
         "A070",
@@ -16979,6 +19299,11 @@
       "attackRange": 450,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0C2",
@@ -17019,6 +19344,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0C4",
         "A0C5",
@@ -17061,6 +19391,11 @@
       "attackRange": 250,
       "attackType": "chaos",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "msplash",
+      "bounceRange": 50,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03Q"
       ],
@@ -17099,6 +19434,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A03Q",
         "A0C4",
@@ -17142,6 +19482,11 @@
       "attackRange": 800,
       "attackType": "chaos",
       "attackTargets": "enemies",
+      "weaponType": "msplash",
+      "bounceRange": 80,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 19,
@@ -17178,6 +19523,11 @@
       "attackRange": 700,
       "attackType": "siege",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "msplash",
+      "bounceRange": 75,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0BN",
         "A09A"
@@ -17217,6 +19567,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "A0CE",
@@ -17252,6 +19607,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "A0CE",
@@ -17286,6 +19646,11 @@
       "attackRange": 550,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A070",
         "A06V",
@@ -17331,6 +19696,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A05U"
       ],
@@ -17362,6 +19732,11 @@
       "attackRange": 400,
       "attackType": null,
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0FL",
         "A07H",
@@ -17405,6 +19780,11 @@
       "attackRange": 50,
       "attackType": "hero",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "instant",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 2,
+      "missileSpeed": 175,
       "abilityIds": [
         "A06V",
         "A07H",
@@ -17446,6 +19826,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "instant",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0FO",
         "A06V",
@@ -17492,6 +19877,11 @@
       "attackRange": 500,
       "attackType": "chaos",
       "attackTargets": "air,debris,enemies,ground,item,structure,ward",
+      "weaponType": "msplash",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0FU",
         "A0FO",
@@ -17538,6 +19928,11 @@
       "attackRange": 900,
       "attackType": "normal",
       "attackTargets": "air",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A020",
         "A09A"
@@ -17577,6 +19972,11 @@
       "attackRange": 1000,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,tree,wall,ward",
+      "weaponType": null,
+      "bounceRange": 60,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A02J"
@@ -17616,6 +20016,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 3,
@@ -17652,6 +20057,11 @@
       "attackRange": 350,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A02M"
@@ -17691,6 +20101,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A02V"
       ],
@@ -17729,6 +20144,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A02W",
         "A02P"
@@ -17768,6 +20188,11 @@
       "attackRange": 200,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A034"
       ],
@@ -17806,6 +20231,11 @@
       "attackRange": 100,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 7,
@@ -17842,6 +20272,11 @@
       "attackRange": 200,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A035"
       ],
@@ -17880,6 +20315,11 @@
       "attackRange": 430,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A038"
       ],
@@ -17918,6 +20358,11 @@
       "attackRange": 370,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A03C",
@@ -17959,6 +20404,11 @@
       "attackRange": 200,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A08P",
         "A08O"
@@ -17998,6 +20448,11 @@
       "attackRange": 400,
       "attackType": "pierce",
       "attackTargets": "air,enemies,structure",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5"
       ],
@@ -18036,6 +20491,11 @@
       "attackRange": 450,
       "attackType": "pierce",
       "attackTargets": "air,enemies",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5",
         "A0E5",
@@ -18076,6 +20536,11 @@
       "attackRange": 450,
       "attackType": "pierce",
       "attackTargets": "air,enemies",
+      "weaponType": "msplash",
+      "bounceRange": 250,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0F5",
         "A0C5",
@@ -18119,6 +20584,11 @@
       "attackRange": 450,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0A6"
@@ -18158,6 +20628,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02E",
         "Aloc",
@@ -18191,6 +20666,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02E",
         "Aloc",
@@ -18224,6 +20704,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A02E",
         "Aloc",
@@ -18257,6 +20742,11 @@
       "attackRange": 325,
       "attackType": "normal",
       "attackTargets": "ground,structure,item,air,debris,ward",
+      "weaponType": null,
+      "bounceRange": 40,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A064"
       ],
@@ -18295,6 +20785,11 @@
       "attackRange": 350,
       "attackType": "magic",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A01N",
         "A01M"
@@ -18334,6 +20829,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 1,
@@ -18370,6 +20870,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": "mbounce",
+      "bounceRange": 450,
+      "damageLossFactor": 0.25,
+      "maxBounceTargets": 3,
+      "missileSpeed": null,
       "abilityIds": [
         "A0CV"
       ],
@@ -18408,6 +20913,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -18437,6 +20947,11 @@
       "attackRange": 380,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A01Y"
@@ -18476,6 +20991,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -18513,6 +21033,11 @@
       "attackRange": null,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A05T",
         "A05S",
@@ -18553,6 +21078,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -18582,6 +21112,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": "ground,structure,debris,air,item,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A05O",
@@ -18623,6 +21158,11 @@
       "attackRange": 400,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 1,
@@ -18659,6 +21199,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A065",
         "A01A"
@@ -18698,6 +21243,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0DZ",
         "A0CL"
@@ -18730,6 +21280,11 @@
       "attackRange": 500,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A06V",
@@ -18776,6 +21331,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -18805,6 +21365,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A0DZ",
@@ -18838,6 +21403,11 @@
       "attackRange": 340,
       "attackType": null,
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "mbounce",
+      "bounceRange": 400,
+      "damageLossFactor": 0.4000000059604645,
+      "maxBounceTargets": 2,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A05V"
@@ -18877,6 +21447,11 @@
       "attackRange": 70,
       "attackType": "chaos",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "mline",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09D"
       ],
@@ -18915,6 +21490,11 @@
       "attackRange": 70,
       "attackType": "chaos",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "mline",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV"
       ],
@@ -18953,6 +21533,11 @@
       "attackRange": 70,
       "attackType": "chaos",
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": "mline",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A09D"
       ],
@@ -18991,6 +21576,11 @@
       "attackRange": 1100,
       "attackType": "siege",
       "attackTargets": "debris,ground,item,structure,tree,wall,ward",
+      "weaponType": "artillery",
+      "bounceRange": 40,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0FZ"
@@ -19030,6 +21620,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 39,
@@ -19066,6 +21661,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -19103,6 +21703,11 @@
       "attackRange": 68,
       "attackType": null,
       "attackTargets": "enemies,ground,structure",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0G6"
       ],
@@ -19141,6 +21746,11 @@
       "attackRange": 64,
       "attackType": null,
       "attackTargets": "enemies,ground,structure",
+      "weaponType": "normal",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0GL",
         "A0G7"
@@ -19180,6 +21790,11 @@
       "attackRange": 360,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0G2",
@@ -19220,6 +21835,11 @@
       "attackRange": 385,
       "attackType": "normal",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0HL",
@@ -19261,6 +21881,11 @@
       "attackRange": 625,
       "attackType": "hero",
       "attackTargets": "ground,structure,debris,air,item,ward",
+      "weaponType": "msplash",
+      "bounceRange": 50,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A070",
         "A0H3",
@@ -19303,6 +21928,11 @@
       "attackRange": 280,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0G3"
       ],
@@ -19341,6 +21971,11 @@
       "attackRange": 320,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,ward",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0G9",
         "A0G5",
@@ -19382,6 +22017,11 @@
       "attackRange": 60,
       "attackType": "siege",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0J6",
         "A05K",
@@ -19422,6 +22062,11 @@
       "attackRange": 80,
       "attackType": "siege",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0J7",
         "A0GR",
@@ -19464,6 +22109,11 @@
       "attackRange": 375,
       "attackType": "magic",
       "attackTargets": "enemies,structure,ground",
+      "weaponType": "msplash",
+      "bounceRange": 72,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0HQ",
@@ -19505,6 +22155,11 @@
       "attackRange": 325,
       "attackType": "magic",
       "attackTargets": "enemies,ground,structure",
+      "weaponType": "msplash",
+      "bounceRange": 50,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0G8"
@@ -19544,6 +22199,11 @@
       "attackRange": 430,
       "attackType": null,
       "attackTargets": "air,enemies,structure,ground",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0HX",
         "A0H0"
@@ -19583,6 +22243,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0GE",
         "A07E"
@@ -19622,6 +22287,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0GF",
         "A07E"
@@ -19661,6 +22331,11 @@
       "attackRange": 800,
       "attackType": null,
       "attackTargets": "air,enemies,ground",
+      "weaponType": "aline",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -19699,6 +22374,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 29,
@@ -19735,6 +22415,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 54,
@@ -19771,6 +22456,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -19807,6 +22497,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -19843,6 +22538,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 54,
@@ -19879,6 +22579,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V"
       ],
@@ -19917,6 +22622,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -19953,6 +22663,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -19989,6 +22704,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 39,
@@ -20025,6 +22745,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 54,
@@ -20061,6 +22786,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -20097,6 +22827,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": 0,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A0GK"
@@ -20136,6 +22871,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 44,
@@ -20172,6 +22912,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc"
@@ -20204,6 +22949,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Arav",
         "Avul",
@@ -20237,6 +22987,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 522,
       "abilityIds": [
         "A0GI",
         "A0H5",
@@ -20271,6 +23026,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20308,6 +23068,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20345,6 +23110,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20382,6 +23152,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20419,6 +23194,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20456,6 +23236,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20493,6 +23278,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20530,6 +23320,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20567,6 +23362,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06E",
         "Aeth",
@@ -20604,6 +23404,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20641,6 +23446,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20678,6 +23488,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20715,6 +23530,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20752,6 +23572,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -20789,6 +23614,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Ane2",
         "Aall",
@@ -20822,6 +23652,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Ane2",
         "Aall",
@@ -20855,6 +23690,11 @@
       "attackRange": 120,
       "attackType": null,
       "attackTargets": "air,debris,enemies,ground,structure",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -20884,6 +23724,11 @@
       "attackRange": null,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 1,
@@ -20920,6 +23765,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -20956,6 +23806,11 @@
       "attackRange": 350,
       "attackType": "magic",
       "attackTargets": "air,enemies,ground,structure",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0GN"
       ],
@@ -20994,6 +23849,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aeth",
         "A06E",
@@ -21031,6 +23891,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -21067,6 +23932,11 @@
       "attackRange": 60,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0G3",
         "A0GS",
@@ -21107,6 +23977,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -21143,6 +24018,11 @@
       "attackRange": 180,
       "attackType": "magic",
       "attackTargets": "air,enemies,ground,structure",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0H4"
       ],
@@ -21181,6 +24061,11 @@
       "attackRange": 90,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0HG",
         "A0HF",
@@ -21222,6 +24107,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -21258,6 +24148,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -21294,6 +24189,11 @@
       "attackRange": 360,
       "attackType": "normal",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "mbounce",
+      "bounceRange": 550,
+      "damageLossFactor": 0.15000000596046448,
+      "maxBounceTargets": 4,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0H2"
       ],
@@ -21332,6 +24232,11 @@
       "attackRange": 800,
       "attackType": "magic",
       "attackTargets": "enemies",
+      "weaponType": "msplash",
+      "bounceRange": 175,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -21370,6 +24275,11 @@
       "attackRange": 380,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0CV",
         "A0GT"
@@ -21409,6 +24319,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 33,
@@ -21445,6 +24360,11 @@
       "attackRange": 1000,
       "attackType": null,
       "attackTargets": "debris,ground,item,structure,tree,wall,ward",
+      "weaponType": null,
+      "bounceRange": 70,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0H9"
       ],
@@ -21483,6 +24403,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -21519,6 +24444,11 @@
       "attackRange": 60,
       "attackType": "hero",
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0HF",
         "A0HC",
@@ -21564,6 +24494,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 24,
@@ -21600,6 +24535,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0GW"
       ],
@@ -21638,6 +24578,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 34,
@@ -21674,6 +24619,11 @@
       "attackRange": 530,
       "attackType": "magic",
       "attackTargets": "air,debris,ground,item,structure,ward",
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0GV",
         "A0GZ"
@@ -21713,6 +24663,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0H6"
       ],
@@ -21751,6 +24706,11 @@
       "attackRange": 20000,
       "attackType": "chaos",
       "attackTargets": "air,enemies,ground",
+      "weaponType": "artillery",
+      "bounceRange": 250,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -21789,6 +24749,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "A0HD"
@@ -21821,6 +24786,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 32,
@@ -21857,6 +24827,11 @@
       "attackRange": 350,
       "attackType": "magic",
       "attackTargets": "air,enemies,ground,structure",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": 175,
       "abilityIds": [
         "A0GN"
       ],
@@ -21895,6 +24870,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0HN"
       ],
@@ -21933,6 +24913,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A0HO",
         "AM0z"
@@ -21972,6 +24957,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A032"
@@ -22011,6 +25001,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A0HT"
@@ -22050,6 +25045,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A06V",
         "A0HS"
@@ -22089,6 +25089,11 @@
       "attackRange": 520,
       "attackType": "magic",
       "attackTargets": null,
+      "weaponType": "mbounce",
+      "bounceRange": 350,
+      "damageLossFactor": 0.25,
+      "maxBounceTargets": 4,
+      "missileSpeed": 175,
       "abilityIds": [],
       "bounty": {
         "base": 10,
@@ -22125,6 +25130,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": {
         "base": 45,
@@ -22161,6 +25171,11 @@
       "attackRange": 550,
       "attackType": "chaos",
       "attackTargets": null,
+      "weaponType": "missile",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [],
       "bounty": null
     },
@@ -22190,6 +25205,11 @@
       "attackRange": 900,
       "attackType": null,
       "attackTargets": "air,enemies,ground",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A"
       ],
@@ -22228,6 +25248,11 @@
       "attackRange": 900,
       "attackType": null,
       "attackTargets": "air,enemies,ground",
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "A09A",
         "AM03"
@@ -22267,6 +25292,11 @@
       "attackRange": 2147483647,
       "attackType": "unknown",
       "attackTargets": "air,debris,ground,invulnerable,item,structure,vulnerable,ward",
+      "weaponType": "instant",
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Avul",
         "Aloc",
@@ -22300,6 +25330,11 @@
       "attackRange": null,
       "attackType": null,
       "attackTargets": null,
+      "weaponType": null,
+      "bounceRange": null,
+      "damageLossFactor": null,
+      "maxBounceTargets": null,
+      "missileSpeed": null,
       "abilityIds": [
         "Aloc",
         "Agho"

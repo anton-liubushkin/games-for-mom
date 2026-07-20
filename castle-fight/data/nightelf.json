@@ -918,7 +918,8 @@
           "radius": null,
           "rawDescription": "This unit's attacks can hit up to 4 enemies, dealing 30% less damage on each bounce",
           "maxTargets": 4,
-          "damageReductionPerBounce": 0.3
+          "damageReductionPerBounce": 0.3,
+          "bounceRange": 400
         }
       ],
       "icon": "assets/icons/btnglaivethrower.webp",

@@ -901,7 +901,8 @@
           "radius": null,
           "rawDescription": "This unit's attacks can hit up to 4 enemies, dealing 15% less damage on each bounce.",
           "maxTargets": 4,
-          "damageReductionPerBounce": 0.15
+          "damageReductionPerBounce": 0.15,
+          "bounceRange": 550
         },
         {
           "id": "zen_field",

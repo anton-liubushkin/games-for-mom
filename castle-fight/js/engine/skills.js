@@ -1566,7 +1566,9 @@ export function instabilityAbility(definition) {
  * fields or the CFDE tooltip text ("up to N enemies, dealing X% less...").
  */
 export function bouncingAttackParams(ability) {
-  if (!ability) return { maxTargets: 2, damageReductionPerBounce: 0 };
+  if (!ability) {
+    return { maxTargets: 2, damageReductionPerBounce: 0, bounceRange: 0 };
+  }
   const text = String(ability.rawDescription ?? "");
   const maxFromText = Number(text.match(/up to\s+(\d+)\s+enemies/i)?.[1]);
   const pctFromText = Number(text.match(/(\d+(?:\.\d+)?)%\s+less/i)?.[1]);
@@ -1581,9 +1583,17 @@ export function bouncingAttackParams(ability) {
     : Number.isFinite(pctFromText)
       ? pctFromText / 100
       : 0;
+  // Prefer war3map.w3u ua1f (authored as bounceRange). Legacy `radius` on
+  // Energy Tower was the same value before the field was renamed.
+  const bounceRange = Number.isFinite(Number(ability.bounceRange))
+    ? Number(ability.bounceRange)
+    : Number.isFinite(Number(ability.radius))
+      ? Number(ability.radius)
+      : 0;
   return {
     maxTargets,
     damageReductionPerBounce: Math.max(0, Math.min(1, reduction)),
+    bounceRange: Math.max(0, bounceRange),
   };
 }
 
