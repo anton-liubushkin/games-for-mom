@@ -131,60 +131,134 @@ function buildForests(map) {
   return forests;
 }
 
-function largeBuildRects(geometry) {
-  return geometry.buildRects
-    .filter(
-      (rect) =>
-        rect.xMax - rect.xMin >= 2000 &&
-        rect.yMax - rect.yMin >= 1000,
-    )
-    .map((rect) => rectToBrowser(geometry, rect));
-}
-
 function sideRects(rects, side, width) {
   return rects
     .filter((rect) =>
       side === "player" ? rect.x1 < width / 2 : rect.x0 > width / 2,
     )
-    .sort((a, b) => a.y0 - b.y0);
+    .sort((a, b) => a.x0 - b.x0 || a.y0 - b.y0);
 }
 
-function buildPockets(rects, laneYs, laneHalf, cellSize) {
+function tiledRect(rect, lane, laneYs, laneHalf, cellSize) {
   const northLimit = laneYs[0] - laneHalf;
   const southLimit = laneYs[1] + laneHalf;
-  const northRect = rects[0];
-  const southRect = rects[rects.length - 1];
-  const northRows = Math.floor(
-    (Math.min(northRect.y1, northLimit) - northRect.y0) / cellSize,
+  const y0 = lane === 0 ? rect.y0 : Math.max(rect.y0, southLimit);
+  const y1 = lane === 0 ? Math.min(rect.y1, northLimit) : rect.y1;
+  const rows = Math.floor((y1 - y0) / cellSize);
+  if (rows <= 0) return null;
+  const originY = lane === 0 ? y1 - rows * cellSize : y0;
+  return { lane, rows, originY, y0: originY, y1: originY + rows * cellSize };
+}
+
+/**
+ * CFDE exposes deep back rectangles plus shallow gate-adjacent rectangles.
+ * Horizontal rectangles become column groups; each keeps only its real rows.
+ */
+function buildGridLayout(geometry, laneYs, laneHalf, cellSize, castles) {
+  const width = geometry.playable.width;
+  const rects = geometry.buildRects.map((rect) => rectToBrowser(geometry, rect));
+  const layouts = {};
+  const allRegions = [];
+
+  for (const side of ["player", "ai"]) {
+    const groupsByX = new Map();
+    for (const rect of sideRects(rects, side, width)) {
+      const key = `${rect.x0}:${rect.x1}`;
+      const group = groupsByX.get(key) ?? {
+        x0: rect.x0,
+        x1: rect.x1,
+        rects: [],
+      };
+      group.rects.push(rect);
+      groupsByX.set(key, group);
+    }
+
+    const castleCenter = castles[side].x + castles[side].w / 2;
+    const groups = [...groupsByX.values()].sort((a, b) => a.x0 - b.x0);
+    const columnXs = [];
+    const regions = [];
+    let colStart = 0;
+    let backCols = 0;
+    let frontCols = 0;
+
+    for (const group of groups) {
+      const cols = Math.floor((group.x1 - group.x0) / cellSize);
+      const originX =
+        group.x0 + ((group.x1 - group.x0) - cols * cellSize) / 2;
+      const centerX = (group.x0 + group.x1) / 2;
+      const isFront =
+        side === "player" ? centerX > castleCenter : centerX < castleCenter;
+      if (isFront) frontCols += cols;
+      else backCols += cols;
+      for (let col = 0; col < cols; col++) {
+        columnXs.push(originX + col * cellSize);
+      }
+
+      for (const rect of group.rects) {
+        const lane = (rect.y0 + rect.y1) / 2 < geometry.playable.height / 2 ? 0 : 1;
+        const tiled = tiledRect(rect, lane, laneYs, laneHalf, cellSize);
+        if (!tiled) continue;
+        const region = { ...tiled, colStart, cols };
+        regions.push(region);
+        allRegions.push(region);
+      }
+      colStart += cols;
+    }
+
+    layouts[side] = {
+      cols: colStart,
+      backCols,
+      frontCols,
+      columnXs,
+      regions,
+    };
+  }
+
+  const northRows = Math.max(
+    ...allRegions.filter((region) => region.lane === 0).map((region) => region.rows),
   );
-  const southRows = Math.floor(
-    (southRect.y1 - Math.max(southRect.y0, southLimit)) / cellSize,
+  const southRows = Math.max(
+    ...allRegions.filter((region) => region.lane === 1).map((region) => region.rows),
   );
-  const northOrigin = Math.min(northRect.y1, northLimit) - northRows * cellSize;
-  const southOrigin = Math.max(southRect.y0, southLimit);
+  for (const layout of Object.values(layouts)) {
+    for (const region of layout.regions) {
+      region.rowStart =
+        region.lane === 0
+          ? 0
+          : northRows + (southRows - region.rows);
+    }
+  }
+
+  const pocketForLane = (lane, id, rowStart, rows) => {
+    const regions = allRegions.filter((region) => region.lane === lane);
+    return {
+      id,
+      lane,
+      rowStart,
+      rows,
+      y0: Math.min(...regions.map((region) => region.y0)),
+      y1: Math.max(...regions.map((region) => region.y1)),
+      originY: Math.min(...regions.map((region) => region.originY)),
+    };
+  };
 
   return {
+    cols: layouts.player.cols,
+    backCols: layouts.player.backCols,
+    frontCols: layouts.player.frontCols,
     northRows,
     southRows,
+    columnXs: {
+      player: layouts.player.columnXs,
+      ai: layouts.ai.columnXs,
+    },
+    buildRegions: {
+      player: layouts.player.regions,
+      ai: layouts.ai.regions,
+    },
     pockets: [
-      {
-        id: "north",
-        lane: 0,
-        rowStart: 0,
-        rows: northRows,
-        y0: northOrigin,
-        y1: northOrigin + northRows * cellSize,
-        originY: northOrigin,
-      },
-      {
-        id: "south",
-        lane: 1,
-        rowStart: northRows,
-        rows: southRows,
-        y0: southOrigin,
-        y1: southOrigin + southRows * cellSize,
-        originY: southOrigin,
-      },
+      pocketForLane(0, "north", 0, northRows),
+      pocketForLane(1, "south", northRows, southRows),
     ],
   };
 }
@@ -217,9 +291,6 @@ export function buildMapFromGeometry(geometry, opts = {}) {
   const laneYs = geometry.lanes.ys
     .map((y) => wc3ToBrowser(geometry, { x: 0, y }).y)
     .sort((a, b) => a - b);
-  const buildRects = largeBuildRects(geometry);
-  const playerRects = sideRects(buildRects, "player", width);
-  const aiRects = sideRects(buildRects, "ai", width);
   const playerCastle = castleForSide(
     geometry,
     "player",
@@ -228,41 +299,29 @@ export function buildMapFromGeometry(geometry, opts = {}) {
     opts,
   );
   const aiCastle = castleForSide(geometry, "ai", width, height, opts);
-  const pocketLayout = buildPockets(playerRects, laneYs, laneHalf, cellSize);
-  const buildWidth = Math.min(
-    ...playerRects.map((rect) => rect.x1 - rect.x0),
-    ...aiRects.map((rect) => rect.x1 - rect.x0),
+  const grid = buildGridLayout(
+    geometry,
+    laneYs,
+    laneHalf,
+    cellSize,
+    { player: playerCastle, ai: aiCastle },
   );
-  const cols = Math.floor(buildWidth / cellSize);
-  const playerX0 =
-    playerRects[0].x0 + ((playerRects[0].x1 - playerRects[0].x0) - cols * cellSize) / 2;
-  const aiX0 =
-    aiRects[0].x0 + ((aiRects[0].x1 - aiRects[0].x0) - cols * cellSize) / 2;
-  const columnXs = {
-    player: Array.from({ length: cols }, (_, col) => playerX0 + col * cellSize),
-    ai: Array.from({ length: cols }, (_, col) => aiX0 + col * cellSize),
-  };
   const playerFenceX = primaryFenceX(geometry, "player");
   const aiFenceX = primaryFenceX(geometry, "ai");
   const baseFrontXs = {
     player: wc3ToBrowser(geometry, { x: playerFenceX, y: 0 }).x,
     ai: wc3ToBrowser(geometry, { x: aiFenceX, y: 0 }).x,
   };
-  const frontCols = Math.max(
-    1,
-    columnXs.player.filter((x) => x >= playerCastle.x + playerCastle.w / 2)
-      .length,
-  );
   const map = {
     width,
     height,
-    cols,
-    rows: pocketLayout.northRows + pocketLayout.southRows,
-    backCols: cols - frontCols,
-    frontCols,
-    northRows: pocketLayout.northRows,
+    cols: grid.cols,
+    rows: grid.northRows + grid.southRows,
+    backCols: grid.backCols,
+    frontCols: grid.frontCols,
+    northRows: grid.northRows,
     midRows: 0,
-    southRows: pocketLayout.southRows,
+    southRows: grid.southRows,
     cellSize,
     laneYs,
     laneHalf,
@@ -270,10 +329,11 @@ export function buildMapFromGeometry(geometry, opts = {}) {
     castleW: playerCastle.w,
     castleH: playerCastle.h,
     castlePad: opts.castlePad ?? 64,
-    pockets: pocketLayout.pockets,
-    playerOriginX: playerX0,
-    aiOriginX: aiX0,
-    columnXs,
+    pockets: grid.pockets,
+    buildRegions: grid.buildRegions,
+    playerOriginX: grid.columnXs.player[0],
+    aiOriginX: grid.columnXs.ai[0],
+    columnXs: grid.columnXs,
     baseFrontXs,
     baseWallThickness: WALL_THICKNESS,
     playerCastle,

@@ -135,6 +135,7 @@ test("Feedback burns up to the victim's mana and adds it as bonus damage on the 
     maxHp: 100000,
     mana: 100,
     maxMana: 100,
+    statuses: { stun: 99 },
   });
 
   const noMana = fresh();
@@ -220,18 +221,29 @@ test("Elune's Lantern tower also carries Feedback (regression: tooltip listed it
 
 test("Elune's Lantern's tower attack actually procs Feedback (mana burn) against unit targets", () => {
   const state = fresh();
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
   const tower = place(state, "player", "h073");
   tower.attackTimer = 0;
   // Keep the victim close: a projectile's impact only lands within 18 units of
   // where it was aimed, so a distant, slow-flying shot can miss a unit that
   // wanders while it's in flight (see distant footmen approaching the tower).
-  const victim = addUnit(state, "footman", "ai", tower.x + 50, tower.y, {
+  const victim = addUnit(
+    state,
+    "footman",
+    "ai",
+    tower.x + state.map.cellSize,
+    tower.y,
+    {
     id: "victim",
     hp: 100000,
     maxHp: 100000,
     mana: 100,
     maxMana: 100,
-  });
+    },
+  );
 
   tickMany(state, 10);
 

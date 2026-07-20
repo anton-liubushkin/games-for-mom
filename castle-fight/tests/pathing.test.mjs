@@ -121,7 +121,10 @@ test("dense friendly crowd keeps advancing instead of deadlock thrashing", () =>
 
 test("freshly spawned unit engages enemy in sight instead of walking past", () => {
   const g = fresh();
-  tryPlaceBuilding(g, "player", "barracks", { col: 2, row: 0 });
+  tryPlaceBuilding(g, "player", "barracks", {
+    col: 2,
+    row: g.map.northRows - 1,
+  });
   const b = g.player.buildings[0];
   b.spawnTimer = 0;
   tick(g, 0.05);

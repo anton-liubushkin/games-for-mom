@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMBAT_RANGE_SCALE, createGame, tick } from "../js/engine/game.js";
+import { damageAfterArmor } from "../js/engine/combat.js";
 import { createSkillRuntime } from "../js/engine/skills.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -114,9 +115,16 @@ test("Suicide deals exclusive-band damage (inner radius wins over outer) and sta
   assert.equal(goblin.hp, 0);
   const innerDamage = inner.maxHp - inner.hp;
   const outerDamage = outer.maxHp - outer.hp;
+  const innerSuicideOnly = damageAfterArmor(
+    275,
+    "spells",
+    state.ai.unitsById.footman.armorType,
+    combatTable,
+    state.ai.unitsById.footman.armor,
+  );
   assert.ok(
-    innerDamage > 275,
-    `inner target should take Suicide (275) + some Detonate falloff, got ${innerDamage}`,
+    innerDamage > innerSuicideOnly,
+    `inner target should take mitigated Suicide plus Detonate falloff, got ${innerDamage}`,
   );
   assert.ok(
     outerDamage > 0 && outerDamage < innerDamage,

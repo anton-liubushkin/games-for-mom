@@ -8,10 +8,18 @@ import {
   wc3ToBrowser,
 } from "../js/engine/map-geometry.js";
 import { baseFrontX, createMap } from "../js/engine/map.js";
+import { createGame } from "../js/engine/game.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const geometry = JSON.parse(
   readFileSync(join(root, "data/cfde-map-geometry.json"), "utf8"),
+);
+const human = JSON.parse(readFileSync(join(root, "data/human.json"), "utf8"));
+const combatTable = JSON.parse(
+  readFileSync(join(root, "data/combat-table.json"), "utf8"),
+);
+const castleDefense = JSON.parse(
+  readFileSync(join(root, "data/castle-defense.json"), "utf8"),
 );
 
 test("wc3ToBrowser translates the playable origin and flips Y", () => {
@@ -65,4 +73,13 @@ test("createMap defaults to CFDE geometry", () => {
   const map = createMap();
   assert.equal(map.width, geometry.playable.width);
   assert.equal(map.height, geometry.playable.height);
+});
+
+test("createGame uses the same CFDE geometry as createMap", () => {
+  const game = createGame({ human, combatTable, castleDefense });
+  const map = createMap();
+
+  assert.equal(game.map.width, map.width);
+  assert.equal(game.map.height, map.height);
+  assert.deepEqual(game.map.baseFrontXs, map.baseFrontXs);
 });

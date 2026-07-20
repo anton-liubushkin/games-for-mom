@@ -319,6 +319,7 @@ test("goblinshredder's Shredder Attack hits a second enemy in front of it", () =
     id: "primary",
     hp: 10000,
     maxHp: 10000,
+    statuses: { stun: 99 },
   });
   const behind = addUnit(state, "footman", "ai", 510, y, {
     id: "behind",
@@ -539,24 +540,27 @@ test("Energy Burst bounceRange matches war3map A09T (ACcl) aare", () => {
 
 test("Energy Tower's Bouncing Attack hits up to 3 nearby enemies per shot", () => {
   const state = fresh(() => 0.99); // avoid the 15% Energy Burst proc so only the bounce is measured
+  const x = state.map.width / 2;
   const y = state.map.laneYs[0];
-  const tower = addBuilding(state, "h05L", "player", 500, y);
+  const tower = addBuilding(state, "h05L", "player", x, y);
   // Spaced ~60 apart (not stacked) so unit-collision separation doesn't push
   // the primary target out of the projectile's tight impact-tolerance window.
-  const primary = addUnit(state, "footman", "ai", 520, y, {
+  const primary = addUnit(state, "footman", "ai", x + state.map.cellSize, y, {
     id: "primary",
     hp: 10000,
     maxHp: 10000,
   });
-  const second = addUnit(state, "footman", "ai", 550, y, {
+  const second = addUnit(state, "footman", "ai", x + state.map.cellSize + 30, y, {
     id: "second",
     hp: 10000,
     maxHp: 10000,
+    statuses: { stun: 99 },
   });
-  const third = addUnit(state, "footman", "ai", 580, y, {
+  const third = addUnit(state, "footman", "ai", x + state.map.cellSize + 60, y, {
     id: "third",
     hp: 10000,
     maxHp: 10000,
+    statuses: { stun: 99 },
   });
 
   tick(state, 0.05);
@@ -575,17 +579,20 @@ test("Energy Tower's Bouncing Attack hits up to 3 nearby enemies per shot", () =
 
 test("Energy Tower's Energy Burst (chain lightning) procs and deals bonus damage to a second target", () => {
   const state = fresh(() => 0.01); // force the 15% Energy Burst proc chance to succeed
+  const x = state.map.width / 2;
   const y = state.map.laneYs[0];
-  addBuilding(state, "h05L", "player", 500, y);
-  const primary = addUnit(state, "footman", "ai", 520, y, {
+  addBuilding(state, "h05L", "player", x, y);
+  const primary = addUnit(state, "footman", "ai", x + state.map.cellSize, y, {
     id: "primary",
     hp: 10000,
     maxHp: 10000,
+    statuses: { stun: 99 },
   });
-  const chained = addUnit(state, "footman", "ai", 540, y, {
+  const chained = addUnit(state, "footman", "ai", x + state.map.cellSize + 30, y, {
     id: "chained",
     hp: 10000,
     maxHp: 10000,
+    statuses: { stun: 99 },
   });
 
   tick(state, 0.05);

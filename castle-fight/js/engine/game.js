@@ -1,5 +1,7 @@
 import {
   createMap,
+  allCells,
+  cellTopLeft,
   cellWorldPos,
   worldToCell,
   laneForCell,
@@ -141,12 +143,7 @@ export function buildingMaxHp(def) {
  */
 export function createGame(config) {
   nextId = 1;
-  // Task 4 migrates gameplay fixtures to CFDE world units. Keep their compact
-  // coordinate space under node:test while browser games use the real map.
-  const map = createMap({
-    legacyCompact:
-      typeof process !== "undefined" && !!process.env.NODE_TEST_CONTEXT,
-  });
+  const map = createMap();
   const playerRace = config.playerRace ?? config.human;
   const aiRace = config.aiRace ?? config.human;
   const player = createSide("player", config, playerRace);
@@ -436,7 +433,8 @@ export function tryPlaceBuilding(state, side, buildingId, cell) {
     cell.col < 0 ||
     cell.row < 0 ||
     cell.col >= state.map.cols ||
-    cell.row >= state.map.rows
+    cell.row >= state.map.rows ||
+    !cellTopLeft(state.map, side, cell)
   ) {
     return { ok: false, reason: "oob" };
   }
@@ -592,14 +590,9 @@ export function tryUpgradeBuilding(state, side, buildingId, targetDefId) {
 }
 
 export function freeCells(state, side) {
-  const cells = [];
-  for (let row = 0; row < state.map.rows; row++) {
-    for (let col = 0; col < state.map.cols; col++) {
-      const cell = { col, row };
-      if (!state.occupied[side].has(cellKey(cell))) cells.push(cell);
-    }
-  }
-  return cells;
+  return allCells(state.map, side).filter(
+    (cell) => !state.occupied[side].has(cellKey(cell)),
+  );
 }
 
 function createUnitAt(state, unitTypeId, side, lane, x, y, visual = {}) {

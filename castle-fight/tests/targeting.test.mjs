@@ -14,7 +14,7 @@ import {
   buildingWorkProgress,
   pickTowerFireTarget,
 } from "../js/engine/game.js";
-import { baseFrontX } from "../js/engine/map.js";
+import { baseFrontX, cellColLeft, laneYAt } from "../js/engine/map.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const human = JSON.parse(readFileSync(join(root, "data/human.json"), "utf8"));
@@ -30,6 +30,20 @@ function fresh() {
     startLumber: 5000,
     castleHp: 5000,
   });
+}
+
+function midfieldX(map) {
+  return (baseFrontX(map, "player") + baseFrontX(map, "ai")) / 2;
+}
+
+function nearestColumn(map, side, targetX) {
+  let nearest = 0;
+  for (let col = 1; col < map.cols; col++) {
+    const current = cellColLeft(map, side, col) + map.cellSize / 2;
+    const best = cellColLeft(map, side, nearest) + map.cellSize / 2;
+    if (Math.abs(current - targetX) < Math.abs(best - targetX)) nearest = col;
+  }
+  return nearest;
 }
 
 test("spawn buildings have positive HP", () => {
@@ -48,7 +62,7 @@ test("artillery is a stationary siege gun, not a unit spawner", () => {
   assert.ok(g.buildingsById.artillery.tower?.randomBattlefield);
 
   // Same-lane enemy barracks on the far pocket — within long artillery reach.
-  const foe = tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 4 });
+  const foe = tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 0 });
   assert.equal(foe.ok, true);
   const hpBefore = foe.building.hp;
   const castleBefore = g.ai.castleHp;
@@ -93,8 +107,8 @@ test("artillery picks randomly among battlefield targets, not nearest focus-fire
   const g = fresh();
   const arty = tryPlaceBuilding(g, "player", "artillery", { col: 7, row: 4 }).building;
   const tower = g.buildingsById.artillery.tower;
-  tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 4 });
-  tryPlaceBuilding(g, "ai", "sniper_nest", { col: 1, row: 4 });
+  tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 0 });
+  tryPlaceBuilding(g, "ai", "sniper_nest", { col: 1, row: 0 });
   const y = g.map.laneYs[0];
   // Many units — old flat pool would almost never pick buildings.
   for (let i = 0; i < 12; i++) {
@@ -204,13 +218,14 @@ test("units prefer enemy units over buildings in range", () => {
 
 test("units on distant opposite lanes do not pull across the midfield", () => {
   const g = fresh();
+  const x = midfieldX(g.map);
   const attacker = {
     id: "a",
     defId: "sniper",
     side: "player",
     lane: 0,
-    x: 700,
-    y: g.map.laneYs[0],
+    x,
+    y: laneYAt(g.map, 0, x),
     hp: 260,
     maxHp: 260,
     attackTimer: 0,
@@ -222,8 +237,8 @@ test("units on distant opposite lanes do not pull across the midfield", () => {
     defId: "footman",
     side: "ai",
     lane: 1,
-    x: 700,
-    y: g.map.laneYs[1],
+    x,
+    y: laneYAt(g.map, 1, x),
     hp: 320,
     maxHp: 320,
     attackTimer: 0,
@@ -233,12 +248,13 @@ test("units on distant opposite lanes do not pull across the midfield", () => {
   assert.equal(pickTarget(g, attacker, stats), null);
 });
 
-test("upper-lane spawn acquires enemies drinking the castle on the lower lane", () => {
+test("fresh upper-lane spawn acquires a cross-lane base raider", () => {
   const g = fresh();
   const castle = g.map.playerCastle;
   const cx = castle.x + castle.w / 2;
   const upperY = g.map.laneYs[0];
-  const lowerY = g.map.laneYs[1];
+  const sight = effectiveSight(g.unitsById.sniper, g.map.width);
+  const raiderY = upperY + sight * 0.8;
 
   // Raiders already in the home base on the lower road, chewing the keep.
   g.units.push({
@@ -247,7 +263,7 @@ test("upper-lane spawn acquires enemies drinking the castle on the lower lane", 
     side: "ai",
     lane: 1,
     x: cx + 40,
-    y: lowerY,
+    y: raiderY,
     hp: 320,
     maxHp: 320,
     attackTimer: 99,
@@ -255,9 +271,12 @@ test("upper-lane spawn acquires enemies drinking the castle on the lower lane", 
     pathPhase: "march",
   });
 
-  // Fresh upper-lane spawn near a north-pocket barracks — in sight of the
-  // raiders, but beyond CROSS_LANE_ACQUIRE because the roads are 220px apart.
-  const barracks = tryPlaceBuilding(g, "player", "barracks", { col: 3, row: 0 }).building;
+  // Pick the CFDE back-pocket column nearest the keep so the cross-lane raider
+  // is inside sight while remaining beyond the midfield cross-lane cap.
+  const barracks = tryPlaceBuilding(g, "player", "barracks", {
+    col: nearestColumn(g.map, "player", cx),
+    row: 0,
+  }).building;
   assert.ok(barracks);
   const defender = {
     id: "spawn",
@@ -274,8 +293,7 @@ test("upper-lane spawn acquires enemies drinking the castle on the lower lane", 
   };
   g.units.push(defender);
 
-  const d = Math.hypot(defender.x - (cx + 40), defender.y - lowerY);
-  const sight = effectiveSight(g.unitsById.sniper, g.map.width);
+  const d = Math.hypot(defender.x - (cx + 40), defender.y - raiderY);
   assert.ok(d <= sight, `fixture must be in sight (d=${d}, sight=${sight})`);
   assert.ok(d > 150, `fixture must be beyond midfield cross-lane cap (d=${d})`);
   assert.ok(defender.x <= g.map.castleZoneDepth, "spawn must sit in the home base zone");
@@ -297,13 +315,14 @@ test("upper-lane spawn acquires enemies drinking the castle on the lower lane", 
 
 test("crusader on the road engages an enemy shoved just off the road", () => {
   const g = fresh();
-  const y = g.map.laneYs[0];
+  const x = midfieldX(g.map);
+  const y = laneYAt(g.map, 0, x);
   const crusader = {
     id: "k",
     defId: "crusader",
     side: "player",
     lane: 0,
-    x: 700,
+    x,
     y,
     hp: 720,
     maxHp: 720,
@@ -318,7 +337,7 @@ test("crusader on the road engages an enemy shoved just off the road", () => {
     defId: "footman",
     side: "ai",
     lane: 1,
-    x: 715,
+    x: x + 15,
     y: y + 70,
     hp: 320,
     maxHp: 320,
@@ -347,7 +366,8 @@ test("sight is wider than attack range: acquire and chase, damage only in range"
   const sightR = effectiveSight(stats);
   assert.ok(sightR > attackR, "sight must exceed weapon range");
 
-  const y = g.map.laneYs[0];
+  const x = midfieldX(g.map);
+  const y = laneYAt(g.map, 0, x);
   // Place foe between attack range and sight — visible, but not hittable yet.
   const gap = (attackR + sightR) / 2;
   assert.ok(gap > attackR && gap < sightR);
@@ -357,7 +377,7 @@ test("sight is wider than attack range: acquire and chase, damage only in range"
     defId: "footman",
     side: "player",
     lane: 0,
-    x: 520,
+    x,
     y,
     hp: 320,
     maxHp: 320,
@@ -370,7 +390,7 @@ test("sight is wider than attack range: acquire and chase, damage only in range"
     defId: "footman",
     side: "ai",
     lane: 0,
-    x: 520 + gap,
+    x: x + gap,
     y,
     hp: 320,
     maxHp: 320,
@@ -385,7 +405,7 @@ test("sight is wider than attack range: acquire and chase, damage only in range"
   tick(g, 0.05);
   const prey = g.units.find((u) => u.id === "prey");
   assert.equal(prey.hp, 320, "must not attack outside weapon range");
-  assert.ok(hunter.x > 520, "must walk toward a seen target");
+  assert.ok(hunter.x > x, "must walk toward a seen target");
   assert.equal(hunter.target?.id, "prey");
 
   for (let i = 0; i < 80; i++) tick(g, 0.05);
@@ -394,8 +414,8 @@ test("sight is wider than attack range: acquire and chase, damage only in range"
 
 test("later hunter acquires a unit that moved into sight this tick", () => {
   const g = fresh();
-  const y = g.map.laneYs[0];
-  const hunterX = 547;
+  const hunterX = midfieldX(g.map);
+  const y = laneYAt(g.map, 0, hunterX);
   const sight = effectiveSight(g.unitsById.footman);
   // Start just outside sight; the mover's one step this tick must bring it in
   // before the later-processed hunter picks a target (acquisition is pre-move).
@@ -447,14 +467,17 @@ test("later hunter acquires a unit that moved into sight this tick", () => {
   assert.equal(hunter.target?.id, mover.id);
 });
 
-test("melee in a far build pocket acquires enemy standing on the same lane road", () => {
+test("melee in a lane-edge build pocket acquires an enemy on the road", () => {
   const g = fresh();
-  // Back-north pocket is ~210px from lane Y; scaled melee sight alone is ~41px.
-  const placed = tryPlaceBuilding(g, "player", "barracks", { col: 0, row: 0 });
+  const placed = tryPlaceBuilding(g, "player", "barracks", {
+    col: 0,
+    row: g.map.northRows - 1,
+  });
   assert.equal(placed.ok, true);
   const b = placed.building;
   const laneY = g.map.laneYs[b.lane];
-  assert.ok(Math.abs(b.y - laneY) > 150, "fixture must be deep off-road");
+  const roadY = laneY - 4;
+  assert.ok(Math.abs(b.y - roadY) <= effectiveSight(g.unitsById.footman));
 
   const attacker = {
     id: "exiting",
@@ -476,7 +499,7 @@ test("melee in a far build pocket acquires enemy standing on the same lane road"
     side: "ai",
     lane: b.lane,
     x: b.x,
-    y: laneY,
+    y: roadY,
     hp: 320,
     maxHp: 320,
     attackTimer: 99,
@@ -491,8 +514,7 @@ test("melee in a far build pocket acquires enemy standing on the same lane road"
 
 test("with no units in sight, attacker damages and can destroy a same-lane building", () => {
   const g = fresh();
-  // First south-pocket row — close enough to the bottom lane for scaled ranges.
-  const row = g.map.northRows + g.map.midRows;
+  const row = g.map.rows - 1;
   tryPlaceBuilding(g, "ai", "barracks", { col: 1, row });
   const building = g.ai.buildings[0];
   building.hp = 40;
@@ -517,13 +539,14 @@ test("with no units in sight, attacker damages and can destroy a same-lane build
 
 test("attack spawns a projectile tracer", () => {
   const g = fresh();
-  const y = g.map.laneYs[0];
+  const x = midfieldX(g.map);
+  const y = laneYAt(g.map, 0, x);
   g.units.push({
     id: "a",
     defId: "sniper",
     side: "player",
     lane: 0,
-    x: 600,
+    x,
     y,
     hp: 260,
     maxHp: 260,
@@ -535,9 +558,7 @@ test("attack spawns a projectile tracer", () => {
     defId: "footman",
     side: "ai",
     lane: 0,
-    x:
-      600 +
-      Math.max(33, effectiveRange(g.unitsById.sniper, g.map.width) * 0.85),
+    x: x + effectiveRange(g.unitsById.sniper, g.map.width) * 0.98,
     y,
     hp: 320,
     maxHp: 320,
@@ -552,14 +573,15 @@ test("attack spawns a projectile tracer", () => {
 
 test("ranged damage applies only when the projectile arrives", () => {
   const g = fresh();
-  const y = g.map.laneYs[0];
+  const x = midfieldX(g.map);
+  const y = laneYAt(g.map, 0, x);
   const range = effectiveRange(g.unitsById.sniper);
   g.units.push({
     id: "a",
     defId: "sniper",
     side: "player",
     lane: 0,
-    x: 600,
+    x,
     y,
     hp: 260,
     maxHp: 260,
@@ -572,7 +594,7 @@ test("ranged damage applies only when the projectile arrives", () => {
     defId: "footman",
     side: "ai",
     lane: 0,
-    x: 600 + range * 0.6,
+    x: x + range * 0.98,
     y,
     hp: 320,
     maxHp: 320,
@@ -585,7 +607,7 @@ test("ranged damage applies only when the projectile arrives", () => {
   for (let i = 0; i < 40 && g.projectiles.length; i++) {
     const b = g.units.find((u) => u.id === "b");
     if (b) {
-      b.x = 600 + range * 0.6;
+      b.x = x + range * 0.98;
       b.y = y;
       b.attackTimer = 99;
     }
@@ -664,15 +686,18 @@ test("lane units acquire and attack watch towers instead of walking past", () =>
   assert.ok(tower.hp < hpBefore, "tower should take damage from lane units");
 });
 
-test("upper-lane melee acquires mid-pocket tower nearer the lower lane", () => {
+test("upper-lane melee acquires a nearby tower despite its lane assignment", () => {
   const g = fresh();
-  // Mid pocket row 7 is assigned lane 1, but sits within sight of lane 0.
-  const placed = tryPlaceBuilding(g, "ai", "watch_tower", { col: 2, row: 7 });
+  const placed = tryPlaceBuilding(g, "ai", "watch_tower", {
+    col: g.map.frontCols,
+    row: g.map.northRows - 1,
+  });
   assert.equal(placed.ok, true);
   const tower = placed.building;
+  tower.lane = 1;
   assert.equal(tower.lane, 1);
 
-  const upperY = g.map.laneYs[0];
+  const upperY = laneYAt(g.map, 0, tower.x) - 4;
   const dist = Math.hypot(0, tower.y - upperY);
   const sight = effectiveSight(g.unitsById.footman, g.map.width);
   assert.ok(dist <= sight, `fixture must be in sight (d=${dist}, sight=${sight})`);
@@ -701,14 +726,18 @@ test("upper-lane melee acquires mid-pocket tower nearer the lower lane", () => {
   assert.ok(tower.hp < hpBefore, "melee must leave the upper lane and hit the off-lane tower");
 });
 
-test("upper-lane ranged acquires mid-pocket tower nearer the lower lane", () => {
+test("upper-lane ranged acquires a nearby tower despite its lane assignment", () => {
   const g = fresh();
-  const placed = tryPlaceBuilding(g, "ai", "watch_tower", { col: 2, row: 7 });
+  const placed = tryPlaceBuilding(g, "ai", "watch_tower", {
+    col: g.map.frontCols,
+    row: g.map.northRows - 1,
+  });
   assert.equal(placed.ok, true);
   const tower = placed.building;
+  tower.lane = 1;
   assert.equal(tower.lane, 1);
 
-  const upperY = g.map.laneYs[0];
+  const upperY = laneYAt(g.map, 0, tower.x);
   const sniper = {
     id: "gunner",
     defId: "sniper",
@@ -736,7 +765,7 @@ test("upper-lane ranged acquires mid-pocket tower nearer the lower lane", () => 
 test("siege splash damages buildings near the impact even if the unit fled", () => {
   const g = fresh();
   const y = g.map.laneYs[0];
-  const barracks = tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 4 }).building;
+  const barracks = tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 0 }).building;
   assert.ok(barracks);
   const hpBefore = barracks.hp;
 
@@ -773,14 +802,15 @@ test("siege splash damages buildings near the impact even if the unit fled", () 
 
 test("pierce misses if intended unit left the impact point", () => {
   const g = fresh();
-  const y = g.map.laneYs[0];
+  const x = midfieldX(g.map);
+  const y = laneYAt(g.map, 0, x);
   const range = effectiveRange(g.unitsById.sniper);
   g.units.push({
     id: "a",
     defId: "sniper",
     side: "player",
     lane: 0,
-    x: 500,
+    x,
     y,
     hp: 260,
     maxHp: 260,
@@ -793,7 +823,7 @@ test("pierce misses if intended unit left the impact point", () => {
     defId: "footman",
     side: "ai",
     lane: 0,
-    x: 500 + range * 0.7,
+    x: x + range * 0.98,
     y,
     hp: 320,
     maxHp: 320,

@@ -12,15 +12,26 @@ import {
   cellColLeft,
 } from "../js/engine/map.js";
 
-test("build grid is tiled from the two large CFDE pockets", () => {
+test("build grid covers the back and gate-adjacent CFDE pockets", () => {
   const map = createMap();
   assert.equal(map.cellSize, 128);
   assert.equal(map.northRows, 9);
   assert.equal(map.midRows, 0);
   assert.equal(map.southRows, 9);
   assert.equal(map.rows, 18);
-  assert.equal(map.cols, 19);
+  assert.equal(map.backCols, 19);
+  assert.equal(map.frontCols, 11);
+  assert.equal(map.cols, 30);
   assert.equal(map.backCols + map.frontCols, map.cols);
+  assert.equal(allCells(map).length, 408);
+
+  const playerFrontEdge =
+    cellColLeft(map, "player", map.cols - 1) + map.cellSize;
+  const aiFrontEdge = cellColLeft(map, "ai", 0);
+  assert.ok(playerFrontEdge <= baseFrontX(map, "player"));
+  assert.ok(baseFrontX(map, "player") - playerFrontEdge <= map.cellSize);
+  assert.ok(aiFrontEdge >= baseFrontX(map, "ai"));
+  assert.ok(aiFrontEdge - baseFrontX(map, "ai") <= map.cellSize);
 });
 
 test("build cell centers are never on lane corridors", () => {

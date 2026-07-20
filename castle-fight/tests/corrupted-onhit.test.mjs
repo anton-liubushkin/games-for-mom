@@ -195,6 +195,7 @@ test("Line Damage (Infernal Tank) adds a flat 60 spell-damage bonus to the prima
     id: "victim",
     hp: 100000,
     maxHp: 100000,
+    statuses: { stun: 99 },
   });
 
   // Infernal Tank is a ranged siege unit; its shot travels as a projectile.

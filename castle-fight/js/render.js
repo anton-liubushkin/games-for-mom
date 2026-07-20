@@ -546,7 +546,7 @@ function drawCastleTurrets(ctx, state, rect, sideState) {
 
 function drawGrid(ctx, state, side, ghostCell, ghostValid) {
   const map = state.map;
-  for (const cell of allCells(map)) {
+  for (const cell of allCells(map, side)) {
     const tl = cellTopLeft(map, side, cell);
     if (!tl) continue;
     const key = `${cell.col},${cell.row}`;

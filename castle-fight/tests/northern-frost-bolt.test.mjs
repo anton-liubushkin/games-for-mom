@@ -106,6 +106,10 @@ test("Frost Launcher's Frost Bolt targets an enemy STRUCTURE, dealing chaos dama
 
 test("Greater Frost Launcher's Greater Frost Bolt freezes and damages everything (units + buildings) in its AoE", () => {
   const state = fresh();
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
   const launcher = addBuilding(state, "h03L", "player", 500, 500, { mana: 18, maxMana: 18 });
   const primaryTower = addBuilding(state, "tiny_watch_tower", "ai", 900, 500, {
     id: "primaryTower",
@@ -163,6 +167,10 @@ test("Greater Frost Launcher's Greater Frost Bolt freezes and damages everything
 
 test("Greater Frost Bolt still applies AoE at impact point when the primary structure dies mid-flight", () => {
   const state = fresh();
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
   addBuilding(state, "h03L", "player", 500, 500, { mana: 18, maxMana: 18 });
   const primaryTower = addBuilding(state, "tiny_watch_tower", "ai", 900, 500, {
     id: "primaryTower",

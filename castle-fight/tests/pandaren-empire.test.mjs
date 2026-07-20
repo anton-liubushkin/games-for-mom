@@ -101,6 +101,10 @@ function trackHits(state, victim, count, dt = 0.1) {
 
 test("Cloud Ship (h07S) hits exactly 3 distinct enemies simultaneously via Multi Shot", () => {
   const state = fresh();
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
   const y = state.map.laneYs[0];
   const ship = addUnit(state, "h07S", "player", 500, y, { attackTimer: 0 });
   const targets = [
@@ -256,6 +260,10 @@ test("Celestial Chi Tower (h07V) fires on targets beyond its minimum range", () 
 
 test("Sagepaw Monk (n03E) Heal Spray fires ballistic missiles and heals 40 in aare splash", () => {
   const state = fresh();
+  state.player.unitsById.n03G = {
+    ...state.player.unitsById.n03G,
+    moveSpeed: 0,
+  };
   const y = state.map.laneYs[0];
   addUnit(state, "n03E", "player", 400, y, { attackTimer: 0 });
   // Three clustered wounded allies (within aare 175); one beyond castRange.
