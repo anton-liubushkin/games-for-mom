@@ -1,5 +1,8 @@
 /**
- * Two-lane horizontal map with build grids on each side.
+ * Large two-lane map.
+ *
+ * Rows: north 5 / mid 4 / south 5 (never on roads).
+ * Cols: 2 behind the castle + N toward the field, with a castle gap between.
  */
 
 /**
@@ -10,58 +13,235 @@
  * @param {{
  *   width?: number,
  *   height?: number,
- *   cols?: number,
- *   rows?: number,
- *   cellSize?: number
+ *   backCols?: number,
+ *   frontCols?: number,
+ *   northRows?: number,
+ *   midRows?: number,
+ *   southRows?: number,
+ *   cellSize?: number,
+ *   laneHalf?: number,
+ *   castleW?: number
  * }} [opts]
  */
 export function createMap(opts = {}) {
-  const width = opts.width ?? 1200;
-  const height = opts.height ?? 640;
-  const cols = opts.cols ?? 5;
-  const rows = opts.rows ?? 6;
-  const cellSize = opts.cellSize ?? 52;
-  const marginY = 48;
-  const laneYs = [height * 0.33, height * 0.67];
+  const cellSize = opts.cellSize ?? 40;
+  const laneHalf = opts.laneHalf ?? 30;
+  const backCols = opts.backCols ?? 2;
+  const frontCols = opts.frontCols ?? 6;
+  const northRows = opts.northRows ?? 5;
+  const midRows = opts.midRows ?? 4;
+  const southRows = opts.southRows ?? 5;
+  // Compact keep + pad so ground units can walk around even when pockets are full.
+  const castleW = opts.castleW ?? 48;
+  const castleH = opts.castleH ?? 108;
+  const castlePad = opts.castlePad ?? 28;
+  const cols = backCols + frontCols;
+  const rows = northRows + midRows + southRows;
 
-  const playerOrigin = { x: 70, y: marginY };
-  const aiOrigin = {
-    x: width - 70 - cols * cellSize,
-    y: marginY,
-  };
+  const topPad = 18;
+  const bottomPad = 18;
+  const northH = northRows * cellSize;
+  const midH = midRows * cellSize;
+  const southH = southRows * cellSize;
+
+  const lane0 = topPad + northH + laneHalf;
+  const lane1 = lane0 + laneHalf + midH + laneHalf;
+  const height = opts.height ?? Math.ceil(lane1 + laneHalf + southH + bottomPad);
+  const laneYs = [lane0, lane1];
+
+  const sideMargin = 12;
+  const castleSpan = castlePad + castleW + castlePad;
+  const baseInner = backCols * cellSize + castleSpan + frontCols * cellSize;
+  // Long middle stretch between bases (CF-like elongated map).
+  const midStretch = opts.midStretch ?? 720;
+  const width = opts.width ?? sideMargin * 2 + baseInner * 2 + midStretch;
+
+  const pockets = [
+    {
+      id: "north",
+      lane: 0,
+      rowStart: 0,
+      rows: northRows,
+      y0: topPad,
+      y1: laneYs[0] - laneHalf,
+    },
+    {
+      id: "mid",
+      lane: null,
+      rowStart: northRows,
+      rows: midRows,
+      y0: laneYs[0] + laneHalf,
+      y1: laneYs[1] - laneHalf,
+    },
+    {
+      id: "south",
+      lane: 1,
+      rowStart: northRows + midRows,
+      rows: southRows,
+      y0: laneYs[1] + laneHalf,
+      y1: height - bottomPad,
+    },
+  ];
+
+  for (const p of pockets) {
+    const avail = Math.max(p.y1 - p.y0, cellSize * p.rows);
+    const blockH = cellSize * p.rows;
+    p.originY = p.y0 + Math.max(0, (avail - blockH) / 2);
+  }
+
+  const playerOriginX = sideMargin;
+  const aiOriginX = width - sideMargin - baseInner;
 
   const playerCastle = {
-    x: 8,
-    y: height / 2 - 70,
-    w: 54,
-    h: 140,
+    x: playerOriginX + backCols * cellSize + castlePad,
+    y: height / 2 - castleH / 2,
+    w: castleW,
+    h: castleH,
     side: "player",
   };
   const aiCastle = {
-    x: width - 62,
-    y: height / 2 - 70,
-    w: 54,
-    h: 140,
+    x: aiOriginX + frontCols * cellSize + castlePad,
+    y: height / 2 - castleH / 2,
+    w: castleW,
+    h: castleH,
     side: "ai",
   };
 
-  return {
+  const map = {
     width,
     height,
     cols,
     rows,
+    backCols,
+    frontCols,
+    northRows,
+    midRows,
+    southRows,
     cellSize,
     laneYs,
-    playerOrigin,
-    aiOrigin,
+    laneHalf,
+    castleW,
+    castleH,
+    castlePad,
+    pockets,
+    playerOriginX,
+    aiOriginX,
     playerCastle,
     aiCastle,
-    castleZoneDepth: 90,
+    // Depth from map edge where units may engage the castle.
+    castleZoneDepth: sideMargin + baseInner + 40,
+    // Midfield trees for Nature Mountain Giant Grab Tree (Agra). Sparse
+    // lane-side stumps — not a full war3map.doo import.
+    trees: buildLaneTrees(width, laneYs, playerCastle, aiCastle),
   };
+  map.baseWalls = buildBaseWalls(map);
+  return map;
 }
 
-export function sideOrigin(map, side) {
-  return side === "player" ? map.playerOrigin : map.aiOrigin;
+/** Place grab-able trees along each lane between the two castles. */
+function buildLaneTrees(width, laneYs, playerCastle, aiCastle) {
+  const trees = [];
+  const x0 = playerCastle.x + playerCastle.w + 80;
+  const x1 = aiCastle.x - 80;
+  const step = 90;
+  let id = 0;
+  for (const y of laneYs) {
+    for (let x = x0; x <= x1; x += step) {
+      trees.push({ id: `tree_${id++}`, x, y, alive: true });
+    }
+  }
+  return trees;
+}
+
+/** Thickness of the indestructible fence drawn by `buildBaseWalls`. */
+export const BASE_WALL_THICKNESS = 14;
+
+/**
+ * Indestructible base walls at each build-zone entrance.
+ * Gaps at lane corridors let ground armies enter/exit on the roads only.
+ */
+export function buildBaseWalls(map) {
+  const thickness = BASE_WALL_THICKNESS;
+  // Extra opening beyond the painted road so unit bodies (radius ~11) clear the lips.
+  const gateClearance = 12;
+  const walls = [];
+  for (const side of ["player", "ai"]) {
+    const front = baseFrontX(map, side);
+    const x = side === "player" ? front : front - thickness;
+    const gaps = map.laneYs
+      .map((ly) => ({
+        y0: ly - map.laneHalf - gateClearance,
+        y1: ly + map.laneHalf + gateClearance,
+      }))
+      .sort((a, b) => a.y0 - b.y0);
+    let y = 8;
+    const bottom = map.height - 8;
+    for (const gap of gaps) {
+      if (gap.y0 > y + 2) {
+        walls.push({ side, x, y, w: thickness, h: gap.y0 - y });
+      }
+      y = Math.max(y, gap.y1);
+    }
+    if (bottom > y + 2) {
+      walls.push({ side, x, y, w: thickness, h: bottom - y });
+    }
+  }
+  return walls;
+}
+
+export function sideOriginX(map, side) {
+  return side === "player" ? map.playerOriginX : map.aiOriginX;
+}
+
+/**
+ * World X of the left edge of a cell column for a side.
+ * Player: cols 0..back-1 behind castle, then castle gap, then front cols.
+ * AI: front cols first (toward mid), then castle gap, then back cols (behind).
+ */
+export function cellColLeft(map, side, col) {
+  const ox = sideOriginX(map, side);
+  const castleSpan = (map.castlePad ?? 0) * 2 + map.castleW;
+  if (side === "player") {
+    if (col < map.backCols) return ox + col * map.cellSize;
+    return (
+      ox +
+      map.backCols * map.cellSize +
+      castleSpan +
+      (col - map.backCols) * map.cellSize
+    );
+  }
+  // AI: col 0 is nearest to midfield (front), last cols are behind castle.
+  if (col < map.frontCols) return ox + col * map.cellSize;
+  return (
+    ox +
+    map.frontCols * map.cellSize +
+    castleSpan +
+    (col - map.frontCols) * map.cellSize
+  );
+}
+
+/**
+ * @param {ReturnType<typeof createMap>} map
+ * @param {number} row
+ */
+export function pocketForRow(map, row) {
+  return map.pockets.find(
+    (p) => row >= p.rowStart && row < p.rowStart + p.rows,
+  );
+}
+
+/**
+ * @param {ReturnType<typeof createMap>} map
+ * @param {Cell} cell
+ */
+export function cellTopLeft(map, side, cell) {
+  const pocket = pocketForRow(map, cell.row);
+  if (!pocket) return null;
+  const localRow = cell.row - pocket.rowStart;
+  return {
+    x: cellColLeft(map, side, cell.col),
+    y: pocket.originY + localRow * map.cellSize,
+  };
 }
 
 /**
@@ -70,10 +250,11 @@ export function sideOrigin(map, side) {
  * @param {Cell} cell
  */
 export function cellWorldPos(map, side, cell) {
-  const o = sideOrigin(map, side);
+  const tl = cellTopLeft(map, side, cell);
+  if (!tl) return { x: 0, y: 0 };
   return {
-    x: o.x + cell.col * map.cellSize + map.cellSize / 2,
-    y: o.y + cell.row * map.cellSize + map.cellSize / 2,
+    x: tl.x + map.cellSize / 2,
+    y: tl.y + map.cellSize / 2,
   };
 }
 
@@ -85,11 +266,18 @@ export function cellWorldPos(map, side, cell) {
  * @returns {Cell|null}
  */
 export function worldToCell(map, side, x, y) {
-  const o = sideOrigin(map, side);
-  const col = Math.floor((x - o.x) / map.cellSize);
-  const row = Math.floor((y - o.y) / map.cellSize);
-  if (col < 0 || row < 0 || col >= map.cols || row >= map.rows) return null;
-  return { col, row };
+  for (let col = 0; col < map.cols; col++) {
+    const left = cellColLeft(map, side, col);
+    if (x < left || x >= left + map.cellSize) continue;
+    for (const pocket of map.pockets) {
+      const localRow = Math.floor((y - pocket.originY) / map.cellSize);
+      if (localRow < 0 || localRow >= pocket.rows) continue;
+      const top = pocket.originY + localRow * map.cellSize;
+      if (y < top || y >= top + map.cellSize) continue;
+      return { col, row: pocket.rowStart + localRow };
+    }
+  }
+  return null;
 }
 
 /**
@@ -98,7 +286,11 @@ export function worldToCell(map, side, x, y) {
  * @returns {0|1}
  */
 export function laneForCell(map, cell) {
-  return cell.row < map.rows / 2 ? 0 : 1;
+  const pocket = pocketForRow(map, cell.row);
+  if (!pocket) return 0;
+  if (pocket.lane === 0 || pocket.lane === 1) return pocket.lane;
+  const local = cell.row - pocket.rowStart;
+  return local < pocket.rows / 2 ? 0 : 1;
 }
 
 /**
@@ -108,13 +300,50 @@ export function laneForCell(map, cell) {
  * @param {number} y
  */
 export function isInsideBuildZone(map, side, x, y) {
-  const o = sideOrigin(map, side);
-  return (
-    x >= o.x &&
-    y >= o.y &&
-    x < o.x + map.cols * map.cellSize &&
-    y < o.y + map.rows * map.cellSize
-  );
+  return worldToCell(map, side, x, y) != null;
+}
+
+/**
+ * @param {ReturnType<typeof createMap>} map
+ * @param {number} y
+ */
+export function isOnLaneCorridor(map, y) {
+  return map.laneYs.some((ly) => Math.abs(y - ly) <= map.laneHalf);
+}
+
+/**
+ * Front edge of a side's base (where units enter the lane).
+ * @param {ReturnType<typeof createMap>} map
+ * @param {"player"|"ai"} side
+ */
+export function baseFrontX(map, side) {
+  if (side === "player") {
+    return cellColLeft(map, "player", map.cols - 1) + map.cellSize;
+  }
+  return cellColLeft(map, "ai", 0);
+}
+
+/**
+ * Full own-base strip always revealed under fog of war: map edge behind the
+ * castle through the entrance fence (inclusive), full map height.
+ *
+ * @param {ReturnType<typeof createMap>} map
+ * @param {"player"|"ai"} side
+ * @returns {{ x: number, y: number, w: number, h: number }}
+ */
+export function baseVisionRect(map, side) {
+  const wall = BASE_WALL_THICKNESS;
+  if (side === "player") {
+    const right = baseFrontX(map, "player") + wall;
+    return { x: 0, y: 0, w: right, h: map.height };
+  }
+  const left = baseFrontX(map, "ai") - wall;
+  return { x: left, y: 0, w: map.width - left, h: map.height };
+}
+
+export function isInsideBaseVision(map, side, x, y) {
+  const r = baseVisionRect(map, side);
+  return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 }
 
 /**
@@ -125,9 +354,9 @@ export function isInsideBuildZone(map, side, x, y) {
 export function spawnPoint(map, lane, side) {
   const y = map.laneYs[lane];
   if (side === "player") {
-    return { x: map.playerOrigin.x + map.cols * map.cellSize + 10, y };
+    return { x: baseFrontX(map, "player") + 14, y };
   }
-  return { x: map.aiOrigin.x - 10, y };
+  return { x: baseFrontX(map, "ai") - 14, y };
 }
 
 /**
@@ -136,4 +365,18 @@ export function spawnPoint(map, lane, side) {
  */
 export function castleTargetX(map, side) {
   return side === "player" ? map.aiCastle.x : map.playerCastle.x + map.playerCastle.w;
+}
+
+/**
+ * @param {ReturnType<typeof createMap>} map
+ * @returns {Cell[]}
+ */
+export function allCells(map) {
+  const cells = [];
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      cells.push({ col, row });
+    }
+  }
+  return cells;
 }

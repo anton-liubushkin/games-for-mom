@@ -1,62 +1,82 @@
 {
   "attackTypes": ["normal", "pierce", "siege", "magic", "chaos", "spells", "hero"],
-  "armorTypes": ["unarmored", "light", "medium", "heavy", "fortified", "hero"],
+  "armorTypes": ["unarmored", "light", "medium", "heavy", "fortified", "hero", "divine", "none"],
+  "notes": "CFDE Beta 9.04 Gameplay Constants from war3mapMisc.txt DamageBonus*. Order in misc: SMALL(light), MEDIUM, LARGE(heavy), FORT, NORMAL(unarmored), HERO, DIVINE, NONE. Not the classic melee WC3 matrix.",
+  "source": {
+    "map": "Castle Fight DE Beta 9.04",
+    "file": "war3mapMisc.txt",
+    "fieldOrder": ["light", "medium", "heavy", "fortified", "unarmored", "hero", "divine", "none"]
+  },
   "multiplier": {
     "normal": {
-      "unarmored": 1.0,
-      "light": 1.0,
-      "medium": 1.5,
-      "heavy": 1.0,
-      "fortified": 0.7,
-      "hero": 1.0
-    },
-    "pierce": {
-      "unarmored": 1.5,
-      "light": 1.0,
-      "medium": 0.75,
-      "heavy": 1.5,
-      "fortified": 0.35,
-      "hero": 0.5
-    },
-    "siege": {
-      "unarmored": 1.0,
-      "light": 1.0,
-      "medium": 0.5,
-      "heavy": 1.0,
-      "fortified": 1.5,
-      "hero": 0.5
-    },
-    "magic": {
-      "unarmored": 1.25,
-      "light": 1.25,
-      "medium": 1.0,
-      "heavy": 0.75,
-      "fortified": 0.4,
-      "hero": 0.5
-    },
-    "chaos": {
-      "unarmored": 1.0,
-      "light": 1.0,
-      "medium": 1.0,
-      "heavy": 1.0,
-      "fortified": 1.0,
-      "hero": 1.0
-    },
-    "spells": {
-      "unarmored": 1.0,
-      "light": 1.0,
-      "medium": 1.0,
-      "heavy": 1.0,
-      "fortified": 1.0,
-      "hero": 0.7
-    },
-    "hero": {
-      "unarmored": 1.0,
-      "light": 1.0,
-      "medium": 1.0,
+      "light": 0.7,
+      "medium": 1.75,
       "heavy": 1.0,
       "fortified": 0.5,
-      "hero": 1.0
+      "unarmored": 1.0,
+      "hero": 0.6,
+      "divine": 0.25,
+      "none": 1.05
+    },
+    "pierce": {
+      "light": 1.75,
+      "medium": 1.0,
+      "heavy": 0.7,
+      "fortified": 0.45,
+      "unarmored": 1.0,
+      "hero": 0.6,
+      "divine": 0.25,
+      "none": 1.05
+    },
+    "siege": {
+      "light": 0.7,
+      "medium": 0.7,
+      "heavy": 0.7,
+      "fortified": 1.6,
+      "unarmored": 0.8,
+      "hero": 0.4,
+      "divine": 0.2,
+      "none": 1.0
+    },
+    "magic": {
+      "light": 1.0,
+      "medium": 0.7,
+      "heavy": 1.75,
+      "fortified": 0.4,
+      "unarmored": 1.0,
+      "hero": 0.6,
+      "divine": 0.25,
+      "none": 1.05
+    },
+    "chaos": {
+      "light": 1.0,
+      "medium": 1.0,
+      "heavy": 1.0,
+      "fortified": 1.0,
+      "unarmored": 1.0,
+      "hero": 1.0,
+      "divine": 1.0,
+      "none": 1.0
+    },
+    "spells": {
+      "light": 1.0,
+      "medium": 1.0,
+      "heavy": 1.0,
+      "fortified": 1.0,
+      "unarmored": 1.0,
+      "hero": 0.7,
+      "divine": 0.25,
+      "none": 1.0
+    },
+    "hero": {
+      "light": 1.1,
+      "medium": 1.1,
+      "heavy": 1.1,
+      "fortified": 0.6,
+      "unarmored": 1.1,
+      "hero": 0.6,
+      "divine": 0.4,
+      "none": 1.1
     }
   }
 }

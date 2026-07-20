@@ -4,51 +4,51 @@
       "id": "balanced",
       "label": "Сбалансированный",
       "laneBias": 0.5,
-      "cheapBias": 0.55,
-      "saveForExpensive": 0.25,
-      "airFocus": 0.15,
-      "counterWeight": 0.75,
-      "expandAggressiveness": 0.55
+      "cheapBias": 0.5,
+      "saveForExpensive": 0.2,
+      "airFocus": 0.2,
+      "counterWeight": 0.8,
+      "expandAggressiveness": 0.65
     },
     {
       "id": "spammer",
       "label": "Спаммер",
-      "laneBias": 0.5,
+      "laneBias": 0.55,
       "cheapBias": 0.95,
-      "saveForExpensive": 0.05,
+      "saveForExpensive": 0.02,
       "airFocus": 0.05,
-      "counterWeight": 0.35,
-      "expandAggressiveness": 0.9
+      "counterWeight": 0.3,
+      "expandAggressiveness": 0.95
     },
     {
       "id": "banker",
       "label": "Копилка",
-      "laneBias": 0.5,
-      "cheapBias": 0.2,
-      "saveForExpensive": 0.85,
-      "airFocus": 0.2,
-      "counterWeight": 0.5,
-      "expandAggressiveness": 0.25
+      "laneBias": 0.45,
+      "cheapBias": 0.15,
+      "saveForExpensive": 0.9,
+      "airFocus": 0.25,
+      "counterWeight": 0.45,
+      "expandAggressiveness": 0.3
     },
     {
       "id": "tunnel",
       "label": "Туннель",
-      "laneBias": 0.15,
-      "cheapBias": 0.5,
-      "saveForExpensive": 0.3,
-      "airFocus": 0.1,
-      "counterWeight": 0.6,
-      "expandAggressiveness": 0.6
+      "laneBias": 0.12,
+      "cheapBias": 0.3,
+      "saveForExpensive": 0.6,
+      "airFocus": 0.15,
+      "counterWeight": 0.7,
+      "expandAggressiveness": 0.4
     },
     {
       "id": "sky",
       "label": "Небо",
       "laneBias": 0.5,
-      "cheapBias": 0.35,
-      "saveForExpensive": 0.4,
-      "airFocus": 0.9,
-      "counterWeight": 0.55,
-      "expandAggressiveness": 0.45
+      "cheapBias": 0.15,
+      "saveForExpensive": 0.45,
+      "airFocus": 0.95,
+      "counterWeight": 0.5,
+      "expandAggressiveness": 0.35
     }
   ]
 }

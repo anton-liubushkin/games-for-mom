@@ -1,0 +1,293 @@
+/**
+ * One-shot extractor for CFDE war3map object/economy data.
+ *
+ * Reads an already-unpacked map directory (default: _ref/extract) and writes
+ * data/cfde-map-extract.json with map size, misc overrides, and every unit
+ * object’s bounty/cost/HP fields — all races, so we never re-parse the MPQ
+ * just to add the next faction.
+ *
+ * Usage:
+ *   node scripts/extract-cfde-map.mjs
+ *   node scripts/extract-cfde-map.mjs --extract-dir=_ref/extract --out=data/cfde-map-extract.json
+ */
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function argValue(flag, fallback) {
+  const hit = process.argv.find((a) => a.startsWith(`${flag}=`));
+  return hit ? hit.slice(flag.length + 1) : fallback;
+}
+
+const extractDir = resolve(
+  root,
+  argValue("--extract-dir", "_ref/extract"),
+);
+const outPath = resolve(root, argValue("--out", "data/cfde-map-extract.json"));
+
+const TILE_WU = 128;
+
+function parseMisc(text) {
+  const out = {};
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^([A-Za-z0-9_]+)=(.*)$/);
+    if (!m) continue;
+    out[m[1]] = m[2];
+  }
+  return out;
+}
+
+function parseW3eSize(buf) {
+  let off = 8; // magic + version
+  off += 1; // main tileset
+  off += 4; // custom flag
+  const ng = buf.readInt32LE(off);
+  off += 4 + 4 * ng;
+  const nc = buf.readInt32LE(off);
+  off += 4 + 4 * nc;
+  const width = buf.readInt32LE(off);
+  const height = buf.readInt32LE(off + 4);
+  return { width, height, offset: off };
+}
+
+function readValue(buf, typ, off) {
+  if (typ === 0) return [buf.readInt32LE(off), off + 4];
+  if (typ === 1 || typ === 2) return [buf.readFloatLE(off), off + 4];
+  if (typ === 3) {
+    const end = buf.indexOf(0, off);
+    return [buf.toString("utf8", off, end), end + 1];
+  }
+  throw new Error(`unknown mod type ${typ} at ${off}`);
+}
+
+function readMod(buf, off, { hasLevelAndData = false } = {}) {
+  const id = buf.toString("latin1", off, off + 4);
+  off += 4;
+  const typ = buf.readInt32LE(off);
+  off += 4;
+  const mod = { id, type: typ, source: "object-data" };
+  if (hasLevelAndData) {
+    mod.level = buf.readInt32LE(off);
+    mod.dataIndex = buf.readInt32LE(off + 4);
+    off += 8;
+  }
+  const [val, next] = readValue(buf, typ, off);
+  mod.value = val;
+  off = next;
+  off += 4; // end token
+  return [mod, off];
+}
+
+function readTable(buf, off, options = {}) {
+  const count = buf.readInt32LE(off);
+  off += 4;
+  const objs = [];
+  for (let i = 0; i < count; i += 1) {
+    const originalId = buf.toString("latin1", off, off + 4);
+    off += 4;
+    const modifiedRaw = buf.subarray(off, off + 4);
+    off += 4;
+    const modifiedId =
+      modifiedRaw.equals(Buffer.alloc(4)) || modifiedRaw.equals(Buffer.from([0, 0, 0, 0]))
+        ? null
+        : modifiedRaw.toString("latin1").replace(/\0+$/, "") || null;
+    const setsCount = buf.readInt32LE(off);
+    off += 4;
+    const mods = {};
+    const modifications = [];
+    for (let s = 0; s < setsCount; s += 1) {
+      off += 4; // set flag
+      const nmod = buf.readInt32LE(off);
+      off += 4;
+      for (let m = 0; m < nmod; m += 1) {
+        const [mod, next] = readMod(buf, off, options);
+        mods[mod.id] = mod.value;
+        modifications.push(mod);
+        off = next;
+      }
+    }
+    objs.push({
+      id: modifiedId || originalId,
+      parentId: originalId,
+      isCustom: Boolean(modifiedId),
+      mods,
+      modifications,
+    });
+  }
+  return [objs, off];
+}
+
+/**
+ * Reads Warcraft III ability object data (war3map.w3a).
+ * Ability modifications carry level/data-index fields after the value;
+ * preserving them avoids losing multi-level raw object values.
+ */
+export function parseAbilityObjectData(buf) {
+  const version = buf.readInt32LE(0);
+  let off = 4;
+  const [original, afterOriginal] = readTable(buf, off, {
+    hasLevelAndData: true,
+  });
+  off = afterOriginal;
+  const [custom] = readTable(buf, off, { hasLevelAndData: true });
+  return [...original, ...custom].map(({ mods, ...ability }) => ability);
+}
+
+function bountyFromMods(mods) {
+  const base = mods.ubba;
+  if (!Number.isFinite(Number(base))) return null;
+  const dice = Number.isFinite(Number(mods.ubdi)) ? Number(mods.ubdi) : 1;
+  const sides = Number.isFinite(Number(mods.ubs1))
+    ? Number(mods.ubs1)
+    : Number.isFinite(Number(mods.ubsi))
+      ? Number(mods.ubsi)
+      : 1;
+  return {
+    base: Number(base),
+    dice,
+    sides,
+    min: Number(base) + dice * 1,
+    max: Number(base) + dice * sides,
+    // Deterministic payout used by the browser port (CFDE uses 1d1 → fixed).
+    gold: Number(base) + dice * ((sides + 1) / 2),
+  };
+}
+
+function raceGuess(id) {
+  if (!id || id.length < 1) return "unknown";
+  const c = id[0];
+  if (c === "h") return "human";
+  if (c === "o") return "orc";
+  if (c === "u") return "undead";
+  if (c === "e") return "night_elf";
+  if (c === "n") return "neutral";
+  return "custom";
+}
+
+function numField(mods, key) {
+  return Number.isFinite(Number(mods[key])) ? Number(mods[key]) : null;
+}
+
+function strField(mods, key) {
+  return typeof mods[key] === "string" ? mods[key] : null;
+}
+
+/**
+ * Compact unit summary for audits. Weapon/combat fields (ua1*, udef/udty,
+ * umvt, uarm, utub) were historically omitted — n01C Raised Tentacle and
+ * similar summon audits need them without re-parsing war3map.w3u.
+ */
+export function summarizeObject(obj) {
+  const { mods } = obj;
+  const bounty = bountyFromMods(mods);
+  return {
+    id: obj.id,
+    parentId: obj.parentId,
+    isCustom: obj.isCustom,
+    raceGuess: raceGuess(obj.id),
+    name: strField(mods, "unam"),
+    tooltip: strField(mods, "utip"),
+    extendedTooltip: strField(mods, "utub"),
+    goldCost: numField(mods, "ugol"),
+    lumberCost: numField(mods, "ulum"),
+    hp: numField(mods, "uhpm"),
+    mana: numField(mods, "umpm"),
+    moveSpeed: numField(mods, "umvs"),
+    moveType: strField(mods, "umvt"),
+    buildTime: numField(mods, "ubld"),
+    armor: numField(mods, "udef"),
+    armorType: strField(mods, "udty"),
+    armorSound: strField(mods, "uarm"),
+    acquisitionRange: numField(mods, "uacq"),
+    attackBase: numField(mods, "ua1b"),
+    attackDice: numField(mods, "ua1d"),
+    attackSides: numField(mods, "ua1s"),
+    attackCooldown: numField(mods, "ua1c"),
+    attackRange: numField(mods, "ua1r"),
+    attackType: strField(mods, "ua1t"),
+    attackTargets: strField(mods, "ua1g"),
+    abilityIds:
+      typeof mods.uabi === "string"
+        ? mods.uabi.split(",").filter(Boolean)
+        : [],
+    bounty,
+  };
+}
+
+export function extractCfdeMap({
+  sourceDir = extractDir,
+  outputPath = outPath,
+} = {}) {
+  const w3u = readFileSync(join(sourceDir, "war3map.w3u"));
+  const w3a = readFileSync(join(sourceDir, "war3map.w3a"));
+  const w3e = readFileSync(join(sourceDir, "war3map.w3e"));
+  const miscText = readFileSync(join(sourceDir, "war3mapMisc.txt"), "utf8");
+
+  const version = w3u.readInt32LE(0);
+  let off = 4;
+  const [original, off2] = readTable(w3u, off);
+  off = off2;
+  const [custom] = readTable(w3u, off);
+
+  const objects = [...original, ...custom].map(summarizeObject);
+  const byId = Object.fromEntries(objects.map((o) => [o.id, o]));
+  const withBounty = objects.filter((o) => o.bounty);
+  const abilities = parseAbilityObjectData(w3a);
+  const mapSize = parseW3eSize(w3e);
+  const misc = parseMisc(miscText);
+
+  const payload = {
+    source: {
+      map: "Castle Fight DE Beta 9.04",
+      file: "5329_Castle_Fight_DE_beta9.04_w3p.w3x",
+      extractedFrom: "war3map.w3u / war3map.w3a / war3map.w3e / war3mapMisc.txt",
+      w3uVersion: version,
+      w3aVersion: w3a.readInt32LE(0),
+      note: "Raw object fields come from the map; scripted semantics require CFDE tooltip or Lua evidence.",
+    },
+    map: {
+      fullTiles: [mapSize.width, mapSize.height],
+      tileWorldUnits: TILE_WU,
+      fullWu: [mapSize.width * TILE_WU, mapSize.height * TILE_WU],
+      // Hive resource page lists playable area separately from full terrain.
+      hivePlayableTiles: [100, 56],
+      hivePlayableWu: [100 * TILE_WU, 56 * TILE_WU],
+    },
+    misc,
+    counts: {
+      originalObjects: original.length,
+      customObjects: custom.length,
+      totalObjects: objects.length,
+      withBounty: withBounty.length,
+      abilityObjects: abilities.length,
+    },
+    objectsById: byId,
+    abilitiesById: Object.fromEntries(abilities.map((ability) => [ability.id, ability])),
+    // Convenience indexes for quick lookups while adding races.
+    bountyById: Object.fromEntries(
+      withBounty.map((o) => [
+        o.id,
+        { ...o.bounty, name: o.name, raceGuess: o.raceGuess },
+      ]),
+    ),
+  };
+
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, `${JSON.stringify(payload, null, 2)}\n`);
+  return {
+    outputPath,
+    objectCount: objects.length,
+    bountyCount: withBounty.length,
+    abilityCount: abilities.length,
+    mapSize,
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const result = extractCfdeMap();
+  console.log(
+    `Wrote ${result.outputPath} (${result.objectCount} objects, ${result.bountyCount} with bounty, ${result.abilityCount} abilities, map ${result.mapSize.width}x${result.mapSize.height})`,
+  );
+}

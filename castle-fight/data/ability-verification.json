@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "note": "Reviewed runtime and visual evidence. The generated ability registry imports this overlay so verification survives regeneration."
+  },
+  "abilities": {
+    "onset_of_winter": {
+      "mechanic": {
+        "status": "verified",
+        "handlers": ["tryOnsetOfWinter"],
+        "tests": ["tests/northern-onset-of-winter.test.mjs"]
+      },
+      "visual": {
+        "status": "verified",
+        "effects": ["fx:cast", "status:stun"],
+        "tests": ["tests/northern-onset-of-winter.test.mjs"]
+      }
+    },
+    "steal_life": {
+      "mechanic": {
+        "status": "verified",
+        "handlers": ["tryUnitDrainLife"],
+        "tests": ["tests/desert-abilities.test.mjs"]
+      },
+      "visual": {
+        "status": "verified",
+        "effects": ["fx:cast"],
+        "tests": ["tests/desert-abilities.test.mjs"]
+      }
+    },
+    "tentacle_prison": {
+      "mechanic": {
+        "status": "verified",
+        "handlers": ["tryTentaclePrison"],
+        "tests": ["tests/tentacle-prison.test.mjs"]
+      },
+      "visual": {
+        "status": "verified",
+        "effects": ["fx:resurrection"],
+        "tests": ["tests/tentacle-prison.test.mjs"]
+      }
+    },
+    "thunder_clap": {
+      "mechanic": {
+        "status": "verified",
+        "handlers": ["tryUnitNova"],
+        "tests": ["tests/chaos-thunder-clap.test.mjs"]
+      },
+      "visual": {
+        "status": "verified",
+        "effects": ["fx:cast"],
+        "tests": ["tests/chaos-thunder-clap.test.mjs"]
+      }
+    },
+    "touch_of_pain": {
+      "mechanic": {
+        "status": "verified",
+        "handlers": ["trySingleTargetSpell"],
+        "tests": ["tests/corrupted-ghost-well.test.mjs"]
+      },
+      "visual": {
+        "status": "verified",
+        "effects": ["fx:cast"],
+        "tests": ["tests/corrupted-ghost-well.test.mjs"]
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@
   "description": "Browser Castle Fight MVP — Human vs AI tug-of-war builder.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "audit:abilities": "node scripts/audit-abilities.mjs --strict",
     "serve": "python3 -m http.server 8010"
   }
 }
