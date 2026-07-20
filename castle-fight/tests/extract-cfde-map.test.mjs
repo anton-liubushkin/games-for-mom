@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseAbilityObjectData,
+  summarizeAbility,
   summarizeObject,
 } from "../scripts/extract-cfde-map.mjs";
 
@@ -165,4 +166,27 @@ test("summarizeObject exposes mbounce weapon fields (ua1f/udl1/utc1)", () => {
   assert.equal(bloodthirster.damageLossFactor, 0.3);
   assert.equal(bloodthirster.maxBounceTargets, 3);
   assert.equal(bloodthirster.missileSpeed, 175);
+});
+
+test("summarizeAbility exposes aare / nca1 / Ucs distance and finalArea", () => {
+  const object = customAbility("AUcs", "A05M", [
+    abilityModification("aare", 2, 150),
+    abilityModification("Ucs1", 2, 70, 1, 1),
+    abilityModification("Ucs3", 2, 650, 1, 3),
+    abilityModification("nca1", 2, 0.35),
+  ]);
+  const w3a = Buffer.concat([int(2), int(0), int(1), object]);
+  const [carrion] = parseAbilityObjectData(w3a);
+  const summary = summarizeAbility(carrion);
+
+  assert.equal(summary.id, "A05M");
+  assert.equal(summary.parentId, "AUcs");
+  assert.equal(summary.areaOfEffect, 150);
+  assert.equal(summary.damage, 70);
+  assert.equal(summary.distance, 650);
+  assert.ok(
+    Math.abs(summary.cleaveDamageFraction - 0.35) < 1e-6,
+    "nca1 cleave fraction preserves float precision",
+  );
+  assert.equal(summary.finalArea, null);
 });

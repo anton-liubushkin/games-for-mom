@@ -6,9 +6,7 @@
 
 | Unit | Ability | Shape | Evidence |
 |------|---------|-------|----------|
-| `u00F` Greater Elemental Of Fire | `fire_breath` | `expanding_cone` + `area: "front"`, `range: 400` | CFDE tip: "all enemy units in a **cone in front of** the unit"; extract `A0CN` (parent `ACbc` Breath of Fire) `Ucs4=400`, `Ucs1=95` |
-
-No explicit `startWidth`/`endWidth` in map data; runtime uses default half-angle to derive expanding-cone tip width.
+| `u00F` Greater Elemental Of Fire | `fire_breath` | `expanding_cone` + `area: "front"`, `range: 400`, `endWidth: 400` | CFDE tip: "cone in front"; extract `A0CN` (parent `ACbc`) `Ucs1=95` dmg, `Ucs4=400` **finalArea** → `endWidth`. `Ucs3` distance absent — keep authored `range: 400`. No halfAngle in object data. |
 
 ## Left as circle / splash
 
@@ -31,7 +29,7 @@ No explicit `startWidth`/`endWidth` in map data; runtime uses default half-angle
 
 | Ability | Why data alone is not enough |
 |---------|------------------------------|
-| `fire_breath` | **Wired via data:** `cleaveAbility` + frontal `applyCleave` → `shapeFromAbility` (`expanding_cone`) + `emitShapeFx`. `startWidth`/`endWidth` absent — tune default angle if breath feels too narrow/wide. Legacy `spawnSplashFx` ring may still accompany the wedge. |
+| `fire_breath` | **Wired via data:** `cleaveAbility` + frontal `applyCleave` → `shapeFromAbility` (`expanding_cone`) + `emitShapeFx`. `endWidth` from map `Ucs4`; distance/`startWidth`/halfAngle still defaulted where object data is silent. Legacy `spawnSplashFx` ring may still accompany the wedge. |
 | `lightning_wave` (`h03V`) | **Wired:** `tryLightningWave` — real `lightning` projectiles (`projectiles.js`, home + pierce hops), scales with lightning/fire/wind production. |
 | `frost_volley` (`h03V`) | **Wired:** `tryFrostVolley` — `frost_orb` projectiles with splash/slow on impact; scales with water/earth production. |
 | `elemental_rain` | **Wired:** `tryElementalRain` — 50/50 Monsoon (`monsoon` DPS hazard, 15/s × 5s) or Blizzard (`wave_pulse` pulses: h05Z 5×50, h06F 7×30). Override via `rainMode`. |

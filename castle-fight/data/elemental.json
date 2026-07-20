@@ -1266,12 +1266,13 @@
           "radius": null,
           "shape": "expanding_cone",
           "range": 400,
+          "endWidth": 400,
           "area": "front",
           "aoeDamage": 95,
           "rawDescription": "Every attack has a 20% chance to cast Fire Breath which does 95 spell damage to all enemy units in a cone in front of the unit.",
           "chance": 0.2,
-          "approximation": "CFDE tip names a frontal cone; extract A0CN (ACbc Breath of Fire) Ucs4=400 range, Ucs1=95 dmg. startWidth/endWidth not in object data — runtime derives end half-width from default cone angle.",
-          "notes": "Map combat twin h030; spawn id u00F. A0CM orb trigger Iob2=20% proc."
+          "approximation": "A0CN omits Ucs3/Nbf3 distance and start aare — keep authored range 400; no wedge halfAngle in object data (runtime default). startWidth absent → 0 at origin.",
+          "notes": "Map combat twin h030; spawn id u00F. A0CM orb trigger Iob2=20% proc. A0CN (ACbc): Ucs1=95 dmg, Ucs4=400 finalArea → endWidth."
         }
       ],
       "icon": "assets/icons/btnheroavatarofflame.webp",

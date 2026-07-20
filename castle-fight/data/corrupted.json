@@ -919,8 +919,8 @@
           "range": 700,
           "shape": "capsule",
           "rawDescription": "Deals 60 additional spell damage on each attack to all enemies in a line",
-          "notes": "CFDE tip: 'all enemies in a line'. Extract A04W Iob2/3/4=100 corridor width; A04X Ucs3=700 pierce length → authored range.",
-          "approximation": "Capsule from primary along attack facing; halfWidth from lineWidth, length from range 700."
+          "notes": "CFDE tip: 'all enemies in a line'. A04X (AUcs): Ucs3=700 distance → range, Ucs4=100 finalArea → lineWidth. Orb A04W Iob2/3/4=100 are proc chances, not width.",
+          "approximation": "Capsule from primary along attack facing; halfWidth from map Ucs4 lineWidth, length from Ucs3 range."
         },
         {
           "id": "detonate",

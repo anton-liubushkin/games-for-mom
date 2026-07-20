@@ -174,6 +174,72 @@ function strField(mods, key) {
   return typeof mods[key] === "string" ? mods[key] : null;
 }
 
+function firstFinite(...values) {
+  for (const value of values) {
+    if (Number.isFinite(Number(value))) return Number(value);
+  }
+  return null;
+}
+
+/**
+ * Level-1 (or unleveled) numeric/string lookup from raw war3map.w3a mods.
+ * Higher levels are ignored so audits stay deterministic for CFDE customs.
+ */
+function abilityModMap(ability) {
+  const out = {};
+  for (const mod of ability.modifications || []) {
+    const level = mod.level;
+    if (level != null && level !== 0 && level !== 1) continue;
+    if (out[mod.id] !== undefined && level !== 1) continue;
+    out[mod.id] = mod.value;
+  }
+  return out;
+}
+
+/**
+ * Compact ability fields used when authoring shaped AoE (cones / lines / waves).
+ * - aare → areaOfEffect (often corridor / wave width for AUcs-family)
+ * - nca1 → cleaveDamageFraction (ACce Cleaving Attack)
+ * - Ucs3 / Nbf3 → distance (travel / breath length)
+ * - Ucs4 / Nbf4 → finalArea (tip width; map to lineWidth / endWidth in race JSON)
+ * Angle fields are absent in WC3 cleave/breath object data — callers must keep
+ * documented runtime defaults rather than invent halfAngle.
+ */
+export function summarizeAbility(ability) {
+  const mods = abilityModMap(ability);
+  const areaOfEffect = numField(mods, "aare");
+  const cleaveDamageFraction = numField(mods, "nca1");
+  const castRange = numField(mods, "aran");
+  const missileSpeed = numField(mods, "amsp");
+  const damage = firstFinite(mods.Ucs1, mods.Nbf1, mods.Ncs1);
+  const maxDamage = firstFinite(mods.Ucs2, mods.Nbf2);
+  const distance = firstFinite(mods.Ucs3, mods.Nbf3);
+  const finalArea = firstFinite(mods.Ucs4, mods.Nbf4);
+  return {
+    id: ability.id,
+    parentId: ability.parentId ?? null,
+    name: strField(mods, "anam"),
+    areaOfEffect,
+    cleaveDamageFraction,
+    castRange,
+    missileSpeed,
+    damage,
+    maxDamage,
+    distance,
+    finalArea,
+  };
+}
+
+/** True when the ability carries any shaped-AoE-relevant numeric field. */
+export function hasShapedAbilityFields(summary) {
+  return (
+    summary.areaOfEffect != null ||
+    summary.cleaveDamageFraction != null ||
+    summary.distance != null ||
+    summary.finalArea != null
+  );
+}
+
 /**
  * Compact unit summary for audits. Weapon/combat fields (ua1*, udef/udty,
  * umvt, uarm, utub) were historically omitted — n01C Raised Tentacle and
@@ -241,6 +307,12 @@ export function extractCfdeMap({
   const byId = Object.fromEntries(objects.map((o) => [o.id, o]));
   const withBounty = objects.filter((o) => o.bounty);
   const abilities = parseAbilityObjectData(w3a);
+  const abilitySummaries = abilities.map(summarizeAbility);
+  const shapedAbilityFieldsById = Object.fromEntries(
+    abilitySummaries
+      .filter(hasShapedAbilityFields)
+      .map((summary) => [summary.id, summary]),
+  );
   const mapSize = parseW3eSize(w3e);
   const misc = parseMisc(miscText);
 
@@ -268,9 +340,12 @@ export function extractCfdeMap({
       totalObjects: objects.length,
       withBounty: withBounty.length,
       abilityObjects: abilities.length,
+      shapedAbilityFields: Object.keys(shapedAbilityFieldsById).length,
     },
     objectsById: byId,
     abilitiesById: Object.fromEntries(abilities.map((ability) => [ability.id, ability])),
+    // aare / nca1 / Ucs3–4 (and Nbf*) for shaped-AoE authoring without scanning mods.
+    shapedAbilityFieldsById,
     // Convenience indexes for quick lookups while adding races.
     bountyById: Object.fromEntries(
       withBounty.map((o) => [

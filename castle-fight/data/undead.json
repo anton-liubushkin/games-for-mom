@@ -906,7 +906,7 @@
           "rawDescription": "Grants a 25% chance on each attack to release a carrion swarm that deals 70 damage to all enemies in a cone",
           "chance": 0.25,
           "aoeDamage": 70,
-          "notes": "Only Undead directional AoE. A05M (AUcs): Ucs1=70, Ucs3=650, aare=150; orb A05N amsp=900. Base necromancer u005 has no swarm.",
+          "notes": "Only Undead directional AoE. A05M (AUcs): Ucs1=70, Ucs3=650 distance → range, aare=150 → lineWidth; orb A05N amsp=900. Base necromancer u005 has no swarm. No halfAngle in object data.",
           "approximation": "Traveling wave from caster; waveSpeed is WC3 amsp (× COMBAT_RANGE_SCALE at runtime)."
         },
         {
