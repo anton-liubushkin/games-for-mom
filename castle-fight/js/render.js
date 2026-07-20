@@ -1,4 +1,9 @@
-import { allCells, cellTopLeft, laneYAt } from "./engine/map.js";
+import {
+  allCells,
+  baseFrontX,
+  cellTopLeft,
+  laneYAt,
+} from "./engine/map.js";
 import {
   buildingWorkProgress,
   castleTurretPositions,
@@ -254,6 +259,39 @@ function drawGrass(ctx, map) {
       }
     }
   }
+
+  // Elevated base plateaus read slightly brighter than midfield.
+  const playerFront = baseFrontX(map, "player");
+  const aiFront = baseFrontX(map, "ai");
+  ctx.fillStyle = "rgba(110, 140, 70, 0.16)";
+  ctx.fillRect(0, 0, playerFront, map.height);
+  ctx.fillRect(aiFront, 0, map.width - aiFront, map.height);
+  ctx.fillStyle = "rgba(20, 28, 16, 0.10)";
+  ctx.fillRect(playerFront, 0, aiFront - playerFront, map.height);
+}
+
+/** WC3-style cliff lip at each base entrance (visual only). */
+function drawCliffLedges(ctx, map) {
+  const playerFront = baseFrontX(map, "player");
+  const aiFront = baseFrontX(map, "ai");
+
+  const playerGrad = ctx.createLinearGradient(playerFront - 4, 0, playerFront + 22, 0);
+  playerGrad.addColorStop(0, "rgba(24, 32, 18, 0)");
+  playerGrad.addColorStop(0.4, "rgba(16, 22, 12, 0.62)");
+  playerGrad.addColorStop(1, "rgba(10, 14, 8, 0)");
+  ctx.fillStyle = playerGrad;
+  ctx.fillRect(playerFront - 4, 0, 26, map.height);
+  ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
+  ctx.fillRect(playerFront - 1.5, 0, 3, map.height);
+
+  const aiGrad = ctx.createLinearGradient(aiFront - 22, 0, aiFront + 4, 0);
+  aiGrad.addColorStop(0, "rgba(10, 14, 8, 0)");
+  aiGrad.addColorStop(0.6, "rgba(16, 22, 12, 0.62)");
+  aiGrad.addColorStop(1, "rgba(24, 32, 18, 0)");
+  ctx.fillStyle = aiGrad;
+  ctx.fillRect(aiFront - 22, 0, 26, map.height);
+  ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
+  ctx.fillRect(aiFront - 1.5, 0, 3, map.height);
 }
 
 function traceRoad(ctx, map, lane) {
@@ -392,6 +430,7 @@ export function render(ctx, state, ui = {}) {
   drawDirtRoads(ctx, map);
   drawForest(ctx, map);
   drawGrabTrees(ctx, map);
+  drawCliffLedges(ctx, map);
 
   drawCastle(ctx, state, map.playerCastle, state.player, "#5a8f6b");
   // Enemy keep is a map landmark; buildings/units still respect FoW.
@@ -1057,6 +1096,22 @@ const SPLASH_FAMILY_RGB = {
 export function drawFx(ctx, fx) {
   if (fx.type === "shape") {
     drawShapeFx(ctx, fx);
+    return;
+  }
+  if (fx.type === "miss") {
+    const alpha = Math.max(0, fx.life / fx.maxLife);
+    const rise = (1 - alpha) * 14;
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.95;
+    ctx.fillStyle = "#f0e6d0";
+    ctx.strokeStyle = "rgba(20, 16, 10, 0.55)";
+    ctx.lineWidth = 2.5;
+    ctx.font = "bold 12px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeText("miss", fx.x, fx.y - rise);
+    ctx.fillText("miss", fx.x, fx.y - rise);
+    ctx.restore();
     return;
   }
   if (fx.type === "mine-drop") {

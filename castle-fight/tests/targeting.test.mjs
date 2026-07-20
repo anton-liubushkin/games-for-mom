@@ -233,6 +233,68 @@ test("units on distant opposite lanes do not pull across the midfield", () => {
   assert.equal(pickTarget(g, attacker, stats), null);
 });
 
+test("upper-lane spawn acquires enemies drinking the castle on the lower lane", () => {
+  const g = fresh();
+  const castle = g.map.playerCastle;
+  const cx = castle.x + castle.w / 2;
+  const upperY = g.map.laneYs[0];
+  const lowerY = g.map.laneYs[1];
+
+  // Raiders already in the home base on the lower road, chewing the keep.
+  g.units.push({
+    id: "raider",
+    defId: "footman",
+    side: "ai",
+    lane: 1,
+    x: cx + 40,
+    y: lowerY,
+    hp: 320,
+    maxHp: 320,
+    attackTimer: 99,
+    target: { type: "castle", side: "player" },
+    pathPhase: "march",
+  });
+
+  // Fresh upper-lane spawn near a north-pocket barracks — in sight of the
+  // raiders, but beyond CROSS_LANE_ACQUIRE because the roads are 220px apart.
+  const barracks = tryPlaceBuilding(g, "player", "barracks", { col: 3, row: 0 }).building;
+  assert.ok(barracks);
+  const defender = {
+    id: "spawn",
+    defId: "sniper",
+    side: "player",
+    lane: 0,
+    x: barracks.x,
+    y: upperY,
+    hp: 260,
+    maxHp: 260,
+    attackTimer: 0,
+    target: null,
+    pathPhase: "march",
+  };
+  g.units.push(defender);
+
+  const d = Math.hypot(defender.x - (cx + 40), defender.y - lowerY);
+  const sight = effectiveSight(g.unitsById.sniper, g.map.width);
+  assert.ok(d <= sight, `fixture must be in sight (d=${d}, sight=${sight})`);
+  assert.ok(d > 150, `fixture must be beyond midfield cross-lane cap (d=${d})`);
+  assert.ok(defender.x <= g.map.castleZoneDepth, "spawn must sit in the home base zone");
+
+  const picked = pickTarget(g, defender, g.unitsById.sniper);
+  assert.equal(picked?.type, "unit");
+  assert.equal(picked?.id, "raider");
+
+  const xBefore = defender.x;
+  const hpBefore = g.units.find((u) => u.id === "raider").hp;
+  for (let i = 0; i < 100; i++) tick(g, 0.05);
+  const raider = g.units.find((u) => u.id === "raider");
+  assert.ok(raider && raider.hp < hpBefore, "upper-lane spawn must fight base raiders");
+  assert.ok(
+    defender.x < xBefore + 120,
+    `spawn marched past the base fight (x ${defender.x})`,
+  );
+});
+
 test("crusader on the road engages an enemy shoved just off the road", () => {
   const g = fresh();
   const y = g.map.laneYs[0];

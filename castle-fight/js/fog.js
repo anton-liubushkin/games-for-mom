@@ -5,12 +5,14 @@
 import {
   baseVisionRect,
   isInsideBaseVision,
+  cliffLevelAt,
 } from "./engine/map.js";
 import {
   COMBAT_RANGE_SCALE,
   castleTurretPositions,
   effectiveSight,
   effectiveUnitStats,
+  isAirUnit,
 } from "./engine/game.js";
 
 /** Ordinary buildings — vision radius in world pixels. */
@@ -62,6 +64,8 @@ export function collectVisionSources(state, side = "player") {
       x: building.x,
       y: building.y,
       r: buildingSightRadius(def),
+      cliff: cliffLevelAt(state.map, building.x, building.y),
+      air: false,
     });
   }
 
@@ -72,6 +76,8 @@ export function collectVisionSources(state, side = "player") {
       x: unit.x,
       y: unit.y,
       r: effectiveSight(stats, mapW),
+      cliff: cliffLevelAt(state.map, unit.x, unit.y),
+      air: isAirUnit(state, unit),
     });
   }
 
@@ -87,10 +93,33 @@ export function collectVisionSources(state, side = "player") {
       x: slot.x,
       y: slot.y,
       r: effectiveSight(typeDef, mapW),
+      cliff: cliffLevelAt(state.map, slot.x, slot.y),
+      air: Boolean(typeDef.isAir),
     });
   }
 
   return sources;
+}
+
+/** Enemy elevated base strip — blocked from low-ground vision (WC3 ledge). */
+function isEnemyHighGroundPoint(map, side, x, y) {
+  if (cliffLevelAt(map, x, y) !== 1) return false;
+  const enemy = side === "player" ? "ai" : "player";
+  return isInsideBaseVision(map, enemy, x, y);
+}
+
+function sourceCanSeePoint(map, side, source, x, y) {
+  if (Math.hypot(x - source.x, y - source.y) > source.r) return false;
+  // Air and high-ground sources look over ledges; low-ground cannot peek onto
+  // the enemy plateau.
+  if (
+    !source.air &&
+    (Number(source.cliff) || 0) === 0 &&
+    isEnemyHighGroundPoint(map, side, x, y)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -100,12 +129,25 @@ export function collectVisionSources(state, side = "player") {
  * @param {"player"|"ai"} [side]
  * @param {{ x: number, y: number, r: number }[]} [sources]
  */
+/** WC3 attack/ability fog flash — ignores cliff occluders. */
+function revealAreaCovers(state, side, x, y) {
+  for (const area of state.revealAreas ?? []) {
+    if (area.side !== side) continue;
+    const r = Number(area.radius) || 0;
+    if (r <= 0) continue;
+    if (Math.hypot(x - area.x, y - area.y) <= r) return true;
+  }
+  return false;
+}
+
 export function isWorldVisible(state, x, y, side = "player", sources) {
   // Full base strip (edge → fence), not only build-grid cells.
   if (isInsideBaseVision(state.map, side, x, y)) return true;
+  // Attack reveal / ability reveal flash (ignores ledges).
+  if (revealAreaCovers(state, side, x, y)) return true;
   const list = sources ?? collectVisionSources(state, side);
   for (const source of list) {
-    if (Math.hypot(x - source.x, y - source.y) <= source.r) return true;
+    if (sourceCanSeePoint(state.map, side, source, x, y)) return true;
   }
   return false;
 }
@@ -169,8 +211,31 @@ export function punchVisionMask(ctx, state, side = "player", sources) {
   punchSoftBaseRect(ctx, baseVisionRect(map, side), side);
 
   const list = sources ?? collectVisionSources(state, side);
+  const enemy = side === "player" ? "ai" : "player";
+  const enemyBase = baseVisionRect(map, enemy);
+
   for (const source of list) {
+    const seesOverLedge = source.air || (Number(source.cliff) || 0) >= 1;
+    if (seesOverLedge) {
+      punchSoftCircle(ctx, source.x, source.y, source.r + pad);
+      continue;
+    }
+    // Low-ground vision cannot clear fog on the enemy plateau.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, map.width, map.height);
+    ctx.rect(enemyBase.x, enemyBase.y, enemyBase.w, enemyBase.h);
+    ctx.clip("evenodd");
     punchSoftCircle(ctx, source.x, source.y, source.r + pad);
+    ctx.restore();
+  }
+
+  // Reveal flashes punch through ledges (WC3 fog modifiers).
+  for (const area of state.revealAreas ?? []) {
+    if (area.side !== side) continue;
+    const r = Number(area.radius) || 0;
+    if (r <= 0) continue;
+    punchSoftCircle(ctx, area.x, area.y, r + pad);
   }
 }
 

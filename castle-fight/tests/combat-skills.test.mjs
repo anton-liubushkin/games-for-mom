@@ -539,12 +539,14 @@ test("Chain Lightning uses full scaled bounce range across lanes", () => {
     laneYAt(state.map, 0, primaryX),
     { id: "primary" },
   );
+  // Place relative to the primary's actual XY so lane curvature cannot push
+  // the hop just outside the scaled bounce circle (200px).
   const crossLaneInside = addUnit(
     state,
     "footman",
     "ai",
-    primaryX + bounceRange * 0.65,
-    top + bounceRange * 0.75,
+    primaryX + bounceRange * 0.55,
+    primary.y + bounceRange * 0.55,
     {
       id: "cross-lane-inside",
       lane: 1,

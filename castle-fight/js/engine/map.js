@@ -378,6 +378,25 @@ export function baseFrontX(map, side) {
   return cellColLeft(map, "ai", 0);
 }
 
+/** WC3 Gameplay Constant: Combat - Chance to Miss (moving or high ground). */
+export const HIGH_GROUND_MISS_CHANCE = 0.25;
+
+/**
+ * Discrete cliff level (WC3-style). Base strips are elevated plateaus;
+ * midfield between the fences is low ground.
+ *
+ * @param {ReturnType<typeof createMap>} map
+ * @param {number} x
+ * @param {number} [_y]
+ * @returns {0|1}
+ */
+export function cliffLevelAt(map, x, _y = 0) {
+  const playerFront = baseFrontX(map, "player");
+  const aiFront = baseFrontX(map, "ai");
+  if (x <= playerFront || x >= aiFront) return 1;
+  return 0;
+}
+
 /**
  * Full own-base strip always revealed under fog of war: map edge behind the
  * castle through the entrance fence (inclusive), full map height.
