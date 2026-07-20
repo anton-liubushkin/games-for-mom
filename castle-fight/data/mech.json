@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnarcanesanctum.webp",
-      "bounty": 31
+      "bounty": 32
     },
     {
       "id": "h05X",
@@ -106,7 +106,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnundeadshipyard.webp",
-      "bounty": 35
+      "bounty": 36
     },
     {
       "id": "h05M",
@@ -135,7 +135,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnammodump.webp",
-      "bounty": 39
+      "bounty": 40
     },
     {
       "id": "h05T",
@@ -164,7 +164,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnblacksmith.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h05V",
@@ -193,7 +193,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnpocketfactory.webp",
-      "bounty": 53
+      "bounty": 54
     },
     {
       "id": "h05U",
@@ -222,7 +222,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhumanlumbermill.webp",
-      "bounty": 74
+      "bounty": 75
     },
     {
       "id": "h05L",
@@ -277,7 +277,7 @@
       "description": "Base Defense: This is a tower to protect key positions. Attack Type: Chaos Range: 600 Average DPS: 55 Armor: Fortified (5) Hitpoints: 1500 Abilities: -Bouncing Attack (3 targets) -Energy Burst",
       "notes": [],
       "icon": "assets/icons/btnenergytower.webp",
-      "bounty": 59,
+      "bounty": 60,
       "tower": {
         "damage": 74.5,
         "damageBase": 49,
@@ -340,7 +340,7 @@
       "description": "Powers all buildings in 180 range giving them +2 armor. Empowered buildings are immune to certain negative buffs. In addition, towers gain +25% damage and special buildings gain +0.20 mana/sec. Creep producing structures train stronger creeps: +150 bonus HP, +4 bonus armor, +20% bonus damage, 15% spell resistance",
       "notes": [],
       "icon": "assets/icons/btncontrolmagic.webp",
-      "bounty": 67
+      "bounty": 68
     },
     {
       "id": "h06J",
@@ -383,7 +383,7 @@
       "description": "Energy Shield — Shields a random friendly unit with energy, giving it +2 armor. The next time this unit is targeted by a negative building ability, the ability will not have any effect and the shield will vanish. Has an extra chance to target units that don't have a shield yet. — КД 7с",
       "notes": [],
       "icon": "assets/icons/btngeneradorazul.webp",
-      "bounty": 37
+      "bounty": 38
     },
     {
       "id": "h069",
@@ -420,7 +420,7 @@
       "description": "Assemble Gobbo Machinist — Assembles an invulnerable Gobbo Machinist, which repairs buildings and mechanical units. A building/unit can only be repaired by one Gobbo at the same time. If a Gobbo repairs a mechanical unit, it will permanently attach itself to the target.",
       "notes": [],
       "icon": "assets/icons/btnbox.webp",
-      "bounty": 49,
+      "bounty": 50,
       "spawnImmediate": true
     }
   ],
@@ -450,7 +450,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnblacksmith.webp",
-      "bounty": 71
+      "bounty": 72
     },
     {
       "id": "h09I",
@@ -477,7 +477,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhumanmissileupone.webp",
-      "bounty": 75
+      "bounty": 76
     },
     {
       "id": "h09L",
@@ -504,7 +504,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnarcanesanctum.webp",
-      "bounty": 67
+      "bounty": 68
     },
     {
       "id": "h09B",
@@ -533,7 +533,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btndwarvenlongrifle.webp",
-      "bounty": 75
+      "bounty": 76
     },
     {
       "id": "h09J",
@@ -560,7 +560,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngoblinlandmine.webp",
-      "bounty": 66
+      "bounty": 67
     },
     {
       "id": "h097",
@@ -587,7 +587,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnpocketfactory.webp",
-      "bounty": 153
+      "bounty": 154
     },
     {
       "id": "h06Z",
@@ -616,7 +616,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnquillsprayoff.webp",
-      "bounty": 150
+      "bounty": 151
     },
     {
       "id": "h05R",
@@ -660,7 +660,7 @@
       "description": "Greater Energy Shield — Shields a random friendly unit with energy, giving it +4 armor. The next two times this unit is targeted by a negative building ability, the ability will not have any effect. In addition, the fist time the unit is targeted by a negative building ability, it will heal the unit. Has an extra chance to target units that don't have a shield yet.If affected by eraser, the shield will vanish without healing the unit. — КД 7с",
       "notes": [],
       "icon": "assets/icons/btnpowergenerator.webp",
-      "bounty": 65
+      "bounty": 66
     },
     {
       "id": "h077",
@@ -687,7 +687,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngoblinbarracks.webp",
-      "bounty": 39
+      "bounty": 40
     },
     {
       "id": "h09H",
@@ -714,7 +714,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnclusterrockets.webp",
-      "bounty": 105
+      "bounty": 106
     }
   ],
   "units": [
@@ -793,7 +793,7 @@
         }
       ],
       "icon": "assets/icons/btnsiegegolem.webp",
-      "bounty": 23,
+      "bounty": 24,
       "manaRegen": 0
     },
     {
@@ -856,7 +856,7 @@
         }
       ],
       "icon": "assets/icons/btnsteamtank.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 0
     },
     {
@@ -911,7 +911,7 @@
         }
       ],
       "icon": "assets/icons/btnchaosspaceorc.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -977,7 +977,7 @@
         }
       ],
       "icon": "assets/icons/btnchaosspaceorc.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -1093,7 +1093,7 @@
         }
       ],
       "icon": "assets/icons/btngoblingrenadier.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1181,7 +1181,7 @@
         }
       ],
       "icon": "assets/icons/btngoblinshredder.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 0
     },
     {
@@ -1257,7 +1257,7 @@
         }
       ],
       "icon": "assets/icons/btnquillsprayoff.webp",
-      "bounty": 23,
+      "bounty": 24,
       "manaRegen": 0,
       "notes": [
         "Primary melee DPS aligned to CFDE tip (225). Object ua1c=0.1 kept only as extract note via stinger approximation."
@@ -1315,7 +1315,7 @@
         }
       ],
       "icon": "assets/icons/btnflyingmachine.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0,
       "attacks": [
         {
@@ -1397,7 +1397,7 @@
         }
       ],
       "icon": "assets/icons/btnseigeengine.webp",
-      "bounty": 12,
+      "bounty": 13,
       "manaRegen": 0
     },
     {
@@ -1468,7 +1468,7 @@
         }
       ],
       "icon": "assets/icons/btnsiegegolem.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -1526,7 +1526,7 @@
         }
       ],
       "icon": "assets/icons/btnsteamtank.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 0
     },
     {
@@ -1584,7 +1584,7 @@
         }
       ],
       "icon": "assets/icons/btngoblinsapper.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1644,7 +1644,7 @@
         }
       ],
       "icon": "assets/icons/btnrobogoblin.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 2.3
     },
     {
@@ -1709,7 +1709,7 @@
         }
       ],
       "icon": "assets/icons/btnseigeenginewithmissles.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -1775,7 +1775,7 @@
         }
       ],
       "icon": "assets/icons/btnflyingmachine.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0,
       "notes": [
         "Tip lists two Pierce air attacks (25+20 dps). Object has one weapon (base 19). Port sums tip DPS into a single air weapon (approximation)."

@@ -726,6 +726,8 @@ function bountyFor(sourceId) {
   const b = bountyById[sourceId];
   if (b == null) return null;
   if (typeof b === "number") return b;
+  // Prefer deterministic CFDE payout (base + dice*((sides+1)/2)), not raw base.
+  if (typeof b === "object" && Number.isFinite(b.gold)) return Math.round(b.gold);
   if (typeof b === "object" && Number.isFinite(b.average)) return Math.round(b.average);
   if (typeof b === "object" && Number.isFinite(b.base)) return Math.round(b.base);
   return null;

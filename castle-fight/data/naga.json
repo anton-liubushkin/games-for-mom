@@ -80,7 +80,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmerchant.webp",
-      "bounty": 34
+      "bounty": 35
     },
     {
       "id": "h00J",
@@ -109,7 +109,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedmoonwell.webp",
-      "bounty": 34
+      "bounty": 35
     },
     {
       "id": "h01Y",
@@ -138,7 +138,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnshrineofaszhara.webp",
-      "bounty": 45
+      "bounty": 46
     },
     {
       "id": "h00F",
@@ -167,7 +167,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnspawninggrounds.webp",
-      "bounty": 49
+      "bounty": 50
     },
     {
       "id": "h01B",
@@ -194,7 +194,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntempleoftides.webp",
-      "bounty": 55
+      "bounty": 56
     },
     {
       "id": "h01Z",
@@ -221,7 +221,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfountainoflifedefiled.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h00G",
@@ -262,7 +262,7 @@
       "description": "Restore Area — Increases the hitpoint regeneration of nearby friendly units in 700 range by 7.5 hp/sec and the armor of nearby buildings by 8. The unit heal of Coral Statues stacks with each other, the armor aura does not. Armor: Fortified (5) Hitpoints: 1000",
       "notes": [],
       "icon": "assets/icons/btncoralbed.webp",
-      "bounty": 49
+      "bounty": 50
     },
     {
       "id": "h00N",
@@ -310,7 +310,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btntidalguardian.webp",
-      "bounty": 149
+      "bounty": 150
     },
     {
       "id": "h00I",
@@ -351,7 +351,7 @@
       "description": "Earthquake — Splits the earth below a random enemy unit, damaging and slowing all enemy ground units in that region. Deals 40 spell damage, slows by 50% for 10 seconds. — КД 10с",
       "notes": [],
       "icon": "assets/icons/btnnerubianziggurat.webp",
-      "bounty": 71
+      "bounty": 72
     },
     {
       "id": "h00M",
@@ -389,7 +389,7 @@
       "description": "Control Enemy — Gains control of a random enemy unit. — КД 16с",
       "notes": [],
       "icon": "assets/icons/btnaltarofdepths.webp",
-      "bounty": 61
+      "bounty": 62
     }
   ],
   "upgrades": [
@@ -418,7 +418,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedmoonwell.webp",
-      "bounty": 179
+      "bounty": 180
     },
     {
       "id": "h022",
@@ -445,7 +445,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmerchant.webp",
-      "bounty": 107
+      "bounty": 108
     },
     {
       "id": "h021",
@@ -474,7 +474,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmerchant.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h032",
@@ -501,7 +501,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnspawninggrounds.webp",
-      "bounty": 89
+      "bounty": 90
     },
     {
       "id": "h080",
@@ -528,7 +528,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnriptide_temple.webp",
-      "bounty": 45
+      "bounty": 46
     }
   ],
   "units": [
@@ -615,7 +615,7 @@
         }
       ],
       "icon": "assets/icons/btnancienthydra.webp",
-      "bounty": 27,
+      "bounty": 28,
       "manaRegen": 0
     },
     {
@@ -682,7 +682,7 @@
         }
       ],
       "icon": "assets/icons/btnancienthydra.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -729,7 +729,7 @@
         }
       ],
       "icon": "assets/icons/btnancienthydra.webp",
-      "bounty": 1,
+      "bounty": 2,
       "manaRegen": 0
     },
     {
@@ -785,7 +785,7 @@
         }
       ],
       "icon": "assets/icons/btndragonturtlered.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -885,7 +885,7 @@
         }
       ],
       "icon": "assets/icons/btnmurgulshadowcaster.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 0
     },
     {
@@ -966,7 +966,7 @@
         }
       ],
       "icon": "assets/icons/btnmurlocflesheater.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1012,7 +1012,7 @@
         }
       ],
       "icon": "assets/icons/btnmurlocmutant.webp",
-      "bounty": 3,
+      "bounty": 4,
       "manaRegen": 0
     },
     {
@@ -1060,7 +1060,7 @@
         }
       ],
       "icon": "assets/icons/btnnagamyrmidonroyalguard.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 0
     },
     {
@@ -1117,7 +1117,7 @@
         }
       ],
       "icon": "assets/icons/btnnagamyrmidon.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 0
     },
     {
@@ -1181,7 +1181,7 @@
         }
       ],
       "icon": "assets/icons/btnnagasummoner.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 4
     },
     {
@@ -1229,7 +1229,7 @@
         }
       ],
       "icon": "assets/icons/btnsnapdragon.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 0
     },
     {
@@ -1293,7 +1293,7 @@
         }
       ],
       "icon": "assets/icons/btnriptide.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -1349,7 +1349,7 @@
         }
       ],
       "icon": "assets/icons/btnwindserpent.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1406,7 +1406,7 @@
         }
       ],
       "icon": "assets/icons/btnlobstrokkblue.webp",
-      "bounty": 0,
+      "bounty": 4,
       "manaRegen": 0,
       "isSummon": true
     }

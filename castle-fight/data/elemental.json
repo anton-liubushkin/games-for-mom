@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncyclone.webp",
-      "bounty": 31
+      "bounty": 32
     },
     {
       "id": "h03X",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncrushingwave.webp",
-      "bounty": 36
+      "bounty": 37
     },
     {
       "id": "h045",
@@ -133,7 +133,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfire.webp",
-      "bounty": 45
+      "bounty": 46
     },
     {
       "id": "h042",
@@ -162,7 +162,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmonsoon.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h040",
@@ -191,7 +191,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnearthquake.webp",
-      "bounty": 47
+      "bounty": 48
     },
     {
       "id": "h062",
@@ -231,7 +231,7 @@
       "description": "Mana Transfusion — Generate energy and pass it to one of the buildings for increase its mana regeneration. Generate 0.30 additional mana/second. Reduced effect on nonelemental buildings.",
       "notes": [],
       "icon": "assets/icons/btnbloodelfsupplywagon.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h076",
@@ -270,7 +270,7 @@
       "description": "Discharge — Does 25 spell damage to a random, visible enemy unit in range. • . — КД 0.1с",
       "notes": [],
       "icon": "assets/icons/btnmanaflare.webp",
-      "bounty": 59,
+      "bounty": 60,
       "tower": {
         "damage": 34,
         "damageBase": 29,
@@ -326,7 +326,7 @@
       "description": "Avalanche — Every attack has a 40% chance to additionally hurl a boulder that does 100 spell damage and stuns the target for 10s.",
       "notes": [],
       "icon": "assets/icons/btnhumanarcanetower.webp",
-      "bounty": 59,
+      "bounty": 60,
       "tower": {
         "damage": 94.5,
         "damageBase": 79,
@@ -393,7 +393,7 @@
       "description": "Link — On death, Elementals heal others for 17.5-500 hp (+17.5 hp per building), reduced by 70% for units from other races. The effect scales with the number of Elemental production buildings owned by the player. Multiples of this building offer no additional benefit. In modes without fixed races, a single linker works as if every ally had a separate one.",
       "notes": [],
       "icon": "assets/icons/btnmanastone.webp",
-      "bounty": 139
+      "bounty": 140
     },
     {
       "id": "h060",
@@ -477,7 +477,7 @@
       "description": "Enchantment — Apply one of the four effects to an allied unit that doesn't already have any. • . — КД 11с Blazing Weapon — All attacks splash to nearby targets as true damage at 50% value. Lightning Speed — Attack speed is increased by 70% and movement speed by 15%. Rock Shield — Armor is increased by 15. Soothing Mist — One time 450 hp heal, can only affect units that are missing at least 350 hp.",
       "notes": [],
       "icon": "assets/icons/btnankh.webp",
-      "bounty": 51
+      "bounty": 52
     },
     {
       "id": "h05Z",
@@ -550,7 +550,7 @@
       "description": "Autonomous Conjuration — Pick one of the two spells for this building to automatically cast. Elemental Rain — Assaults an area with a Monsoon/Blizzard of 5/7 waves that deal 50/30 spell damage each to ground targets only. • . — КД 15с Meteor Shower — Peppers an area with 5 waves of meteors, each one deals 30 spell damage and applies a 15/s spell damage DoT for 3s to air units only. • . — КД 15с",
       "notes": [],
       "icon": "assets/icons/btnbookofsummoning.webp",
-      "bounty": 67
+      "bounty": 68
     }
   ],
   "upgrades": [
@@ -581,7 +581,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfire.webp",
-      "bounty": 91
+      "bounty": 92
     },
     {
       "id": "h06F",
@@ -625,7 +625,7 @@
       "description": "Elemental Rain — Assaults an area with a Monsoon/Blizzard of 5/7 waves that deal 50/30 spell damage each to ground targets only. • . — КД 15с",
       "notes": [],
       "icon": "assets/icons/btnbookofsummoning.webp",
-      "bounty": 70
+      "bounty": 71
     },
     {
       "id": "h03Y",
@@ -654,7 +654,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncrushingwave.webp",
-      "bounty": 108
+      "bounty": 109
     },
     {
       "id": "h041",
@@ -681,7 +681,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnearthquake.webp",
-      "bounty": 96
+      "bounty": 97
     },
     {
       "id": "h06E",
@@ -726,7 +726,7 @@
       "description": "Meteor Shower — Peppers an area with 5 waves of meteors, each one deals 30 spell damage and applies a 15/s spell damage DoT for 3s to air units only. • . — КД 15с",
       "notes": [],
       "icon": "assets/icons/btnbookofsummoning.webp",
-      "bounty": 72
+      "bounty": 73
     },
     {
       "id": "h04C",
@@ -755,7 +755,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncyclone.webp",
-      "bounty": 72
+      "bounty": 73
     },
     {
       "id": "h044",
@@ -782,7 +782,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmonsoon.webp",
-      "bounty": 96
+      "bounty": 97
     },
     {
       "id": "h03Z",
@@ -809,7 +809,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncrushingwave.webp",
-      "bounty": 72
+      "bounty": 73
     },
     {
       "id": "h04E",
@@ -836,7 +836,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btn3m3.webp",
-      "bounty": 155
+      "bounty": 156
     },
     {
       "id": "h04D",
@@ -863,7 +863,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncyclone.webp",
-      "bounty": 103
+      "bounty": 104
     }
   ],
   "units": [
@@ -922,7 +922,7 @@
         }
       ],
       "icon": "assets/icons/btnrockgolem.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 0
     },
     {
@@ -956,7 +956,7 @@
       ],
       "abilities": [],
       "icon": "assets/icons/btnlavaspawn.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 0
     },
     {
@@ -1022,7 +1022,7 @@
         }
       ],
       "icon": "assets/icons/btndeeplordrevenant.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -1102,7 +1102,7 @@
         }
       ],
       "icon": "assets/icons/btnwaterelemental.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 0
     },
     {
@@ -1158,7 +1158,7 @@
         }
       ],
       "icon": "assets/icons/btnspiritwyvern.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -1214,7 +1214,7 @@
         }
       ],
       "icon": "assets/icons/btnrockgolem.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -1344,7 +1344,7 @@
         }
       ],
       "icon": "assets/icons/btnrevenant.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -1434,7 +1434,7 @@
         }
       ],
       "icon": "assets/icons/btnseaelemental.webp",
-      "bounty": 17,
+      "bounty": 18,
       "manaRegen": 0
     },
     {
@@ -1510,7 +1510,7 @@
         }
       ],
       "icon": "assets/icons/btnspiritwyvern.webp",
-      "bounty": 16,
+      "bounty": 17,
       "manaRegen": 0
     },
     {
@@ -1593,7 +1593,7 @@
         }
       ],
       "icon": "assets/icons/btnwaterelemental.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 0
     },
     {
@@ -1627,7 +1627,7 @@
       ],
       "abilities": [],
       "icon": "assets/icons/btnspiritwyvern.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -1709,7 +1709,7 @@
         }
       ],
       "icon": "assets/icons/btnstaffofsilence.webp",
-      "bounty": 23,
+      "bounty": 24,
       "manaRegen": 0,
       "notes": [
         "damage corrected to 119 (= 70 dps × 1.7s cooldown, per CFDE extendedTooltip 'Magic 500 range, 70 dps'); the raw stats block's damageBase:90/dice:10/sides:null does not reconcile to that dps and is kept only for reference."

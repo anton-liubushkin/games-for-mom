@@ -87,7 +87,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhealthstone.webp",
-      "bounty": 23
+      "bounty": 24
     },
     {
       "id": "h00Y",
@@ -117,7 +117,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngenericcreepbuilding.webp",
-      "bounty": 39
+      "bounty": 40
     },
     {
       "id": "h013",
@@ -146,7 +146,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntreeoflife.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h023",
@@ -175,7 +175,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnancientoflore.webp",
-      "bounty": 51
+      "bounty": 52
     },
     {
       "id": "h027",
@@ -202,7 +202,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngreendragonroost.webp",
-      "bounty": 61
+      "bounty": 62
     },
     {
       "id": "h028",
@@ -229,7 +229,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnresstone.webp",
-      "bounty": 100
+      "bounty": 101
     },
     {
       "id": "n02D",
@@ -272,7 +272,7 @@
         "'Splash Damage' from the tooltip needs no separate ability entry — it's the engine's built-in Siege attack-type AoE (see projectileProfile() in js/engine/game.js), already applied automatically because attackType is siege."
       ],
       "icon": "assets/icons/btntreant.webp",
-      "bounty": 51,
+      "bounty": 52,
       "tower": {
         "damage": 104.5,
         "damageBase": 99,
@@ -335,7 +335,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnancientofwonders.webp",
-      "bounty": 135
+      "bounty": 136
     },
     {
       "id": "h02C",
@@ -375,7 +375,7 @@
       "description": "Banish — Turns an enemy unit ethereal. Ethereal creatures cannot attack, but they can cast spells and all heals and damage applied to them is amplified by 66%. — КД 12с",
       "notes": [],
       "icon": "assets/icons/btnancientoftheearth.webp",
-      "bounty": 49
+      "bounty": 50
     },
     {
       "id": "h02A",
@@ -419,7 +419,7 @@
       "description": "Cyclone — Summons a wandering tornado near a random enemy unit that slows for 25% movement and attack speed and deals 40 dps in 250 AoE for 7 seconds. Buildings take 50% of damage. — КД 14с",
       "notes": [],
       "icon": "assets/icons/btnancientofthemoon.webp",
-      "bounty": 69
+      "bounty": 70
     }
   ],
   "upgrades": [
@@ -448,7 +448,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntreeofeternity.webp",
-      "bounty": 79
+      "bounty": 80
     },
     {
       "id": "h024",
@@ -475,7 +475,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnancientoflore.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h01H",
@@ -504,7 +504,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntreeofages.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h071",
@@ -531,7 +531,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngnollwarden.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h012",
@@ -558,7 +558,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngenericcreepbuilding.webp",
-      "bounty": 39
+      "bounty": 40
     },
     {
       "id": "h00R",
@@ -585,7 +585,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhealthstone.webp",
-      "bounty": 49
+      "bounty": 50
     },
     {
       "id": "h00Q",
@@ -614,7 +614,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhealthstone.webp",
-      "bounty": 29
+      "bounty": 30
     }
   ],
   "units": [
@@ -707,7 +707,7 @@
         }
       ],
       "icon": "assets/icons/btngrizzlybear.webp",
-      "bounty": 14,
+      "bounty": 15,
       "manaRegen": 0
     },
     {
@@ -793,7 +793,7 @@
         }
       ],
       "icon": "assets/icons/btnkeeperghostblue.webp",
-      "bounty": 0,
+      "bounty": 39,
       "manaRegen": 5.333333333333333
     },
     {
@@ -886,7 +886,7 @@
         }
       ],
       "icon": "assets/icons/btngrizzlybear.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -934,7 +934,7 @@
         }
       ],
       "icon": "assets/icons/btnspiderblack.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -1015,7 +1015,7 @@
         }
       ],
       "icon": "assets/icons/btnbroodmother.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 4
     },
     {
@@ -1085,7 +1085,7 @@
         }
       ],
       "icon": "assets/icons/btndryad.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 1.8666666666666667
     },
     {
@@ -1139,7 +1139,7 @@
         }
       ],
       "icon": "assets/icons/btngreendrake.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 0
     },
     {
@@ -1198,7 +1198,7 @@
         }
       ],
       "icon": "assets/icons/btnfurbolgelder.webp",
-      "bounty": 12,
+      "bounty": 13,
       "manaRegen": 2.857142857142857
     },
     {
@@ -1249,7 +1249,7 @@
         }
       ],
       "icon": "assets/icons/btnfurbolgshaman.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 2.5
     },
     {
@@ -1321,7 +1321,7 @@
         }
       ],
       "icon": "assets/icons/btngiantspider.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 0
     },
     {
@@ -1405,7 +1405,7 @@
         }
       ],
       "icon": "assets/icons/btnkeeperofthegrove.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 2.5
     },
     {
@@ -1493,7 +1493,7 @@
         }
       ],
       "icon": "assets/icons/btnmountaingiant.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -1555,7 +1555,7 @@
         }
       ],
       "icon": "assets/icons/btngnollwarden.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {

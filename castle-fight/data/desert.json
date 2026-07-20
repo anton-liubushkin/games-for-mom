@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnquillbeast.webp",
-      "bounty": 24
+      "bounty": 25
     },
     {
       "id": "n02P",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngnoll.webp",
-      "bounty": 24
+      "bounty": 25
     },
     {
       "id": "n02Q",
@@ -133,7 +133,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnharpy.webp",
-      "bounty": 34
+      "bounty": 35
     },
     {
       "id": "n039",
@@ -162,7 +162,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnowlbear.webp",
-      "bounty": 34
+      "bounty": 35
     },
     {
       "id": "n033",
@@ -191,7 +191,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnoneheadedogre.webp",
-      "bounty": 34
+      "bounty": 35
     },
     {
       "id": "n038",
@@ -218,7 +218,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnthunderlizardsalamander.webp",
-      "bounty": 54
+      "bounty": 55
     },
     {
       "id": "h07E",
@@ -257,7 +257,7 @@
       "description": "Line Damage — This unit's attacks hits all units in 200 range behind its target Armor: Fortified (5) Hitpoints: 1350",
       "notes": [],
       "icon": "assets/icons/btnrocktower.webp",
-      "bounty": 59,
+      "bounty": 60,
       "tower": {
         "damage": 173,
         "damageBase": 165,
@@ -319,7 +319,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnwalloffire.webp",
-      "bounty": 129
+      "bounty": 130
     },
     {
       "id": "h07A",
@@ -361,7 +361,7 @@
       "description": "Hallucinogenic — Creates an illusion of a random living enemy. Illusions deal 125%, take 75% damage and last 60 seconds. — КД 15с",
       "notes": [],
       "icon": "assets/icons/btndryaddispelmagic.webp",
-      "bounty": 41
+      "bounty": 42
     },
     {
       "id": "h079",
@@ -399,7 +399,7 @@
       "description": "Replenishment — Replenishes 175 hitpoints and 40 manapoints of a random allied unit that is missing hitpoints or manapoints. Prioritizes very low hitpoint units. — КД 5с",
       "notes": [],
       "icon": "assets/icons/btnabsorbmagic.webp",
-      "bounty": 49
+      "bounty": 50
     }
   ],
   "upgrades": [
@@ -428,7 +428,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnogrelord.webp",
-      "bounty": 54
+      "bounty": 55
     },
     {
       "id": "n02N",
@@ -455,7 +455,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngnollarcher.webp",
-      "bounty": 29
+      "bounty": 30
     },
     {
       "id": "n02R",
@@ -482,7 +482,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnowlbear.webp",
-      "bounty": 54
+      "bounty": 55
     },
     {
       "id": "n031",
@@ -509,7 +509,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnharpyqueen.webp",
-      "bounty": 119
+      "bounty": 120
     },
     {
       "id": "n03B",
@@ -538,7 +538,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnharpywitch.webp",
-      "bounty": 44
+      "bounty": 45
     },
     {
       "id": "n037",
@@ -565,7 +565,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnrazorback.webp",
-      "bounty": 39
+      "bounty": 40
     }
   ],
   "units": [
@@ -630,7 +630,7 @@
         }
       ],
       "icon": "assets/icons/btngnollassassin.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 5.517241379310345
     },
     {
@@ -684,7 +684,7 @@
         }
       ],
       "icon": "assets/icons/btngnoll.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -771,7 +771,7 @@
         }
       ],
       "icon": "assets/icons/btnharpyqueen.webp",
-      "bounty": 24,
+      "bounty": 25,
       "manaRegen": 0
     },
     {
@@ -835,7 +835,7 @@
         }
       ],
       "icon": "assets/icons/btnharpyrogue.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -925,7 +925,7 @@
         }
       ],
       "icon": "assets/icons/btnharpywitch.webp",
-      "bounty": 13
+      "bounty": 14
     },
     {
       "id": "n035",
@@ -998,7 +998,7 @@
         }
       ],
       "icon": "assets/icons/btnowlbear.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 0
     },
     {
@@ -1062,7 +1062,7 @@
         }
       ],
       "icon": "assets/icons/btnoneheadedogre.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1129,7 +1129,7 @@
         }
       ],
       "icon": "assets/icons/btnogrelord.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 0
     },
     {
@@ -1184,7 +1184,7 @@
         }
       ],
       "icon": "assets/icons/btnquillbeast.webp",
-      "bounty": 3,
+      "bounty": 4,
       "manaRegen": 0
     },
     {
@@ -1249,7 +1249,7 @@
         }
       ],
       "icon": "assets/icons/btnquillboar.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 32
     },
     {
@@ -1332,7 +1332,7 @@
         }
       ],
       "icon": "assets/icons/btnsalamanderlord.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 0
     },
     {
@@ -1387,7 +1387,7 @@
         }
       ],
       "icon": "assets/icons/btnowlbear.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     }
   ]

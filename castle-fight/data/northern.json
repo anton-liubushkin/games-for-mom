@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnglacier.webp",
-      "bounty": 22
+      "bounty": 23
     },
     {
       "id": "h03U",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnpebble.webp",
-      "bounty": 31
+      "bounty": 32
     },
     {
       "id": "h03K",
@@ -133,7 +133,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnstaffofnegation.webp",
-      "bounty": 34
+      "bounty": 35
     },
     {
       "id": "h03T",
@@ -162,7 +162,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfreezingbreath.webp",
-      "bounty": 54
+      "bounty": 55
     },
     {
       "id": "h03I",
@@ -189,7 +189,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnbluedragonroost.webp",
-      "bounty": 55
+      "bounty": 56
     },
     {
       "id": "h03S",
@@ -216,7 +216,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncastle.webp",
-      "bounty": 79
+      "bounty": 80
     },
     {
       "id": "h03Q",
@@ -274,7 +274,7 @@
         "Splash wired from war3map.w3u h03Q weapon AoE (ua1f/ua1h/ua1q); tip/API/A03Y/A09A omit numbers. Chilling Attack duration 5s matches A03Y adur (shared with Azure Drake)."
       ],
       "icon": "assets/icons/btncoldtower.webp",
-      "bounty": 56,
+      "bounty": 57,
       "tower": {
         "damage": 99.5,
         "damageBase": 89,
@@ -342,7 +342,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnwellspring.webp",
-      "bounty": 119
+      "bounty": 120
     },
     {
       "id": "h048",
@@ -384,7 +384,7 @@
       "description": "Frost Bolt — Launches a frost bolt at a random enemy structure. On impact this bolt freezes the structure for 10 seconds and deals 50 chaos damage to it. Unable to target buildings under power plant effect. — КД 12с",
       "notes": [],
       "icon": "assets/icons/btnicecrownobelisk.webp",
-      "bounty": 41
+      "bounty": 42
     },
     {
       "id": "h07W",
@@ -422,7 +422,7 @@
       "description": "Snowfall — Calls down a veil of snow upon a random enemy, freezing the ground beneath them. Allied units standing on snow take 20% less damage. The snow can be consumed by Wrath of Winter to unleash icy explosions. — КД 15с",
       "notes": [],
       "icon": "assets/icons/btnfrozenfountain.webp",
-      "bounty": 41
+      "bounty": 42
     },
     {
       "id": "h047",
@@ -460,7 +460,7 @@
       "description": "Freezing Blast — Freezes an air unit stunning it for 2.5 seconds and dealing 150 spell damage. — КД 6с",
       "notes": [],
       "icon": "assets/icons/btnfrostbolt.webp",
-      "bounty": 37
+      "bounty": 38
     }
   ],
   "upgrades": [
@@ -489,7 +489,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfreezingbreath.webp",
-      "bounty": 99
+      "bounty": 100
     },
     {
       "id": "h03W",
@@ -516,7 +516,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnglacier.webp",
-      "bounty": 103
+      "bounty": 104
     },
     {
       "id": "h03L",
@@ -556,7 +556,7 @@
       "description": "Greater Frost Bolt — Launches a huge frost bolt at a random enemy structure. On impact this bolt freezes everything in 200 range for 12 seconds and deals 100 chaos damage. Unable to target buildings under power plant effect. — КД 15с",
       "notes": [],
       "icon": "assets/icons/btnicecrownobelisk.webp",
-      "bounty": 99
+      "bounty": 100
     },
     {
       "id": "h03J",
@@ -583,7 +583,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnstaffofnegation.webp",
-      "bounty": 64
+      "bounty": 65
     },
     {
       "id": "h04F",
@@ -612,7 +612,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnglacier.webp",
-      "bounty": 47
+      "bounty": 48
     },
     {
       "id": "h06L",
@@ -639,7 +639,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnpebble.webp",
-      "bounty": 140
+      "bounty": 141
     }
   ],
   "units": [
@@ -699,7 +699,7 @@
         }
       ],
       "icon": "assets/icons/btnwendigoshaman.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 1.411764705882353
     },
     {
@@ -773,7 +773,7 @@
         }
       ],
       "icon": "assets/icons/btntuskaarblack.webp",
-      "bounty": 18,
+      "bounty": 19,
       "manaRegen": 0
     },
     {
@@ -843,7 +843,7 @@
         }
       ],
       "icon": "assets/icons/btnazuredrake.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -890,7 +890,7 @@
         }
       ],
       "icon": "assets/icons/btntuskaargold.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -959,7 +959,7 @@
         }
       ],
       "icon": "assets/icons/btnjaina.webp",
-      "bounty": 12,
+      "bounty": 13,
       "manaRegen": 6.4
     },
     {
@@ -1021,7 +1021,7 @@
         }
       ],
       "icon": "assets/icons/btnicetrollshadowpriest.webp",
-      "bounty": 0,
+      "bounty": 7,
       "manaRegen": 3.5
     },
     {
@@ -1092,7 +1092,7 @@
         }
       ],
       "icon": "assets/icons/btnwitchdoctor.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 3.5
     },
     {
@@ -1164,7 +1164,7 @@
         }
       ],
       "icon": "assets/icons/btnbluemagnataur.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 1.6666666666666667
     },
     {
@@ -1224,7 +1224,7 @@
         }
       ],
       "icon": "assets/icons/btnfrostbear.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 0
     },
     {
@@ -1271,7 +1271,7 @@
         }
       ],
       "icon": "assets/icons/btnwendigo.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -1317,7 +1317,7 @@
         }
       ],
       "icon": "assets/icons/btnfrostwolf.webp",
-      "bounty": 3,
+      "bounty": 4,
       "manaRegen": 0
     }
   ]

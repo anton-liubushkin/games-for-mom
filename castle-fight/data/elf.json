@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmarksmanship.webp",
-      "bounty": 35
+      "bounty": 36
     },
     {
       "id": "h00T",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnelvenfarm.webp",
-      "bounty": 40
+      "bounty": 41
     },
     {
       "id": "h00V",
@@ -131,7 +131,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmagetower.webp",
-      "bounty": 54
+      "bounty": 55
     },
     {
       "id": "h06Y",
@@ -158,7 +158,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnwaygate.webp",
-      "bounty": 61
+      "bounty": 62
     },
     {
       "id": "h070",
@@ -185,7 +185,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhumanshipyard.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h09X",
@@ -214,7 +214,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntome.webp",
-      "bounty": 71
+      "bounty": 72
     },
     {
       "id": "h014",
@@ -252,7 +252,7 @@
       "description": "Base Defense: This is a tower to protect key positions. Attack Type: Magic Range: 675 Average DPS: 47 Armor: Fortified (5) Hitpoints: 1500 Abilities: -Multi Shot (5 targets)",
       "notes": [],
       "icon": "assets/icons/btnadvancedenergytower.webp",
-      "bounty": 61,
+      "bounty": 62,
       "tower": {
         "damage": 57,
         "damageBase": 54,
@@ -311,7 +311,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btntransmute.webp",
-      "bounty": 129
+      "bounty": 130
     },
     {
       "id": "h00Z",
@@ -350,7 +350,7 @@
       "description": "Hex — Turns random enemy unit into a sheep for 45 seconds. — КД 10с",
       "notes": [],
       "icon": "assets/icons/btnarcaneobservatory.webp",
-      "bounty": 47
+      "bounty": 48
     },
     {
       "id": "h005",
@@ -390,7 +390,7 @@
       "description": "Light Beam — Shoots a beam of light at a random visible enemy unit dealing 180 spell damage to it and removing all status effects. — КД 5с",
       "notes": [],
       "icon": "assets/icons/btnresurrection.webp",
-      "bounty": 46
+      "bounty": 47
     }
   ],
   "upgrades": [
@@ -419,7 +419,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmarksmanship.webp",
-      "bounty": 75
+      "bounty": 76
     },
     {
       "id": "h03F",
@@ -446,7 +446,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnelvenfarm.webp",
-      "bounty": 82
+      "bounty": 83
     },
     {
       "id": "h00X",
@@ -473,7 +473,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnsorceressmaster.webp",
-      "bounty": 159
+      "bounty": 160
     }
   ],
   "units": [
@@ -531,7 +531,7 @@
         }
       ],
       "icon": "assets/icons/btnhighelvenarcher.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 0
     },
     {
@@ -585,7 +585,7 @@
         }
       ],
       "icon": "assets/icons/btnballista2.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -652,7 +652,7 @@
         }
       ],
       "icon": "assets/icons/btnthecaptain.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -710,7 +710,7 @@
         }
       ],
       "icon": "assets/icons/btnspellbreaker.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 2.6666666666666665
     },
     {
@@ -766,7 +766,7 @@
         }
       ],
       "icon": "assets/icons/btndragonhawkrider.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 2.857142857142857
     },
     {
@@ -842,7 +842,7 @@
         }
       ],
       "icon": "assets/icons/btnthecaptain.webp",
-      "bounty": 12,
+      "bounty": 13,
       "manaRegen": 0
     },
     {
@@ -897,7 +897,7 @@
         }
       ],
       "icon": "assets/icons/btnsylvanuswindrunner.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 0
     },
     {
@@ -963,7 +963,7 @@
         }
       ],
       "icon": "assets/icons/btnsorceressv1.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 5
     },
     {
@@ -1060,7 +1060,7 @@
         }
       ],
       "icon": "assets/icons/btnpriestv1.webp",
-      "bounty": 24,
+      "bounty": 25,
       "manaRegen": 4.666666666666667
     }
   ]

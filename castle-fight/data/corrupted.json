@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedancientofwar.webp",
-      "bounty": 24
+      "bounty": 25
     },
     {
       "id": "h04L",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnportal.webp",
-      "bounty": 37
+      "bounty": 38
     },
     {
       "id": "h04O",
@@ -133,7 +133,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedtreeoflife.webp",
-      "bounty": 46
+      "bounty": 47
     },
     {
       "id": "h04S",
@@ -160,7 +160,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnaltarofstorms.webp",
-      "bounty": 47
+      "bounty": 48
     },
     {
       "id": "h04Q",
@@ -189,7 +189,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btndarkportal.webp",
-      "bounty": 59
+      "bounty": 60
     },
     {
       "id": "h04U",
@@ -216,7 +216,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btndeeplordrevenant.webp",
-      "bounty": 103
+      "bounty": 104
     },
     {
       "id": "n01J",
@@ -263,7 +263,7 @@
         "Splash UNBLOCKED 2026-07-20: war3map.w3u n01J object definition at byte offset 434661 carries weapon-area fields ua1w=msplash, ua1f=80 (full), ua1h=140 (medium), ua1q=225 (small), udp1=0.6 (medium factor), uqd1=0.4 (small factor), ua1p=enemies. The prior STILL-BLOCKED note scanned the wrong occurrence (a parentId reference near byte 312933) rather than the definition; the summarized objectsById.n01J in cfde-map-extract.json still omits these fields, so values are taken directly from the binary w3u. Splash applies regardless of the chaos attackType (msplash is a weapon behaviour, not a siege-only path)."
       ],
       "icon": "assets/icons/btncorruptedancientprotector.webp",
-      "bounty": 49,
+      "bounty": 50,
       "tower": {
         "damage": 64.5,
         "damageBase": 39,
@@ -328,7 +328,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnusedsoulgem.webp",
-      "bounty": 99
+      "bounty": 100
     },
     {
       "id": "h04K",
@@ -371,7 +371,7 @@
       "description": "Touch of Pain — Deals 160 spell damage to a random enemy unit. Prioritizes wounded units. If the target is killed by this spell, a Ghost of Sorrow is spawned in its place (24 dps magic, melee). Can save mana to release a burst of touches. — КД 1с",
       "notes": [],
       "icon": "assets/icons/btncorruptedmoonwell2.webp",
-      "bounty": 59
+      "bounty": 60
     },
     {
       "id": "h04R",
@@ -413,7 +413,7 @@
       "description": "Tentacle Prison — Creates 6 aggressive tentacles around an random enemy unit. Raised tentacles have a less critical strike. — КД 12с",
       "notes": [],
       "icon": "assets/icons/btnforgottenone.webp",
-      "bounty": 51
+      "bounty": 52
     }
   ],
   "upgrades": [
@@ -442,7 +442,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedancientofwar.webp",
-      "bounty": 149
+      "bounty": 150
     },
     {
       "id": "h04W",
@@ -471,7 +471,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedancientofwar.webp",
-      "bounty": 49
+      "bounty": 50
     },
     {
       "id": "h04P",
@@ -498,7 +498,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btndarkportal.webp",
-      "bounty": 89
+      "bounty": 90
     },
     {
       "id": "h04N",
@@ -525,7 +525,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnportal.webp",
-      "bounty": 75
+      "bounty": 76
     },
     {
       "id": "h04M",
@@ -552,7 +552,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncorruptedtreeoflife.webp",
-      "bounty": 79
+      "bounty": 80
     }
   ],
   "units": [
@@ -658,7 +658,7 @@
         }
       ],
       "icon": "assets/icons/btncorruptedancientprotector.webp",
-      "bounty": 22,
+      "bounty": 23,
       "manaRegen": 2.1333333333333333
     },
     {
@@ -703,7 +703,7 @@
         }
       ],
       "icon": "assets/icons/btncorruptedent.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -773,7 +773,7 @@
         }
       ],
       "icon": "assets/icons/btncorruptedent.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 0
     },
     {
@@ -816,7 +816,7 @@
         }
       ],
       "icon": "assets/icons/btnpurplefelhound.webp",
-      "bounty": 0,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -868,7 +868,7 @@
         }
       ],
       "icon": "assets/icons/btnmetamorphosis.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -935,7 +935,7 @@
         }
       ],
       "icon": "assets/icons/btninfernalflamecannon.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 0
     },
     {
@@ -990,7 +990,7 @@
         }
       ],
       "icon": "assets/icons/btninfernalmachine.webp",
-      "bounty": 9,
+      "bounty": 10,
       "manaRegen": 0
     },
     {
@@ -1044,7 +1044,7 @@
         }
       ],
       "icon": "assets/icons/btnnetherdrake.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 0
     },
     {
@@ -1096,7 +1096,7 @@
         }
       ],
       "icon": "assets/icons/btnnetherdrake.webp",
-      "bounty": 12,
+      "bounty": 13,
       "manaRegen": 0
     },
     {
@@ -1151,7 +1151,7 @@
         }
       ],
       "icon": "assets/icons/btnvoidwalker.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 0
     },
     {
@@ -1208,7 +1208,7 @@
         }
       ],
       "icon": "assets/icons/btnvoidwalker.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 0
     },
     {

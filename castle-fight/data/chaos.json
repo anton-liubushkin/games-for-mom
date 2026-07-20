@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncage.webp",
-      "bounty": 23
+      "bounty": 24
     },
     {
       "id": "h01D",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntombofrelics.webp",
-      "bounty": 31
+      "bounty": 32
     },
     {
       "id": "h01C",
@@ -131,7 +131,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnaltarofdarkness.webp",
-      "bounty": 45
+      "bounty": 46
     },
     {
       "id": "h025",
@@ -158,7 +158,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfountainoflifeblood.webp",
-      "bounty": 55
+      "bounty": 56
     },
     {
       "id": "h009",
@@ -185,7 +185,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btndragonroost.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h007",
@@ -212,7 +212,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btndemongate.webp",
-      "bounty": 99
+      "bounty": 100
     },
     {
       "id": "h05I",
@@ -251,7 +251,7 @@
       "description": "Present of Chaos — Sends chaotic forces into a random enemy unit. These forces have one of the following effects on the target unit: -The unit explodes (no bounty) -The unit dies (you gain bounty) -The unit transforms into a Mutation that fights for you -The unit is hexed or banished -The unit receives 500 damage -The unit gets 400 bonus health and +25 damage and is fully healed -The unit is stunned for 6 seconds and receives 200 spell damage -Nothing happens at all — КД 10с",
       "notes": [],
       "icon": "assets/icons/btnorboffire.webp",
-      "bounty": 39
+      "bounty": 40
     },
     {
       "id": "h01M",
@@ -293,7 +293,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btndeathtower.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h01E",
@@ -333,7 +333,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnundeadshrine.webp",
-      "bounty": 169
+      "bounty": 170
     },
     {
       "id": "h01F",
@@ -372,7 +372,7 @@
       "description": "Eruption — Damages the area around a random enemy unit dealing 100 dps spell damage for 2.75 seconds. Cannot damage more than 6 units concurrently. Deals only 40% damage to buildings. — КД 12с",
       "notes": [],
       "icon": "assets/icons/btnvolcano.webp",
-      "bounty": 67
+      "bounty": 68
     }
   ],
   "upgrades": [
@@ -416,7 +416,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btndeathtower.webp",
-      "bounty": 104
+      "bounty": 105
     },
     {
       "id": "h01X",
@@ -456,7 +456,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnadvanceddeathtower.webp",
-      "bounty": 139
+      "bounty": 140
     },
     {
       "id": "h03G",
@@ -483,7 +483,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btntombofrelics.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h026",
@@ -512,7 +512,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncage.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h06O",
@@ -545,7 +545,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnsupportbeam.webp",
-      "bounty": 69
+      "bounty": 70
     }
   ],
   "units": [
@@ -588,7 +588,7 @@
         }
       ],
       "icon": "assets/icons/btnunbrokenrager.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -656,7 +656,7 @@
         }
       ],
       "icon": "assets/icons/btnfelguard.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -704,7 +704,7 @@
         }
       ],
       "icon": "assets/icons/btnfelguard.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -755,7 +755,7 @@
         }
       ],
       "icon": "assets/icons/btninfernal.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -822,7 +822,7 @@
         }
       ],
       "icon": "assets/icons/btnzergling.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -873,7 +873,7 @@
         }
       ],
       "icon": "assets/icons/btnreddragon.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -918,7 +918,7 @@
         }
       ],
       "icon": "assets/icons/btnsatyr.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -962,7 +962,7 @@
         }
       ],
       "icon": "assets/icons/btndemoness.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 2.4615384615384617
     },
     {
