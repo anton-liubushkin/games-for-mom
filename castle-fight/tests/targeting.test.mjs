@@ -602,6 +602,75 @@ test("lane units acquire and attack watch towers instead of walking past", () =>
   assert.ok(tower.hp < hpBefore, "tower should take damage from lane units");
 });
 
+test("upper-lane melee acquires mid-pocket tower nearer the lower lane", () => {
+  const g = fresh();
+  // Mid pocket row 7 is assigned lane 1, but sits within sight of lane 0.
+  const placed = tryPlaceBuilding(g, "ai", "watch_tower", { col: 2, row: 7 });
+  assert.equal(placed.ok, true);
+  const tower = placed.building;
+  assert.equal(tower.lane, 1);
+
+  const upperY = g.map.laneYs[0];
+  const dist = Math.hypot(0, tower.y - upperY);
+  const sight = effectiveSight(g.unitsById.footman, g.map.width);
+  assert.ok(dist <= sight, `fixture must be in sight (d=${dist}, sight=${sight})`);
+
+  const raider = {
+    id: "raider",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: tower.x,
+    y: upperY,
+    hp: 320,
+    maxHp: 320,
+    attackTimer: 0,
+    target: null,
+    pathPhase: "march",
+  };
+  g.units.push(raider);
+
+  const picked = pickTarget(g, raider, g.unitsById.footman);
+  assert.equal(picked?.type, "building");
+  assert.equal(picked?.id, tower.id);
+
+  const hpBefore = tower.hp;
+  for (let i = 0; i < 100; i++) tick(g, 0.05);
+  assert.ok(tower.hp < hpBefore, "melee must leave the upper lane and hit the off-lane tower");
+});
+
+test("upper-lane ranged acquires mid-pocket tower nearer the lower lane", () => {
+  const g = fresh();
+  const placed = tryPlaceBuilding(g, "ai", "watch_tower", { col: 2, row: 7 });
+  assert.equal(placed.ok, true);
+  const tower = placed.building;
+  assert.equal(tower.lane, 1);
+
+  const upperY = g.map.laneYs[0];
+  const sniper = {
+    id: "gunner",
+    defId: "sniper",
+    side: "player",
+    lane: 0,
+    x: tower.x,
+    y: upperY,
+    hp: 260,
+    maxHp: 260,
+    attackTimer: 0,
+    target: null,
+    pathPhase: "march",
+  };
+  g.units.push(sniper);
+
+  const picked = pickTarget(g, sniper, g.unitsById.sniper);
+  assert.equal(picked?.type, "building");
+  assert.equal(picked?.id, tower.id);
+
+  const hpBefore = tower.hp;
+  for (let i = 0; i < 80; i++) tick(g, 0.05);
+  assert.ok(tower.hp < hpBefore, "ranged must shoot the visible off-lane tower");
+});
+
 test("siege splash damages buildings near the impact even if the unit fled", () => {
   const g = fresh();
   const y = g.map.laneYs[0];
