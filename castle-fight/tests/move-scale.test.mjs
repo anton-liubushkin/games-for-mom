@@ -26,7 +26,7 @@ test("moveSpeedScale tracks map width vs CFDE full terrain width", () => {
   assert.equal(moveSpeedScale(CF_REFERENCE_MAP_WIDTH), 1);
   const map = createMap();
   const scale = moveSpeedScale(map.width);
-  assert.ok(scale > 0.05 && scale < 0.15, `scale=${scale}`);
+  assert.ok(scale > 0.7 && scale < 0.8, `scale=${scale}`);
   assert.ok(Math.abs(scale - map.width / CF_REFERENCE_MAP_WIDTH) < 1e-9);
 });
 

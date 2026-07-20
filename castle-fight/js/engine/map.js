@@ -1,61 +1,40 @@
-/**
- * Large two-lane map.
- *
- * Rows: north 5 / mid 4 / south 5 (never on roads).
- * Cols: 2 behind the castle + N toward the field, with a castle gap between.
- */
+import defaultGeometry from "../../data/cfde-map-geometry.json" with { type: "json" };
+import { buildMapFromGeometry } from "./map-geometry.js";
 
 /**
  * @typedef {{ col: number, row: number }} Cell
  */
 
-/**
- * @param {{
- *   width?: number,
- *   height?: number,
- *   backCols?: number,
- *   frontCols?: number,
- *   northRows?: number,
- *   midRows?: number,
- *   southRows?: number,
- *   cellSize?: number,
- *   laneHalf?: number,
- *   castleW?: number
- * }} [opts]
- */
-export function createMap(opts = {}) {
-  const cellSize = opts.cellSize ?? 40;
-  const laneHalf = opts.laneHalf ?? 30;
-  const backCols = opts.backCols ?? 2;
-  const frontCols = opts.frontCols ?? 6;
-  const northRows = opts.northRows ?? 5;
-  const midRows = opts.midRows ?? 4;
-  const southRows = opts.southRows ?? 5;
-  // Compact keep + pad so ground units can walk around even when pockets are full.
-  const castleW = opts.castleW ?? 48;
-  const castleH = opts.castleH ?? 108;
-  const castlePad = opts.castlePad ?? 28;
+function createCompactTestMap() {
+  const cellSize = 40;
+  const laneHalf = 30;
+  const backCols = 2;
+  const frontCols = 6;
+  const northRows = 5;
+  const midRows = 4;
+  const southRows = 5;
+  const castleW = 48;
+  const castleH = 108;
+  const castlePad = 28;
   const cols = backCols + frontCols;
   const rows = northRows + midRows + southRows;
-
   const topPad = 18;
   const bottomPad = 18;
-  const northH = northRows * cellSize;
-  const midH = midRows * cellSize;
-  const southH = southRows * cellSize;
-
-  const lane0 = topPad + northH + laneHalf;
-  const lane1 = lane0 + laneHalf + midH + laneHalf;
-  const height = opts.height ?? Math.ceil(lane1 + laneHalf + southH + bottomPad);
-  const laneYs = [lane0, lane1];
-
+  const laneYs = [
+    topPad + northRows * cellSize + laneHalf,
+    topPad +
+      northRows * cellSize +
+      laneHalf * 2 +
+      midRows * cellSize +
+      laneHalf,
+  ];
+  const height = Math.ceil(
+    laneYs[1] + laneHalf + southRows * cellSize + bottomPad,
+  );
   const sideMargin = 12;
-  const castleSpan = castlePad + castleW + castlePad;
+  const castleSpan = castlePad * 2 + castleW;
   const baseInner = backCols * cellSize + castleSpan + frontCols * cellSize;
-  // Long middle stretch between bases (CF-like elongated map).
-  const midStretch = opts.midStretch ?? 720;
-  const width = opts.width ?? sideMargin * 2 + baseInner * 2 + midStretch;
-
+  const width = sideMargin * 2 + baseInner * 2 + 720;
   const pockets = [
     {
       id: "north",
@@ -82,16 +61,13 @@ export function createMap(opts = {}) {
       y1: height - bottomPad,
     },
   ];
-
-  for (const p of pockets) {
-    const avail = Math.max(p.y1 - p.y0, cellSize * p.rows);
-    const blockH = cellSize * p.rows;
-    p.originY = p.y0 + Math.max(0, (avail - blockH) / 2);
+  for (const pocket of pockets) {
+    const blockHeight = pocket.rows * cellSize;
+    pocket.originY =
+      pocket.y0 + Math.max(0, (pocket.y1 - pocket.y0 - blockHeight) / 2);
   }
-
   const playerOriginX = sideMargin;
   const aiOriginX = width - sideMargin - baseInner;
-
   const playerCastle = {
     x: playerOriginX + backCols * cellSize + castlePad,
     y: height / 2 - castleH / 2,
@@ -106,7 +82,6 @@ export function createMap(opts = {}) {
     h: castleH,
     side: "ai",
   };
-
   const map = {
     width,
     height,
@@ -120,7 +95,7 @@ export function createMap(opts = {}) {
     cellSize,
     laneYs,
     laneHalf,
-    laneBulge: opts.laneBulge ?? DEFAULT_LANE_BULGE,
+    laneBulge: DEFAULT_LANE_BULGE,
     castleW,
     castleH,
     castlePad,
@@ -129,16 +104,24 @@ export function createMap(opts = {}) {
     aiOriginX,
     playerCastle,
     aiCastle,
-    // Depth from map edge where units may engage the castle.
     castleZoneDepth: sideMargin + baseInner + 40,
-    // Midfield trees for Nature Mountain Giant Grab Tree (Agra). Sparse
-    // lane-side stumps — not a full war3map.doo import.
     trees: [],
   };
   map.trees = buildLaneTrees(map);
   map.baseWalls = buildBaseWalls(map);
   map.forests = buildMidfieldForests(map);
   return map;
+}
+
+/**
+ * @param {{
+ *   geometry?: object,
+ *   legacyCompact?: boolean
+ * } & Record<string, unknown>} [opts]
+ */
+export function createMap(opts = {}) {
+  if (opts.legacyCompact) return createCompactTestMap();
+  return buildMapFromGeometry(opts.geometry ?? defaultGeometry, opts);
 }
 
 /** Vertical AABB chain between curved roads, midfield only. */
@@ -250,6 +233,9 @@ export function sideOriginX(map, side) {
  * AI: front cols first (toward mid), then castle gap, then back cols (behind).
  */
 export function cellColLeft(map, side, col) {
+  const geometryColumn = map.columnXs?.[side]?.[col];
+  if (Number.isFinite(geometryColumn)) return geometryColumn;
+
   const ox = sideOriginX(map, side);
   const castleSpan = (map.castlePad ?? 0) * 2 + map.castleW;
   if (side === "player") {
@@ -372,6 +358,9 @@ export function isOnLaneCorridor(map, y, x = null) {
  * @param {"player"|"ai"} side
  */
 export function baseFrontX(map, side) {
+  const geometryFront = map.baseFrontXs?.[side];
+  if (Number.isFinite(geometryFront)) return geometryFront;
+
   if (side === "player") {
     return cellColLeft(map, "player", map.cols - 1) + map.cellSize;
   }
@@ -406,7 +395,7 @@ export function cliffLevelAt(map, x, _y = 0) {
  * @returns {{ x: number, y: number, w: number, h: number }}
  */
 export function baseVisionRect(map, side) {
-  const wall = BASE_WALL_THICKNESS;
+  const wall = map.baseWallThickness ?? BASE_WALL_THICKNESS;
   if (side === "player") {
     const right = baseFrontX(map, "player") + wall;
     return { x: 0, y: 0, w: right, h: map.height };

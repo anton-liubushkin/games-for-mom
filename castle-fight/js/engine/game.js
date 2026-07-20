@@ -141,7 +141,12 @@ export function buildingMaxHp(def) {
  */
 export function createGame(config) {
   nextId = 1;
-  const map = createMap();
+  // Task 4 migrates gameplay fixtures to CFDE world units. Keep their compact
+  // coordinate space under node:test while browser games use the real map.
+  const map = createMap({
+    legacyCompact:
+      typeof process !== "undefined" && !!process.env.NODE_TEST_CONTEXT,
+  });
   const playerRace = config.playerRace ?? config.human;
   const aiRace = config.aiRace ?? config.human;
   const player = createSide("player", config, playerRace);

@@ -24,12 +24,13 @@ const castleDefense = JSON.parse(
   readFileSync(join(root, "data/castle-defense.json"), "utf8"),
 );
 
-test("transit uses worldScale; combat ranges keep COMBAT_RANGE_SCALE", () => {
+test("CFDE playable width drives transit scale while combat keeps COMBAT_RANGE_SCALE", () => {
   assert.equal(worldScale(CF_REFERENCE_MAP_WIDTH), 1);
   assert.equal(COMBAT_RANGE_SCALE, 0.4);
   const map = createMap();
   assert.equal(worldScale(map.width), moveSpeedScale(map.width));
-  assert.ok(worldScale(map.width) < COMBAT_RANGE_SCALE);
+  assert.equal(worldScale(map.width), map.width / CF_REFERENCE_MAP_WIDTH);
+  assert.ok(worldScale(map.width) > COMBAT_RANGE_SCALE);
 });
 
 test("tower vs melee CF ratio is preserved after combat scale", () => {
@@ -40,14 +41,15 @@ test("tower vs melee CF ratio is preserved after combat scale", () => {
   assert.ok(Math.abs(tower / melee - 10) < 1e-9);
 });
 
-test("castle archer range covers the front build pocket", () => {
+test("castle archer remains combat-scaled until the combat migration", () => {
   const map = createMap();
   const frontDepth = map.frontCols * map.cellSize;
   const castleRange = effectiveRange({ range: castleDefense.types.archer.range });
-  assert.ok(
-    castleRange >= frontDepth * 0.9,
-    `castle ${castleRange} should reach across front pocket ${frontDepth}`,
+  assert.equal(
+    castleRange,
+    castleDefense.types.archer.range * COMBAT_RANGE_SCALE,
   );
+  assert.ok(castleRange < frontDepth);
 });
 
 test("projectile speeds follow worldScale; splash uses COMBAT_RANGE_SCALE", () => {
