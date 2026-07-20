@@ -130,22 +130,50 @@ test("Ballista Line Damage hits an enemy behind its target but not one beside it
 test("Sorceress Healing Wave heals the first ally for 150 and the bounce for 40% less", () => {
   const state = fresh();
   const y = state.map.laneYs[0];
-  addUnit(state, "h07B", "player", 500, y);
-  const first = addUnit(state, "n006", "player", 510, y, {
+  // Space allies far enough that a spell_orb hop lasts more than one tick.
+  addUnit(state, "h07B", "player", 400, y);
+  const first = addUnit(state, "n006", "player", 560, y, {
     id: "first",
     hp: 1,
     maxHp: 2000,
   });
-  const second = addUnit(state, "n006", "player", 540, y, {
+  const second = addUnit(state, "n006", "player", 720, y, {
     id: "second",
     hp: 1,
     maxHp: 2000,
   });
 
-  advance(state, 5);
+  let sawHealMissile = false;
+  let healedAfterMissile = false;
+  for (let i = 0; i < 60; i += 1) {
+    tick(state, 0.05);
+    if ((state.projectiles?.length ?? 0) > 0) {
+      sawHealMissile = true;
+      if (first.hp === 1) healedAfterMissile = true;
+    }
+    if (first.hp > 1 && second.hp > 1 && !(state.projectiles?.length > 0)) break;
+  }
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
+  }
 
+  assert.ok(sawHealMissile, "Healing Wave must travel as a ballistic missile");
+  assert.ok(
+    healedAfterMissile,
+    "first ally must still be wounded while the heal missile is in flight",
+  );
   assert.equal(first.hp, 151, "first target heals for the full 150");
   assert.equal(second.hp, 91, "second target heals for 40% less (90) plus its starting 1 hp");
+});
+
+test("Sorceress Healing Wave castRange/bounceRange match war3map A0A7/A0A8", () => {
+  const unit = elf.units.find((u) => u.id === "h07B");
+  const ability = unit.abilities.find((a) => a.id === "healing_wave");
+  assert.equal(ability.castRange, 500, "A0A7 aran cast gate");
+  assert.equal(ability.bounceRange, 900, "A0A8 aran bounce search");
+  assert.equal(ability.firstTargetHeal, 150);
+  assert.equal(ability.maxTargets, 2);
+  assert.equal(ability.healReductionPerBounce, 0.4);
 });
 
 test("Sorceress Chain Lightning deals 150 to the first enemy and 30% less on the bounce", () => {

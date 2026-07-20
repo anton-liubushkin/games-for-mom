@@ -940,7 +940,9 @@
           "manaCost": 50,
           "firstTargetHeal": 150,
           "maxTargets": 2,
-          "healReductionPerBounce": 0.4
+          "healReductionPerBounce": 0.4,
+          "castRange": 500,
+          "bounceRange": 900
         },
         {
           "id": "chain_lightning",
@@ -1021,7 +1023,9 @@
           "manaCost": 70,
           "firstTargetHeal": 300,
           "maxTargets": 6,
-          "healReductionPerBounce": 0.2
+          "healReductionPerBounce": 0.2,
+          "castRange": 500,
+          "bounceRange": 900
         },
         {
           "id": "chain_lightning",

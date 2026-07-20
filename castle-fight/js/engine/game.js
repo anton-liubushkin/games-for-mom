@@ -4400,6 +4400,17 @@ function tryAutomaticBuildingCast(state, building) {
   return false;
 }
 
+function isHealingWaveAbility(ability) {
+  const id = String(ability?.id ?? "");
+  if (id === "healing_wave") return true;
+  // Map-authored chain heal: first-target amount + per-bounce falloff.
+  return (
+    Number(ability?.firstTargetHeal) > 0 &&
+    Number(ability?.maxTargets) > 1 &&
+    Number.isFinite(Number(ability?.healReductionPerBounce))
+  );
+}
+
 function tryUnitHeal(state, caster, ability) {
   const range = scaledSkillRange(
     state,
@@ -4446,50 +4457,203 @@ function tryUnitHeal(state, caster, ability) {
     return true;
   }
 
-  // Bounce waves (e.g. Elf Sorceress/Wizard Healing Wave) heal the first
-  // target for `firstTargetHeal` and fall off by `healReductionPerBounce`
-  // on each subsequent recipient — distinct from `heal`, a flat per-target
-  // amount used by single-target and un-falloff'd multi-target heals.
+  // Elf Sorceress/Wizard Healing Wave: ballistic ally hops (same pipeline as
+  // Chain Lightning — heal on impact, then nearest wounded ally in bounceRange).
+  if (isHealingWaveAbility(ability)) {
+    applyHealingWave(state, caster, ability, target);
+    return true;
+  }
+
+  // Flat heal / Nature's Touch (Heal Spray has its own ballistic path).
   const heal =
-    Number(ability.firstTargetHeal) ||
     Number(ability.heal) ||
     abilityNumericFromText(ability, [
       /(?:heal(?:s|ing)?|restore[sd]?)\s+(\d+(?:\.\d+)?)/i,
       /(\d+(?:\.\d+)?)\s*(?:hit\s*)?points?/i,
     ]) ||
     100;
-  // Explicit maxTargets (e.g. Pandaren's Heal Spray "3 missiles ... to allies")
-  // is an equally valid multi-target signal, distinct from name-sniffing.
-  const wave =
-    /wave|mass/i.test(`${ability.id} ${ability.name}`) ||
-    Number(ability.maxTargets) > 1;
+  const armorBonus = Number(ability.armorBonus) || 0;
+  const armorDuration = Number(ability.duration) || 30;
+  target.hp = Math.min(target.maxHp, target.hp + heal);
+  if (armorBonus > 0) {
+    target.statuses ??= {};
+    target.statuses.natures_touch = {
+      remaining: Math.max(
+        Number(target.statuses.natures_touch?.remaining) || 0,
+        armorDuration,
+      ),
+      armorBonus,
+      sourceId: caster.id,
+    };
+  }
+  emitSkillFx(state, "buff", caster, target, 22);
+  return true;
+}
+
+/**
+ * Heal Spray (war3map A0GP/A0HI parent ANhs): Ncs3 parallel missiles, aare
+ * splash heal, amsp missile speed. Cast gate A0GN supplies cooldown/mana.
+ */
+function tryHealSpray(state, caster, ability) {
+  const castRange = scaledSkillRange(
+    state,
+    Number.isFinite(Number(ability.castRange))
+      ? Number(ability.castRange)
+      : ability.radius,
+    "castRange",
+    caster.side,
+  );
+  const allies = nearbyUnits(state, caster.x, caster.y, castRange)
+    .filter(
+      (unit) =>
+        unit.id !== caster.id &&
+        unit.side === caster.side &&
+        unit.hp > 0 &&
+        unit.hp < unit.maxHp &&
+        dist2(caster.x, caster.y, unit.x, unit.y) <= castRange,
+    )
+    .sort(byDistanceThenId(caster));
+  const missileCount = Math.max(1, Number(ability.maxTargets) || 1);
+  const aims = allies.slice(0, missileCount);
+  if (!canCast(state, caster, ability, aims.length > 0)) return false;
+  commitActiveAbilityCast(caster, ability);
+
+  const heal =
+    Number(ability.heal) ||
+    abilityNumericFromText(ability, [
+      /heal(?:s|ing)?\s+allies\s+by\s+(\d+)/i,
+      /(?:heal(?:s|ing)?|restore[sd]?)\s+(\d+(?:\.\d+)?)/i,
+    ]) ||
+    40;
+  const aoe = Math.max(0, (Number(ability.radius) || 0) * COMBAT_RANGE_SCALE);
+  const speed =
+    (Number(ability.missileSpeed) || 600) * COMBAT_RANGE_SCALE;
+  const healed = new Set();
+  const side = caster.side;
+
+  for (const aim of aims) {
+    castSpellMissile(state, {
+      from: caster,
+      target: aim,
+      side,
+      profileId: "spell_orb",
+      intendedType: "unit",
+      overrides: { speed },
+      onImpact: (game, projectile) => {
+        const intended = indexedUnit(game, projectile.payload.intended.id);
+        const cx = intended?.x ?? projectile.tx;
+        const cy = intended?.y ?? projectile.ty;
+        const splash = nearbyUnits(game, cx, cy, aoe || 1)
+          .filter(
+            (unit) =>
+              unit.side === side &&
+              unit.hp > 0 &&
+              unit.hp < unit.maxHp &&
+              (aoe <= 0 || dist2(cx, cy, unit.x, unit.y) <= aoe),
+          )
+          .sort(byDistanceThenId({ x: cx, y: cy }));
+        if (intended && intended.hp > 0 && intended.hp < intended.maxHp) {
+          if (!splash.some((unit) => unit.id === intended.id)) {
+            splash.unshift(intended);
+          }
+        }
+        for (const ally of splash) {
+          if (healed.has(ally.id)) continue;
+          healed.add(ally.id);
+          ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+          emitSkillFx(game, "buff", { x: cx, y: cy }, ally, 22);
+        }
+      },
+    });
+  }
+  return true;
+}
+
+/**
+ * Healing Wave (war3map A0A8/A00Y data on AChv): Ocl1 heal, Ocl2 max targets,
+ * Ocl3 falloff, aran bounce search. Cast gate uses Ahea dummy aran as castRange.
+ */
+function applyHealingWave(state, caster, ability, primary) {
+  const maxTargets = Math.max(1, Number(ability.maxTargets) || 1);
   const reduction = Math.max(
     0,
     Math.min(1, Number(ability.healReductionPerBounce) || 0),
   );
-  const recipients = wave
-    ? allies.slice(0, Math.max(1, Number(ability.maxTargets) || 5))
-    : [target];
-  const armorBonus = Number(ability.armorBonus) || 0;
-  const armorDuration = Number(ability.duration) || 30;
-  let amount = heal;
-  for (const ally of recipients) {
-    ally.hp = Math.min(ally.maxHp, ally.hp + amount);
-    if (armorBonus > 0) {
-      ally.statuses ??= {};
-      ally.statuses.natures_touch = {
-        remaining: Math.max(
-          Number(ally.statuses.natures_touch?.remaining) || 0,
-          armorDuration,
-        ),
-        armorBonus,
-        sourceId: caster.id,
-      };
-    }
-    emitSkillFx(state, "buff", caster, ally, 22);
-    amount *= 1 - reduction;
-  }
-  return true;
+  const firstHeal =
+    Number(ability.firstTargetHeal) ||
+    Number(ability.heal) ||
+    0;
+  const bounceRange = Math.max(
+    0,
+    (Number(ability.bounceRange) ||
+      Number(ability.castRange) ||
+      0) * COMBAT_RANGE_SCALE,
+  );
+  if (!(firstHeal > 0) || !primary || !(bounceRange > 0)) return;
+
+  const visited = new Set();
+  const side = caster.side;
+
+  const spawnHop = (from, target, heal, hopsLeft) => {
+    castSpellMissile(state, {
+      from,
+      target,
+      side,
+      profileId: "spell_orb",
+      intendedType: "unit",
+      onImpact: (game, projectile) => {
+        const victim = indexedUnit(game, projectile.payload.intended.id);
+        if (!victim || victim.hp <= 0) return;
+        victim.hp = Math.min(victim.maxHp, victim.hp + heal);
+        emitSkillFx(
+          game,
+          "buff",
+          { x: projectile.sx, y: projectile.sy },
+          victim,
+          22,
+        );
+        visited.add(victim.id);
+        const left = hopsLeft - 1;
+        if (left <= 0 || !(bounceRange > 0)) return;
+        const next = nextChainHealTarget(
+          game,
+          side,
+          victim,
+          bounceRange,
+          visited,
+        );
+        if (!next) return;
+        spawnHop(victim, next, heal * (1 - reduction), left);
+      },
+    });
+  };
+
+  spawnHop(caster, primary, firstHeal, maxTargets);
+}
+
+function nextChainHealTarget(state, side, from, bounceRange, visited) {
+  const candidates = nearbyUnits(state, from.x, from.y, bounceRange)
+    .filter(
+      (unit) =>
+        unit.side === side &&
+        unit.hp > 0 &&
+        unit.hp < unit.maxHp &&
+        !visited.has(unit.id) &&
+        unit.x >= 0 &&
+        unit.x <= state.map.width &&
+        unit.y >= 0 &&
+        unit.y <= state.map.height,
+    )
+    .map((unit) => ({
+      unit,
+      distance: dist2(from.x, from.y, unit.x, unit.y),
+    }));
+  candidates.sort(
+    (a, b) =>
+      a.distance - b.distance ||
+      String(a.unit.id).localeCompare(String(b.unit.id)),
+  );
+  return candidates[0]?.unit ?? null;
 }
 
 function tryUnitBuffAlly(state, caster, ability) {
@@ -5604,10 +5768,9 @@ function dispatchUnitAbility(state, caster, ability) {
   if (id === "blessing") return tryBlessing(state, caster, ability);
   if (id === "chamber") return tryChamber(state, caster, ability);
   if (isRaiseDeadAbility(ability)) return tryRaiseDead(state, caster, ability);
+  if (id === "heal_spray") return tryHealSpray(state, caster, ability);
   if (
-    /^(heal|healing_wave|natures_touch|rejuvenation|heal_spray|replenishment)$/.test(
-      id,
-    )
+    /^(heal|healing_wave|natures_touch|rejuvenation|replenishment)$/.test(id)
   ) {
     return tryUnitHeal(state, caster, ability);
   }

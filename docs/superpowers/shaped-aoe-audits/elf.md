@@ -26,4 +26,4 @@
 - `line_damage` (Ballista) — **already wired** via `applyLineDamage` → `shapeFromAbility` → capsule. Explicit `shape`/`range` in data documents intent; no new runtime path required. Optional: tune `lineWidth`/`halfWidth` if map object data or playtest shows default 25%-of-range corridor is too wide/narrow (CFDE tip gives length only).
 - `firebolt` / `chain_lightning` — **wired** via `castSpellMissile` (fireball home + burn on impact; chain lightning ballistic hops with pierce falloff).
 - `solar_strike` — **target filter**, not shape: engine must enforce air-only + max 4 targets inside the 400 circle (existing fields `maxTargets`, radius); not a shaped-AoE integrator task; unchanged by spell-missile work.
-- `healing_wave` — **chain heal**, not `spawnTravelingWave`; do not map to traveling-wave entity.
+- `healing_wave` — **chain heal** via ballistic `castSpellMissile` hops (ally nearest-from-last, falloff); not `spawnTravelingWave`. Map: cast `A0A7` aran=500, wave data `A0A8` Ocl1/2/3 + aran=900 bounce.
