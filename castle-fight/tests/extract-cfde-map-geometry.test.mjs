@@ -17,3 +17,16 @@ test("parseWar3mapDoo reads CFDE doodad count and wall typeIds", () => {
   const zofp = doodads.filter((d) => d.typeId === "ZOfp");
   assert.ok(zofp.length >= 8, `lane markers ZOfp count ${zofp.length}`);
 });
+
+test("cfde-map-geometry playable size and lane separation", () => {
+  const g = JSON.parse(
+    readFileSync(join(root, "data/cfde-map-geometry.json"), "utf8"),
+  );
+  assert.ok(Math.abs(g.playable.width - 12800) < 400, g.playable.width);
+  assert.ok(Math.abs(g.playable.height - 7168) < 400, g.playable.height);
+  assert.equal(g.lanes.ys.length, 2);
+  assert.ok(Math.abs(g.lanes.separation - 1152) < 64, g.lanes.separation);
+  assert.ok(g.walls.fenceXs.length >= 2);
+  assert.ok(g.buildRects.length >= 4);
+  assert.ok(g.starts.some((s) => s.x < 0) && g.starts.some((s) => s.x > 0));
+});
