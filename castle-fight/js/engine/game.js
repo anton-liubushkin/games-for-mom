@@ -1666,23 +1666,16 @@ export function effectiveUnitStats(state, unit) {
 }
 
 /**
- * CFDE Beta 9.04 full terrain is 133×65 tiles (war3map.w3e); WC3 tiles are 128 wu.
- *
- * Two scales (browser map is NOT a uniform shrink of CF terrain):
- * - `worldScale` — transit only (move + missile speed) vs full CFDE width
- * - `COMBAT_RANGE_SCALE` — weapon/spell/splash radii on the authored lane/pocket
- *   layout. Must stay near ~0.4 so CF ratios hold (e.g. 900 tower vs 90 melee)
- *   and castles still cover the build zone. Tying ranges to worldScale (~0.09)
- *   collapses towers to melee distance because of the melee range floor.
- *
- * Pocket/lane constants (MIN_SIGHT, CROSS_LANE_ACQUIRE) stay in authored pixels.
+ * The extracted CFDE geometry and gameplay distances share one 1:1 world-unit
+ * coordinate space. The full 133-tile terrain width remains documentation-only;
+ * the playable geometry map is 12800 wu wide.
  */
 export const WC3_TILE_WORLD_UNITS = 128;
 /** Full CFDE terrain width from war3map.w3e (133 tiles). */
 export const CF_REFERENCE_MAP_WIDTH = 133 * WC3_TILE_WORLD_UNITS; // 17024
 
-/** Browser combat distance scale for ranges and AoE (CF wu → pixels). */
-export const COMBAT_RANGE_SCALE = 0.4;
+/** Authored CF combat distances are used directly as browser world units. */
+export const COMBAT_RANGE_SCALE = 1;
 
 /**
  * Default WC3 `amsp` (world-units/sec) for traveling waves when data omits
@@ -1690,7 +1683,7 @@ export const COMBAT_RANGE_SCALE = 0.4;
  */
 export const DEFAULT_WAVE_SPEED = 900;
 
-/** Authored `waveSpeed` / amsp (CF wu/s) → browser combat units/sec. */
+/** Authored `waveSpeed` / amsp in CF world units per second. */
 export function abilityWaveSpeed(ability) {
   const raw = Number(ability?.waveSpeed);
   const wu = Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_WAVE_SPEED;
@@ -1715,10 +1708,9 @@ export function distanceToMapEdge(state, ox, oy, ux, uy) {
   return positive.length ? Math.min(...positive) : 0;
 }
 
-/** @param {number} [mapWidth] */
-export function worldScale(mapWidth = CF_REFERENCE_MAP_WIDTH) {
-  const w = Number(mapWidth) || CF_REFERENCE_MAP_WIDTH;
-  return Math.max(0.05, Math.min(1, w / CF_REFERENCE_MAP_WIDTH));
+/** Geometry maps use authored CF world units directly. */
+export function worldScale(_mapWidth = CF_REFERENCE_MAP_WIDTH) {
+  return 1;
 }
 
 /** @param {number} [mapWidth] */
@@ -1732,35 +1724,36 @@ export function combatRangeScale(_mapWidth) {
 }
 
 /**
- * Minimum acquisition / vision radius (pixels) on the unit's own lane.
- * Farthest build-pocket cells sit ~210px off the lane — melee must still see the road.
+ * Minimum acquisition / vision radius on the unit's own lane. CFDE pockets
+ * extend 1248 wu beyond the 160-wu lane half-width, so 1408 reaches the road
+ * center from the far pocket edge.
  */
-export const MIN_SIGHT = 220;
+export const MIN_SIGHT = 1408;
 
 /** Extra vision beyond weapon range so units chase into attack distance. */
 export const SIGHT_BEYOND_RANGE = 48;
 
 /**
  * Nearby enemies on another lane (or shoved into the ditch between roads) are
- * still fightable in midfield. Must stay below the lane-to-lane gap (~220) so
+ * still fightable in midfield. Must stay below the 1152-wu lane-to-lane gap so
  * parallel armies do not constantly pull across the roads. Inside either base
  * zone, {@link canNoticeUnit} uses full sight instead.
  */
-export const CROSS_LANE_ACQUIRE = 150;
+export const CROSS_LANE_ACQUIRE = 400;
 
 /** How far a unit may keep a lock after leaving pure sight (anti-flicker leash). */
 const SIGHT_LEASH = 1.25;
 
 /** Weapon / attack range — only this gates dealing damage / firing. */
 export function effectiveRange(stats, _mapWidth) {
-  return Math.max(32, (stats.range ?? 90) * COMBAT_RANGE_SCALE);
+  return Math.max(80, (stats.range ?? 90) * COMBAT_RANGE_SCALE);
 }
 
 /**
  * Authored damage AoE footprints (splash, cleave, Rot/Plague Cloud/Immolation,
  * self-centered blast spells) are DIAMETERS, not radii — unlike weapon/cast
  * range above. Halve before applying COMBAT_RANGE_SCALE so e.g. Zombie Rot 250
- * becomes a 125 CF-unit radius (50px at scale 0.4).
+ * becomes a 125-wu radius.
  *
  * Persistent buff/debuff auras use {@link scaledAuraRadius} instead: tip
  * "in N range" / object `aare` are true WC3 radii.

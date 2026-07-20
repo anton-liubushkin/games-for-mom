@@ -242,8 +242,8 @@ test("Celestial Chi Tower (h07V) refuses to fire on targets closer than its mini
 test("Celestial Chi Tower (h07V) fires on targets beyond its minimum range", () => {
   const state = fresh();
   addBuilding(state, "h07V", "player", 0, 0);
-  // minRange 1000 raw -> scaled floor of 1000 * COMBAT_RANGE_SCALE (0.4) = 400.
-  const farEnough = addUnit(state, "footman", "ai", 500, 0, {
+  // The authored minimum range is 1000 wu.
+  const farEnough = addUnit(state, "footman", "ai", 1100, 0, {
     hp: 1_000_000,
     maxHp: 1_000_000,
   });

@@ -190,13 +190,13 @@ test("Flesh Golem Pulverize hits inner ring harder than outer (half damage)", ()
     hp: 10000,
     maxHp: 10000,
   });
-  // Pulverize radii 150/250 → scaled AoE (raw/2)*0.4 = 30 / 50 from primary.
-  const inner = addUnit(state, "footman", "ai", 540, y, {
+  // Pulverize diameters 150/250 become 75/125-wu radii from the primary.
+  const inner = addUnit(state, "footman", "ai", 580, y, {
     id: "inner",
     hp: 10000,
     maxHp: 10000,
   });
-  const outer = addUnit(state, "footman", "ai", 560, y, {
+  const outer = addUnit(state, "footman", "ai", 620, y, {
     id: "outer",
     hp: 10000,
     maxHp: 10000,

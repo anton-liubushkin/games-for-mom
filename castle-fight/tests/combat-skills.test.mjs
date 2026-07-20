@@ -95,7 +95,7 @@ function scaledSplashOffset(radiusCf, fraction) {
 }
 
 function scaledReachFromCf(state, rangeCf, fromX, fraction = 0.85) {
-  const range = Math.max(32, rangeCf * COMBAT_RANGE_SCALE);
+  const range = effectiveRange({ range: rangeCf }, state.map.width);
   return combatFixtureX(state, fromX) + Math.max(33, range * fraction);
 }
 

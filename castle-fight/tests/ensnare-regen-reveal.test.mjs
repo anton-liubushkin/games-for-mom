@@ -167,8 +167,8 @@ test("Celestial Chi Tower reveal-on-hit pushes a 4s reveal area", () => {
   const y = state.map.laneYs[0];
   const tower = addBuilding(state, "h07V", "player", 100, y);
   tower.attackTimer = 0;
-  // minRange 1000 * 0.4 = 400; place foe beyond that.
-  addUnit(state, "footman", "ai", 700, y, {
+  // Authored minRange is 1000 wu; place the foe beyond that.
+  addUnit(state, "footman", "ai", 1200, y, {
     hp: 20000,
     maxHp: 20000,
   });

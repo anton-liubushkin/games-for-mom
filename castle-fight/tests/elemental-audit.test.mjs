@@ -107,11 +107,10 @@ test("Elemental Of Earth's Stomp does not hit flying enemies", () => {
     hp: 10000,
     maxHp: 10000,
   });
-  const flyer = addUnit(state, "footman", "ai", 540, y, {
+  const flyer = addUnit(state, "gryphon_rider", "ai", 500, y + 70, {
     id: "flyer",
     hp: 10000,
     maxHp: 10000,
-    isAir: true,
   });
 
   tick(state, 0.05);

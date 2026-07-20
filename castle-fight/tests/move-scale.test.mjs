@@ -21,16 +21,15 @@ const castleDefense = JSON.parse(
   readFileSync(join(root, "data/castle-defense.json"), "utf8"),
 );
 
-test("moveSpeedScale tracks map width vs CFDE full terrain width", () => {
+test("moveSpeedScale uses authored world units on the geometry map", () => {
   assert.equal(CF_REFERENCE_MAP_WIDTH, 133 * 128);
   assert.equal(moveSpeedScale(CF_REFERENCE_MAP_WIDTH), 1);
   const map = createMap();
   const scale = moveSpeedScale(map.width);
-  assert.ok(scale > 0.7 && scale < 0.8, `scale=${scale}`);
-  assert.ok(Math.abs(scale - map.width / CF_REFERENCE_MAP_WIDTH) < 1e-9);
+  assert.equal(scale, 1);
 });
 
-test("effective move speed is scaled; API value stays on the definition", () => {
+test("effective move speed uses the authored definition value", () => {
   const state = createGame({ human, combatTable, castleDefense });
   const unit = {
     id: "m1",

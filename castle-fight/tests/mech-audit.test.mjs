@@ -414,7 +414,7 @@ test("Mine Layer keeps laying while it has an attack target (trail, not under-en
   const state = fresh();
   const y = state.map.laneYs[0];
   const layer = addUnit(state, "h06U", "player", 400, y, { mana: 50, maxMana: 50 });
-  const foe = addUnit(state, "footman", "ai", 900, y, {
+  const foe = addUnit(state, "footman", "ai", 1400, y, {
     id: "foe",
     hp: 10000,
     maxHp: 10000,
@@ -424,8 +424,8 @@ test("Mine Layer keeps laying while it has an attack target (trail, not under-en
   tick(state, 0.05);
   assert.equal(state.mines.length, 1, "must lay even while locked onto a target");
 
-  // Move far enough past minSpawnDistance (260 * 0.4 = 104) and restore mana.
-  layer.x = 400 + 120;
+  // Move past the authored 260-wu minSpawnDistance and restore mana.
+  layer.x = 400 + 300;
   layer.mana = 50;
   layer.mineTimer = 0;
   tick(state, 0.05);

@@ -91,13 +91,14 @@ function addBuilding(state, defId, side, x, y) {
 test("scaledAuraRadius uses tip/object aare as a true radius (not a diameter)", () => {
   // WC3/CFDE aura Area (aare) and tip "in N range" are radii.
   // Damage AoE footprints still use scaledAoeRadius (diameter → radius).
-  assert.equal(scaledAuraRadius(900), 900 * COMBAT_RANGE_SCALE);
-  assert.equal(scaledAuraRadius(400), 400 * COMBAT_RANGE_SCALE);
-  assert.notEqual(scaledAuraRadius(900), (900 / 2) * COMBAT_RANGE_SCALE);
+  assert.equal(COMBAT_RANGE_SCALE, 1);
+  assert.equal(scaledAuraRadius(900), 900);
+  assert.equal(scaledAuraRadius(400), 400);
+  assert.notEqual(scaledAuraRadius(900), 900 / 2);
 });
 
-test("calculateAuraBonuses reaches tip range × COMBAT_RANGE_SCALE without halving", () => {
-  const auraRadius = 400 * COMBAT_RANGE_SCALE;
+test("calculateAuraBonuses reaches the authored tip range without halving", () => {
+  const auraRadius = 400;
   const paladin = {
     id: "paladin",
     defId: "paladin",
@@ -141,8 +142,8 @@ test("Orc Armor Aura (+4) applies to allies inside tip 900 range after combat sc
   const state = fresh(orc);
   const y = state.map.laneYs[0];
   addUnit(state, "o006", "player", 500, y);
-  // Past the old (halved) reach of 180px, still inside true 360px aura.
-  const ally = addUnit(state, "o002", "player", 500 + 200, y);
+  // Past the incorrectly halved 450-wu reach, still inside the true 900-wu aura.
+  const ally = addUnit(state, "o002", "player", 500 + 600, y);
   const base = state.player.unitsById.o002.armor;
   assert.equal(effectiveUnitStats(state, ally).armor, base + 4);
 });
@@ -151,7 +152,7 @@ test("Corrupted Haste Aura (+18% AS) reaches tip 900 range after combat scale", 
   const state = fresh(corrupted);
   const y = state.map.laneYs[0];
   addUnit(state, "n01G", "player", 500, y);
-  const ally = addUnit(state, "n019", "player", 500 + 200, y);
+  const ally = addUnit(state, "n019", "player", 500 + 600, y);
   assert.equal(effectiveUnitStats(state, ally).attackSpeedMultiplier, 1.18);
 });
 

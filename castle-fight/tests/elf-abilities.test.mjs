@@ -141,12 +141,12 @@ test("Sorceress Healing Wave heals the first ally for 150 and the bounce for 40%
   const y = state.map.laneYs[0];
   // Space allies far enough that a spell_orb hop lasts more than one tick.
   addUnit(state, "h07B", "player", 400, y);
-  const first = addUnit(state, "n006", "player", 560, y, {
+  const first = addUnit(state, "n006", "player", 800, y, {
     id: "first",
     hp: 1,
     maxHp: 2000,
   });
-  const second = addUnit(state, "n006", "player", 720, y, {
+  const second = addUnit(state, "n006", "player", 1000, y, {
     id: "second",
     hp: 1,
     maxHp: 2000,
@@ -398,7 +398,7 @@ test("Bloodthirster attacks bounce to up to 3 enemies for 30% less damage per bo
     hp: 100000,
     maxHp: 100000,
   });
-  const bounce = addUnit(state, "footman", "ai", 690, y0(state), {
+  const bounce = addUnit(state, "footman", "ai", 940, y0(state), {
     id: "bounce",
     hp: 100000,
     maxHp: 100000,
@@ -482,7 +482,7 @@ test("Arcane Tower fires a Multi Shot volley at up to five distinct nearest enem
     addUnit(state, "footman", "ai", targetX + 10, tower.y, { id: "t3" }),
     addUnit(state, "footman", "ai", targetX + 5, tower.y + 25, { id: "t4" }),
     addUnit(state, "footman", "ai", targetX, tower.y + 50, { id: "t5" }),
-    addUnit(state, "footman", "ai", targetX - 5, tower.y + 75, { id: "t6" }),
+    addUnit(state, "footman", "ai", targetX + 60, tower.y + 100, { id: "t6" }),
   ];
   tower.attackTimer = 0;
 

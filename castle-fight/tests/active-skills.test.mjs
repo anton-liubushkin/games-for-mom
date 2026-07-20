@@ -213,7 +213,7 @@ test("Blessing rejects out-of-range and equally blessed targets without spending
   const state = fresh();
   const y = state.map.laneYs[0];
   const crusader = addUnit(state, "crusader", "player", 300, y);
-  const ally = addUnit(state, "footman", "player", 500, y);
+  const ally = addUnit(state, "footman", "player", 750, y);
 
   tick(state, 0.05);
   assert.equal(crusader.mana, 200);
