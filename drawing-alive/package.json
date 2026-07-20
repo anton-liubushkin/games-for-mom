@@ -1,0 +1,13 @@
+{
+  "name": "drawing-alive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Draw on a canvas and turn it into a short looping animation (Phase A client + Phase B local API).",
+  "scripts": {
+    "test": "node tests/animate.test.mjs",
+    "test:server": "cd server && python3 test_segment.py",
+    "serve": "python3 -m http.server 8010",
+    "serve:api": "cd server && python3 -m uvicorn main:app --reload --host 127.0.0.1 --port 8010"
+  }
+}

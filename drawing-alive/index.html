@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Drawing Alive</title>
+  <meta name="description" content="Нарисуй на листе — получи короткую зацикленную анимацию. Phase B: локальный backend." />
+  <meta name="theme-color" content="#d8ebe3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <p class="brand-name">Drawing Alive</p>
+        <p class="brand-tag" id="brand-tag">Фаза B · локальный backend</p>
+      </div>
+      <div class="header-aside">
+        <span class="backend-pill" id="backend-pill" data-state="offline">API…</span>
+        <p class="status" id="status" data-tone="muted"></p>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel panel-draw" aria-label="Лист для рисования">
+        <div class="panel-head">
+          <h2 class="panel-title">Лист</h2>
+          <div class="tools" role="toolbar" aria-label="Инструменты">
+            <button type="button" class="tool is-active" id="btn-brush" title="Кисть">Кисть</button>
+            <button type="button" class="tool" id="btn-eraser" title="Ластик">Ластик</button>
+            <label class="color-wrap" title="Цвет">
+              <span class="sr-only">Цвет</span>
+              <input type="color" id="color" value="#2c2a26" />
+            </label>
+            <label class="size-wrap" title="Толщина">
+              <span>Толщина <strong id="size-label">6</strong></span>
+              <input type="range" id="size" min="2" max="28" value="6" />
+            </label>
+            <button type="button" class="tool tool-ghost" id="btn-clear">Очистить</button>
+          </div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="draw-canvas" width="640" height="640" aria-label="Холст для рисования"></canvas>
+        </div>
+        <div class="mode-row" role="group" aria-label="Режим анимации">
+          <button type="button" class="mode is-active" id="mode-layers">Слои</button>
+          <button type="button" class="mode" id="mode-magic">Magic</button>
+        </div>
+        <button type="button" class="btn-primary" id="btn-animate">Оживить</button>
+        <div class="progress" id="progress" hidden>
+          <div class="progress-track">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <p class="progress-label" id="progress-label">Готовим…</p>
+        </div>
+      </section>
+
+      <section class="panel panel-preview" aria-label="Анимация">
+        <div class="panel-head">
+          <h2 class="panel-title">Анимация</h2>
+        </div>
+        <div class="canvas-frame canvas-frame-preview">
+          <canvas id="preview-canvas" width="640" height="640" aria-label="Превью анимации"></canvas>
+          <video
+            id="preview-video"
+            class="preview-video"
+            hidden
+            loop
+            muted
+            playsinline
+            controls
+            aria-label="Превью Magic-видео"
+          ></video>
+        </div>
+        <div class="frames" id="frames" aria-label="Кадры"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js?v=persist2"></script>
+</body>
+</html>
