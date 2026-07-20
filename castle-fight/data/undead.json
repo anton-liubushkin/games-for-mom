@@ -47,8 +47,8 @@
     }
   },
   "economy": {
-    "startGold": 400,
-    "startLumber": 300,
+    "startGold": 250,
+    "startLumber": 125,
     "income": {
       "interval": 10,
       "taxMode": "normal",
@@ -64,8 +64,9 @@
       "notes": "Passive gold = Σ(goldCost × rate) then progressive tax. Lumber is a one-time refund on pure-gold builds (100% / 75% siege), not a passive tick. Default interval 10s (W3C ladder often uses -it7). No duplicate-building gold surcharge in CFDE."
     },
     "approximation": {
-      "approx": true,
-      "reason": "Starting gold/lumber (400/300) are MVP values for a Human mirror match; CFDE lobbies often use -srg/-srl. Income formula and tax brackets follow the official CFDE income guide."
+      "approx": false,
+      "reason": "Starting gold/lumber (250/125) match CFDE Beta 9.04 map defaults (war3map.lua Dwb/Cwb; mode builder placeholders). Override via -srg/-srl. Income formula and tax brackets follow the official CFDE income guide.",
+      "source": "war3map.lua + https://castlefight.cfd/compendium/modes"
     }
   },
   "buildings": [

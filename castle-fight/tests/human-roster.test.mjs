@@ -419,8 +419,8 @@ test("uncertain runtime values are explicit assumptions", () => {
     approx: true,
     reason: "The CFDE metadata API exposes mana pools, spell costs, and cooldowns, but not mana regeneration.",
   });
-  assert.equal(human.economy.startGold, 400);
-  assert.equal(human.economy.startLumber, 300);
+  assert.equal(human.economy.startGold, 250);
+  assert.equal(human.economy.startLumber, 125);
   assert.equal(human.economy.income.interval, 10);
   assert.equal(human.economy.income.taxBracket, 25);
   assert.equal(human.economy.income.rates.normal, 0.02);
@@ -429,7 +429,7 @@ test("uncertain runtime values are explicit assumptions", () => {
     human.economy.income.sourceUrl,
     "https://castlefight.cfd/guides/income",
   );
-  assert.equal(human.economy.approximation.approx, true);
+  assert.equal(human.economy.approximation.approx, false);
   assert.equal(human.assumptions.corpseLifetime.value, 25);
   assert.equal(human.assumptions.corpseLifetime.unit, "seconds");
   assert.equal(human.assumptions.corpseLifetime.approx, false);
