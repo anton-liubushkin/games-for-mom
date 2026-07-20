@@ -41,6 +41,13 @@ const TILE_WU = 128;
 const WALL_TYPE = /^D00[0-3]$|^B00[23]$/;
 const LANE_MARKER = "ZOfp";
 
+/** WC3 destructible tree IDs (YTab, ATtr, ATtc, …) — not shrubs, rocks, or props. */
+function isTreeTypeId(typeId) {
+  if (typeId === "YTab" || typeId === "LTlt") return true;
+  if (typeId.endsWith("tc") || typeId.endsWith("tw")) return true;
+  return typeId.endsWith("tr") && typeId[1] === "T";
+}
+
 function argValue(flag, fallback) {
   const hit = process.argv.find((a) => a.startsWith(`${flag}=`));
   return hit ? hit.slice(flag.length + 1) : fallback;
@@ -123,7 +130,6 @@ function dedupeRects(rects) {
 function isBuildPocketRect(r) {
   if (r.width < 1200 || r.width > 3500) return false;
   if (r.height < 400 || r.height > 1600) return false;
-  if (r.width > 4000 || r.height > 3000) return false;
   if (r.xMin < 0 && r.xMax > 0) return false;
   return true;
 }
@@ -243,9 +249,7 @@ export function buildCfdeMapGeometry({
 
   const wallDoodads = doodads.filter((d) => WALL_TYPE.test(d.typeId));
   const laneMarkers = doodads.filter((d) => d.typeId === LANE_MARKER);
-  const treeDoodads = doodads.filter(
-    (d) => d.typeId !== LANE_MARKER && !WALL_TYPE.test(d.typeId),
-  );
+  const treeDoodads = doodads.filter((d) => isTreeTypeId(d.typeId));
 
   const laneYs = laneYsFromMarkers(laneMarkers);
   const buildRects = sortBuildRects(
@@ -274,14 +278,7 @@ export function buildCfdeMapGeometry({
   return {
     source: {
       map: "Castle Fight DE Beta 9.04",
-      files: [
-        "war3map.doo",
-        "war3map.w3d",
-        "war3map.w3b",
-        "war3map.lua",
-        "war3map.w3e",
-        "war3map.w3i",
-      ],
+      files: ["war3map.doo", "war3map.lua", "war3map.w3e", "war3map.w3i"],
       terrainTiles: [terrain.widthTiles, terrain.heightTiles],
       tileWorldUnits: TILE_WU,
       buildRectHeuristic:
