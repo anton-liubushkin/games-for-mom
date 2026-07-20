@@ -7,8 +7,10 @@ import {
   COMBAT_RANGE_SCALE,
   createGame,
   effectiveUnitStats,
+  laneSlotOffset,
   tick,
 } from "../js/engine/game.js";
+import { laneYAt } from "../js/engine/map.js";
 import { createSkillRuntime } from "../js/engine/skills.js";
 import { damageAfterArmor } from "../js/engine/combat.js";
 import * as renderModule from "../js/render.js";
@@ -190,8 +192,12 @@ test("marching Crusader (340) does not outrun trailing Marksmen (200) and keeps 
 
 test("a lone support caster with no allies nearby still marches at full speed", () => {
   const state = fresh();
-  const y = state.map.laneYs[0];
-  const crusader = addUnit(state, "crusader", "player", 500, y);
+  const x = 500;
+  const unitId = "crusader_solo";
+  const y =
+    laneYAt(state.map, 0, x) +
+    laneSlotOffset({ id: unitId }, state.map.laneHalf);
+  const crusader = addUnit(state, "crusader", "player", x, y, { id: unitId });
   const startX = crusader.x;
   const expectedSpeed = effectiveUnitStats(state, crusader).moveSpeed;
 

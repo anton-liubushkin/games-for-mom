@@ -5,6 +5,7 @@ import {
   laneForCell,
   isInsideBuildZone,
   castleTargetX,
+  laneYAt,
 } from "./map.js";
 import {
   createEconomy,
@@ -715,38 +716,28 @@ export function laneSlotOffset(unit, laneHalf = 30) {
 }
 
 /**
- * Soft flow field: always advance toward the enemy castle, while the lane
- * continuously pulls units in (diagonal leave-base / rejoin-road motion).
- * Near base walls, ground units prioritize the lane gate before pressing forward.
+ * Soft flow field: advance toward the enemy castle along the curved lane.
+ * Aim at the lane centerline at a look-ahead X so units track road bulge.
+ * Slot offsets are not applied here — a forest-side offset can overpower a
+ * gentle curve and steer armies into midforest; lateral spread stays via
+ * separateUnits. Near base walls, ground units prioritize the gate first.
  */
 export function flowSteerGoal(state, unit) {
-  const laneY = state.map.laneYs[unit.lane] + laneSlotOffset(unit, state.map.laneHalf);
-  const castleX = castleTargetX(state.map, unit.side);
   const dir = unit.side === "player" ? 1 : -1;
+  const look = 70;
+  const laneCenterY = laneYAt(state.map, unit.lane, unit.x);
+  const aheadX = unit.x + dir * look;
+  const aheadLaneY = laneYAt(state.map, unit.lane, aheadX);
   const stats = unitStats(state, unit);
 
   if (!stats?.isAir) {
     const castlePull = ownCastleBypassGoal(state, unit);
     if (castlePull) return castlePull;
-    const gatePull = wallGateFlowPull(state, unit, laneY, dir);
+    const gatePull = wallGateFlowPull(state, unit, laneCenterY, dir);
     if (gatePull) return gatePull;
   }
 
-  let fx = castleX - unit.x;
-  if (Math.abs(fx) < 8) fx = dir * 8;
-
-  const ly = laneY - unit.y;
-  const laneDist = Math.abs(ly);
-  const wLane = Math.min(1.35, 0.2 + laneDist / 100);
-
-  let dx = fx;
-  let dy = ly * wLane;
-  const len = Math.hypot(dx, dy) || 1;
-  dx /= len;
-  dy /= len;
-
-  const look = 70;
-  return { x: unit.x + dx * look, y: unit.y + dy * look };
+  return { x: aheadX, y: aheadLaneY };
 }
 
 /**
@@ -757,7 +748,7 @@ export function ownCastleBypassGoal(state, unit) {
   const map = state.map;
   const castle = unit.side === "player" ? map.playerCastle : map.aiCastle;
   const pad = UNIT_RADIUS + 6;
-  const laneY = map.laneYs[unit.lane];
+  const laneY = laneYAt(map, unit.lane, unit.x);
   const dir = unit.side === "player" ? 1 : -1;
   const clearX =
     unit.side === "player" ? castle.x + castle.w + pad : castle.x - pad;
@@ -818,9 +809,9 @@ function wallGateFlowPull(state, unit, laneY, dir) {
       dir > 0 ? left - unit.x : unit.x - right;
     // Engage gate steering from ~120px before the wall through the band itself.
     if (distToBand > 120) continue;
-    const onGate = Math.abs(unit.y - map.laneYs[unit.lane]) <= gateHalf;
+    const onGate = Math.abs(unit.y - laneY) <= gateHalf;
     if (!onGate) {
-      return { x: unit.x + dir * 4, y: map.laneYs[unit.lane] };
+      return { x: unit.x + dir * 4, y: laneY };
     }
   }
   return null;
@@ -920,7 +911,7 @@ export function routeGoalThroughGates(state, unit, goalX, goalY) {
   if (!walls.length) return { x: goalX, y: goalY };
 
   // Aim at the lane center while threading the gate — slot offsets jam the lips.
-  const gateY = map.laneYs[unit.lane];
+  const gateY = laneYAt(map, unit.lane, unit.x);
   const gateHalf = map.laneHalf;
 
   // Unique wall bands (one x-span per side).
@@ -1025,8 +1016,10 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
   // Ground units sidestep enemy buildings / castles (own buildings are not solids).
   if (!stats.isAir) {
     for (const solid of groundSolidsFor(state, unit)) {
-      // Walls are handled by gate routing — sidestepping them slides along the face.
-      if (solid.isWall) continue;
+      // Walls: gate routing. Forests: resolveUnitOutOfSolids only — "sidestepping"
+      // a long midforest strip pushes lane-0 units south (into the trees) and
+      // lane-1 units north for the same reason.
+      if (solid.isWall || solid.isForest) continue;
       const ox = solid.cx - unit.x;
       const oy = solid.cy - unit.y;
       const od = Math.hypot(ox, oy);
@@ -1043,7 +1036,7 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
   }
 
   if (block) {
-    const laneY = state.map.laneYs[unit.lane];
+    const laneY = laneYAt(state.map, unit.lane, unit.x);
     const side =
       blockIsSolid && block.cy != null
         ? laneY < block.cy
@@ -1102,29 +1095,41 @@ function groundSolidsFor(state, unit) {
       isWall: true,
     });
   }
+  for (const forest of state.map.forests ?? []) {
+    solids.push({
+      cx: forest.x + forest.w / 2,
+      cy: forest.y + forest.h / 2,
+      hw: forest.w / 2,
+      hh: forest.h / 2,
+      isForest: true,
+    });
+  }
   return solids;
 }
 
 /** Push a ground unit fully outside enemy-building / castle AABBs. */
 export function resolveUnitOutOfSolids(state, unit) {
   if (isAirUnit(state, unit)) return;
-  const pad = UNIT_RADIUS + 1;
   for (let n = 0; n < 4; n++) {
     for (const s of groundSolidsFor(state, unit)) {
-      const left = s.cx - s.hw - pad;
-      const right = s.cx + s.hw + pad;
-      const top = s.cy - s.hh - pad;
-      const bottom = s.cy + s.hh + pad;
+      const hPad = UNIT_RADIUS + 1;
+      const vPad = s.isForest ? 0 : hPad;
+      const left = s.cx - s.hw - hPad;
+      const right = s.cx + s.hw + hPad;
+      const top = s.cy - s.hh - vPad;
+      const bottom = s.cy + s.hh + vPad;
       if (unit.x <= left || unit.x >= right || unit.y <= top || unit.y >= bottom) continue;
       const dl = unit.x - left;
       const dr = right - unit.x;
       const dTop = unit.y - top;
       const dBot = bottom - unit.y;
+      const pad = hPad;
       // Walls: near a gate, recenter onto the road instead of bouncing out of the opening.
       if (s.isWall) {
-        let nearestLane = state.map.laneYs[0];
+        let nearestLane = laneYAt(state.map, 0, unit.x);
         let nearestDist = Math.abs(unit.y - nearestLane);
-        for (const ly of state.map.laneYs) {
+        for (let lane = 1; lane < state.map.laneYs.length; lane += 1) {
+          const ly = laneYAt(state.map, lane, unit.x);
           const d = Math.abs(unit.y - ly);
           if (d < nearestDist) {
             nearestDist = d;
@@ -1152,7 +1157,7 @@ export function resolveUnitOutOfSolids(state, unit) {
       }
       // Own/enemy keep: eject toward the unit's lane face, not a random short axis.
       if (s.isCastle) {
-        const laneY = state.map.laneYs[unit.lane];
+        const laneY = laneYAt(state.map, unit.lane, unit.x);
         const preferTop = laneY < s.cy;
         const yDist = preferTop ? dTop : dBot;
         const xDist = Math.min(dl, dr);

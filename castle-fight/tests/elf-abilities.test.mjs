@@ -9,6 +9,7 @@ import {
   tick,
   tryPlaceBuilding,
 } from "../js/engine/game.js";
+import { laneYAt } from "../js/engine/map.js";
 import {
   createSkillRuntime,
   hasCcImmunity,
@@ -97,26 +98,33 @@ function stopMovement(state, side, ...defIds) {
 
 test("Ballista Line Damage hits an enemy behind its target but not one beside it", () => {
   const state = fresh();
-  const y = state.map.laneYs[0];
-  const ballista = addUnit(state, "e005", "player", 500, y, {
+  const ballistaX = 500;
+  const primaryX = 560;
+  const behindX = 590;
+  const ballistaY = laneYAt(state.map, 0, ballistaX);
+  const primaryY = laneYAt(state.map, 0, primaryX);
+  const ballista = addUnit(state, "e005", "player", ballistaX, ballistaY, {
     attackTimer: 0,
   });
-  const primary = addUnit(state, "footman", "ai", 560, y, {
+  const primary = addUnit(state, "footman", "ai", primaryX, primaryY, {
     id: "primary",
     hp: 100000,
     maxHp: 100000,
+    statuses: { stun: 99 },
   });
   // Behind the primary target relative to the attacker, within the 200-range line.
-  const behind = addUnit(state, "footman", "ai", 590, y, {
+  const behind = addUnit(state, "footman", "ai", behindX, laneYAt(state.map, 0, behindX), {
     id: "behind",
     hp: 100000,
     maxHp: 100000,
+    statuses: { stun: 99 },
   });
   // Beside the primary target, not further along the attacker→target line.
-  const beside = addUnit(state, "footman", "ai", 560, y + 60, {
+  const beside = addUnit(state, "footman", "ai", primaryX, primaryY + 60, {
     id: "beside",
     hp: 100000,
     maxHp: 100000,
+    statuses: { stun: 99 },
   });
   ballista.target = { type: "unit", id: primary.id };
 

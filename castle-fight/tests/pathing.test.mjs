@@ -11,7 +11,7 @@ import {
   effectiveRange,
   flowSteerGoal,
 } from "../js/engine/game.js";
-import { baseFrontX } from "../js/engine/map.js";
+import { baseFrontX, laneYAt } from "../js/engine/map.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const human = JSON.parse(readFileSync(join(root, "data/human.json"), "utf8"));
@@ -40,13 +40,13 @@ test("spawned unit advances toward the enemy while drifting to the lane", () => 
   assert.equal(u.pathPhase, "march");
 
   const startX = u.x;
-  const startLaneDist = Math.abs(u.y - g.map.laneYs[b.lane]);
+  const startLaneDist = Math.abs(u.y - laneYAt(g.map, b.lane, u.x));
   for (let i = 0; i < 120; i++) tick(g, 0.05);
   const cur = g.units.find((x) => x.id === u.id);
   assert.ok(cur);
   assert.ok(cur.x > startX + 40, `should advance forward, x ${startX} → ${cur.x}`);
   assert.ok(
-    Math.abs(cur.y - g.map.laneYs[b.lane]) < startLaneDist - 10,
+    Math.abs(cur.y - laneYAt(g.map, b.lane, cur.x)) < startLaneDist - 10,
     "should drift toward the lane while advancing",
   );
 });
@@ -66,6 +66,31 @@ test("flow steer from a pocket is diagonal (forward + toward lane)", () => {
   const goal = flowSteerGoal(g, unit);
   assert.ok(goal.x > unit.x, "goal must be ahead toward the enemy");
   assert.ok(goal.y > unit.y, "goal must pull down toward lane 0");
+});
+
+test("flow steer follows the curved lane centerline in midfield", () => {
+  const g = fresh();
+  const x0 = baseFrontX(g.map, "player");
+  const x1 = baseFrontX(g.map, "ai");
+  const unit = {
+    id: "midfield",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: (x0 + x1) / 2,
+    y: g.map.laneYs[0],
+    hp: 320,
+    maxHp: 320,
+  };
+  const aheadX = unit.x + 70;
+  const aheadLaneY = laneYAt(g.map, unit.lane, aheadX);
+  assert.ok(aheadLaneY < unit.y, "test setup must pull north along the curve");
+
+  const goal = flowSteerGoal(g, unit);
+
+  assert.ok(goal.y < unit.y, "goal must pull toward the curved lane");
+  assert.equal(goal.y, aheadLaneY, "march aims at look-ahead centerline");
+  assert.equal(goal.x, aheadX);
 });
 
 test("dense friendly crowd keeps advancing instead of deadlock thrashing", () => {

@@ -16,3 +16,5 @@ castle-fight/_ref/cfde.mpq
 castle-fight/_ref/extract/
 castle-fight/_ref/.venv/
 castle-fight/_ref/hive.ck
+
+.worktrees/

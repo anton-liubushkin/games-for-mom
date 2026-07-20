@@ -120,6 +120,7 @@ export function createMap(opts = {}) {
     cellSize,
     laneYs,
     laneHalf,
+    laneBulge: opts.laneBulge ?? DEFAULT_LANE_BULGE,
     castleW,
     castleH,
     castlePad,
@@ -132,22 +133,52 @@ export function createMap(opts = {}) {
     castleZoneDepth: sideMargin + baseInner + 40,
     // Midfield trees for Nature Mountain Giant Grab Tree (Agra). Sparse
     // lane-side stumps — not a full war3map.doo import.
-    trees: buildLaneTrees(width, laneYs, playerCastle, aiCastle),
+    trees: [],
   };
+  map.trees = buildLaneTrees(map);
   map.baseWalls = buildBaseWalls(map);
+  map.forests = buildMidfieldForests(map);
   return map;
 }
 
-/** Place grab-able trees along each lane between the two castles. */
-function buildLaneTrees(width, laneYs, playerCastle, aiCastle) {
+/** Vertical AABB chain between curved roads, midfield only. */
+export function buildMidfieldForests(map) {
+  const x0 = baseFrontX(map, "player");
+  const x1 = baseFrontX(map, "ai");
+  const step = map.cellSize; // 40
+  const forests = [];
+  const forestInset = 12; // UNIT_RADIUS + 1 — keep padding out of walkable roads
+  for (let x = x0; x < x1; x += step) {
+    const w = Math.min(step, x1 - x);
+    const cx = x + w / 2;
+    const y0 = laneYAt(map, 0, cx) + map.laneHalf + forestInset;
+    const y1 = laneYAt(map, 1, cx) - map.laneHalf - forestInset;
+    if (y1 - y0 < 8) continue;
+    forests.push({ x, y: y0, w, h: y1 - y0 });
+  }
+  return forests;
+}
+
+/**
+ * Grab-able trees sit just inside the midforest beside each road — not on the
+ * walkable corridor (roads stay clear).
+ */
+function buildLaneTrees(map) {
   const trees = [];
-  const x0 = playerCastle.x + playerCastle.w + 80;
-  const x1 = aiCastle.x - 80;
+  const x0 = baseFrontX(map, "player") + map.cellSize;
+  const x1 = baseFrontX(map, "ai") - map.cellSize;
   const step = 90;
+  const inward = map.laneHalf + 20;
   let id = 0;
-  for (const y of laneYs) {
+  for (const lane of [0, 1]) {
     for (let x = x0; x <= x1; x += step) {
-      trees.push({ id: `tree_${id++}`, x, y, alive: true });
+      const center = laneYAt(map, lane, x);
+      trees.push({
+        id: `tree_${id++}`,
+        x,
+        y: lane === 0 ? center + inward : center - inward,
+        alive: true,
+      });
     }
   }
   return trees;
@@ -155,6 +186,26 @@ function buildLaneTrees(width, laneYs, playerCastle, aiCastle) {
 
 /** Thickness of the indestructible fence drawn by `buildBaseWalls`. */
 export const BASE_WALL_THICKNESS = 14;
+
+export const DEFAULT_LANE_BULGE = 22;
+
+/** Sine bulge 0..amp between base fronts; 0 elsewhere. */
+export function laneBulgeAt(map, x) {
+  const x0 = baseFrontX(map, "player");
+  const x1 = baseFrontX(map, "ai");
+  const amp = Number(map.laneBulge) || 0;
+  if (!(amp > 0) || x1 <= x0) return 0;
+  if (x <= x0 || x >= x1) return 0;
+  const t = (x - x0) / (x1 - x0);
+  return Math.sin(t * Math.PI) * amp;
+}
+
+/** World Y of lane centerline at x (lane 0 bulges north, lane 1 south). */
+export function laneYAt(map, lane, x) {
+  const base = map.laneYs[lane];
+  const bulge = laneBulgeAt(map, x);
+  return lane === 0 ? base - bulge : base + bulge;
+}
 
 /**
  * Indestructible base walls at each build-zone entrance.
@@ -306,9 +357,13 @@ export function isInsideBuildZone(map, side, x, y) {
 /**
  * @param {ReturnType<typeof createMap>} map
  * @param {number} y
+ * @param {number|null} [x]
  */
-export function isOnLaneCorridor(map, y) {
-  return map.laneYs.some((ly) => Math.abs(y - ly) <= map.laneHalf);
+export function isOnLaneCorridor(map, y, x = null) {
+  if (x == null || !Number.isFinite(Number(x))) {
+    return map.laneYs.some((ly) => Math.abs(y - ly) <= map.laneHalf);
+  }
+  return map.laneYs.some((_, lane) => Math.abs(y - laneYAt(map, lane, x)) <= map.laneHalf);
 }
 
 /**

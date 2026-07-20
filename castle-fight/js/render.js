@@ -1,4 +1,4 @@
-import { allCells, cellTopLeft } from "./engine/map.js";
+import { allCells, cellTopLeft, laneYAt } from "./engine/map.js";
 import {
   buildingWorkProgress,
   castleTurretPositions,
@@ -218,6 +218,144 @@ function drawBaseWalls(ctx, map) {
   }
 }
 
+function terrainHash(x, y, seed = 0) {
+  let value = Math.imul(x + 0x7ed55d16, 0x85ebca6b);
+  value ^= Math.imul(y + seed + 0x165667b1, 0xc2b2ae35);
+  value ^= value >>> 16;
+  return value >>> 0;
+}
+
+function drawGrass(ctx, map) {
+  ctx.fillStyle = "#3d5c2e";
+  ctx.fillRect(0, 0, map.width, map.height);
+
+  const tileSize = 20;
+  const tileColors = [
+    "rgba(74, 107, 56, 0.24)",
+    "rgba(47, 74, 36, 0.24)",
+    "rgba(65, 96, 47, 0.18)",
+  ];
+  for (let y = 0, row = 0; y < map.height; y += tileSize, row += 1) {
+    for (let x = 0, col = 0; x < map.width; x += tileSize, col += 1) {
+      const hash = terrainHash(col, row);
+      ctx.fillStyle = tileColors[hash % tileColors.length];
+      ctx.fillRect(
+        x,
+        y,
+        Math.min(tileSize, map.width - x),
+        Math.min(tileSize, map.height - y),
+      );
+
+      if ((hash & 3) === 0) {
+        const bladeX = x + 3 + ((hash >>> 3) % 14);
+        const bladeY = y + 4 + ((hash >>> 8) % 12);
+        ctx.fillStyle = "rgba(92, 125, 67, 0.32)";
+        ctx.fillRect(bladeX, bladeY, 4, 1);
+      }
+    }
+  }
+}
+
+function traceRoad(ctx, map, lane) {
+  const startX = 40;
+  const endX = map.width - 40;
+  const step = 10;
+  let sample = 0;
+  ctx.beginPath();
+  for (let drawX = startX; drawX < endX; drawX += step, sample += 1) {
+    const jitter = ((terrainHash(sample, lane, 41) % 201) - 100) / 100;
+    const y = laneYAt(map, lane, drawX) + jitter;
+    if (sample === 0) ctx.moveTo(drawX, y);
+    else ctx.lineTo(drawX, y);
+  }
+  const jitter = ((terrainHash(sample, lane, 41) % 201) - 100) / 100;
+  ctx.lineTo(endX, laneYAt(map, lane, endX) + jitter);
+}
+
+function drawDirtRoads(ctx, map) {
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let lane = 0; lane < map.laneYs.length; lane += 1) {
+    traceRoad(ctx, map, lane);
+    ctx.strokeStyle = "#6e5a34";
+    ctx.lineWidth = map.laneHalf * 2 + 8;
+    ctx.stroke();
+
+    traceRoad(ctx, map, lane);
+    ctx.strokeStyle = "#8a7344";
+    ctx.lineWidth = map.laneHalf * 2;
+    ctx.stroke();
+
+    traceRoad(ctx, map, lane);
+    ctx.strokeStyle = "rgba(86, 68, 37, 0.52)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawForest(ctx, map) {
+  const crownColors = ["#1a3d18", "#245022", "#163014"];
+  for (const [forestIndex, forest] of (map.forests ?? []).entries()) {
+    if (forest.w <= 0 || forest.h <= 0) continue;
+
+    // Clip crowns to the forest AABB so foliage does not spill onto roads.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(forest.x, forest.y, forest.w, forest.h);
+    ctx.clip();
+
+    ctx.fillStyle = "#163014";
+    ctx.fillRect(forest.x, forest.y, forest.w, forest.h);
+
+    const rows = Math.max(2, Math.ceil(forest.h / 27));
+    for (let row = 0; row < rows; row += 1) {
+      const hash = terrainHash(forestIndex, row, 73);
+      const xOffset = row % 2 === 0 ? 0.36 : 0.64;
+      const crownX = forest.x + forest.w * xOffset + ((hash >>> 5) % 7) - 3;
+      const crownY =
+        forest.y + ((row + 0.5) / rows) * forest.h + ((hash >>> 9) % 5) - 2;
+      const radiusX = 14 + (hash % 5);
+      const radiusY = 10 + ((hash >>> 13) % 5);
+      ctx.beginPath();
+      ctx.ellipse(
+        crownX,
+        crownY,
+        radiusX,
+        radiusY,
+        ((hash >>> 17) % 7 - 3) * 0.04,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fillStyle = crownColors[hash % crownColors.length];
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawGrabTrees(ctx, map) {
+  for (const [index, tree] of (map.trees ?? []).entries()) {
+    if (tree.alive === false) continue;
+    const hash = terrainHash(index, Math.round(tree.x), 109);
+    const crownX = tree.x + ((hash >>> 4) % 3) - 1;
+    const crownY = tree.y - 6;
+
+    ctx.fillStyle = "#4b321d";
+    ctx.fillRect(tree.x - 2, tree.y - 3, 4, 11);
+
+    ctx.beginPath();
+    ctx.ellipse(crownX, crownY, 10, 8, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#163014";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(crownX - 1, crownY - 2, 7, 5, -0.15, 0, Math.PI * 2);
+    ctx.fillStyle = "#2b5724";
+    ctx.fill();
+  }
+}
+
 /**
  * @param {CanvasRenderingContext2D} ctx
  * @param {object} state
@@ -250,23 +388,10 @@ export function render(ctx, state, ui = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  const grad = ctx.createLinearGradient(0, 0, map.width, 0);
-  grad.addColorStop(0, "#1e2a1c");
-  grad.addColorStop(0.5, "#243024");
-  grad.addColorStop(1, "#2a1e1e");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, map.width, map.height);
-
-  for (const y of map.laneYs) {
-    ctx.fillStyle = "rgba(220, 200, 140, 0.12)";
-    ctx.fillRect(60, y - map.laneHalf, map.width - 120, map.laneHalf * 2);
-    ctx.strokeStyle = "rgba(220, 200, 140, 0.4)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(60, y);
-    ctx.lineTo(map.width - 60, y);
-    ctx.stroke();
-  }
+  drawGrass(ctx, map);
+  drawDirtRoads(ctx, map);
+  drawForest(ctx, map);
+  drawGrabTrees(ctx, map);
 
   drawCastle(ctx, state, map.playerCastle, state.player, "#5a8f6b");
   // Enemy keep is a map landmark; buildings/units still respect FoW.

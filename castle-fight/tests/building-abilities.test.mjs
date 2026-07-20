@@ -102,6 +102,29 @@ test("Gjallarhorn Holy Power casts without mana cost and exposes cooldown progre
   assert.ok(state.fx.some((fx) => fx.type === "holy-power"));
 });
 
+test("building actives cast immediately without unit cast windup", () => {
+  const state = fresh(() => 0.99);
+  state.castWindupMax = 5;
+  const horn = place(state, "player", "gjallarhorn", 0);
+  const ally = addUnit(state, "footman", "player", horn.x + 25, horn.y, {
+    statuses: { stun: 99 },
+  });
+
+  tick(state, 0.05);
+
+  assert.equal(
+    horn.spellCds.holy_power,
+    7,
+    "building must cast on the first ready frame",
+  );
+  assert.equal(
+    horn.castWindups?.holy_power,
+    undefined,
+    "buildings must not arm unit think-delay windups",
+  );
+  assert.equal(ally.statuses.holy_power?.sourceId, horn.id);
+});
+
 test("Holy Power does not start cooldown without a useful nearby ally", () => {
   const state = fresh();
   const horn = place(state, "player", "gjallarhorn", 0);

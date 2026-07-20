@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { damageAfterArmor } from "../js/engine/combat.js";
 import { createGame, COMBAT_RANGE_SCALE, effectiveRange, tick, tryPlaceBuilding } from "../js/engine/game.js";
+import { laneYAt } from "../js/engine/map.js";
 import { createSkillRuntime } from "../js/engine/skills.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -523,13 +524,21 @@ test("Chain Lightning uses full scaled bounce range across lanes", () => {
   const rng = sequenceRng([0.9, 0]);
   const state = fresh(rng);
   stopMovement(state, "gryphon_rider", "footman");
-  const top = state.map.laneYs[0];
-  const attacker = addUnit(state, "gryphon_rider", "player", 600, top);
-  const primaryX = weaponReach(state, "gryphon_rider", 600);
+  // Near the player base bulge≈0 and there is no midforest, so a Y offset within
+  // bounce range stays walkable (midfield lane gap exceeds bounceRange).
+  const anchorX = 300;
+  const top = laneYAt(state.map, 0, anchorX);
+  const attacker = addUnit(state, "gryphon_rider", "player", anchorX, top);
+  const primaryX = weaponReach(state, "gryphon_rider", anchorX);
   const bounceRange = 500 * COMBAT_RANGE_SCALE;
-  const primary = addUnit(state, "footman", "ai", primaryX, top, {
-    id: "primary",
-  });
+  const primary = addUnit(
+    state,
+    "footman",
+    "ai",
+    primaryX,
+    laneYAt(state.map, 0, primaryX),
+    { id: "primary" },
+  );
   const crossLaneInside = addUnit(
     state,
     "footman",
