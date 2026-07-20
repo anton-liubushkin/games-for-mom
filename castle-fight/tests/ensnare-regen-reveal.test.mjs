@@ -173,11 +173,17 @@ test("Celestial Chi Tower reveal-on-hit pushes a 4s reveal area", () => {
     maxHp: 20000,
   });
 
-  for (let i = 0; i < 100 && state.revealAreas.length === 0; i += 1) {
+  // Attack-fog flash (3s, victim side) may appear on fire; wait for the
+  // authored on-hit reveal (~4s, tower side) after the projectile lands.
+  const isAbilityReveal = (entry) =>
+    entry.side === "player" &&
+    entry.sourceKey == null &&
+    (Number(entry.remaining) || 0) > 3.5;
+  for (let i = 0; i < 100 && !state.revealAreas.some(isAbilityReveal); i += 1) {
     tick(state, 0.1);
   }
-  assert.ok(state.revealAreas.length >= 1, "tower hit must open a reveal area");
-  const area = state.revealAreas[0];
+  const area = state.revealAreas.find(isAbilityReveal);
+  assert.ok(area, "tower hit must open a reveal area");
   assert.ok(area.remaining > 3.5, `reveal ~4s, got ${area.remaining}`);
   assert.ok(area.radius > 0, "reveal radius must be positive");
 });

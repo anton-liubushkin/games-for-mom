@@ -6,6 +6,8 @@ import {
   isInsideBuildZone,
   castleTargetX,
   laneYAt,
+  cliffLevelAt,
+  HIGH_GROUND_MISS_CHANCE,
 } from "./map.js";
 import {
   createEconomy,
@@ -100,6 +102,13 @@ import {
   tickSkillRuntime,
 } from "./skills.js";
 import { createUnitSpatialIndex } from "./spatial.js";
+
+export { HIGH_GROUND_MISS_CHANCE };
+
+/** WC3 Fog Reveal Radius - Attacking Unit (world units before scale). */
+export const ATTACK_REVEAL_RADIUS_WU = 200;
+/** WC3 Decay Time - Fog of War Flash (seconds). */
+export const ATTACK_REVEAL_DURATION = 3;
 
 let nextId = 1;
 function uid(prefix) {
@@ -882,7 +891,7 @@ function escortSlowdownStats(state, unit, stats) {
   return slowestAllySpeed == null ? null : { ...stats, moveSpeed: slowestAllySpeed };
 }
 
-function isAirUnit(state, unit) {
+export function isAirUnit(state, unit) {
   // Ensnare / Mass Ensnare: grounded air units become valid melee targets.
   const grounded = unit?.statuses?.grounded;
   if (grounded && (Number(grounded.remaining) || 0) > 0) return false;
@@ -7054,10 +7063,45 @@ function highestMissChance(statuses = {}) {
   return best;
 }
 
+/**
+ * WC3 high-ground miss: ranged shots from a lower cliff at a higher cliff
+ * roll `HIGH_GROUND_MISS_CHANCE`. Air attackers/targets ignore cliffs.
+ */
+export function shouldMissHighGround(state, from, stats, aim, target) {
+  if (!usesProjectile(stats)) return false;
+  if (isAirUnit(state, from)) return false;
+  if (target?.type === "unit") {
+    const victim = indexedUnit(state, target.id);
+    if (victim && isAirUnit(state, victim)) return false;
+  }
+  if (!aim || !Number.isFinite(aim.x) || !Number.isFinite(aim.y)) return false;
+  const fromLevel = cliffLevelAt(state.map, from.x, from.y);
+  const toLevel = cliffLevelAt(state.map, aim.x, aim.y);
+  return fromLevel < toLevel;
+}
+
 function fireAttack(state, from, side, stats, target, aim) {
+  const victimSide = victimSideFromTarget(state, target);
+  if (victimSide) pushAttackReveal(state, from, side, victimSide);
+
   const missChance = highestMissChance(from.statuses);
   if (missChance > 0 && state.rng() < missChance) {
     emitSkillFx(state, "cast", from, from, 16);
+    return;
+  }
+  if (
+    shouldMissHighGround(state, from, stats, aim, target) &&
+    state.rng() < HIGH_GROUND_MISS_CHANCE
+  ) {
+    emitSkillFx(state, "cast", from, from, 16);
+    state.fx.push({
+      type: "miss",
+      x: from.x,
+      y: from.y - 18,
+      life: 0.7,
+      maxLife: 0.7,
+      side,
+    });
     return;
   }
   const atk = {
@@ -8585,6 +8629,53 @@ function tickRevealAreas(state, dt) {
     .filter((area) => area.remaining > 0);
 }
 
+function attackRevealSourceKey(attacker, attackerSide) {
+  if (attacker?.id != null) return `${attackerSide}:${attacker.id}`;
+  const x = Math.round(Number(attacker?.x) || 0);
+  const y = Math.round(Number(attacker?.y) || 0);
+  return `${attackerSide}:pos:${x}:${y}`;
+}
+
+function victimSideFromTarget(state, target) {
+  if (!target) return null;
+  if (target.type === "unit") {
+    return indexedUnit(state, target.id)?.side ?? null;
+  }
+  if (target.type === "building" || target.type === "castle") {
+    return target.side ?? null;
+  }
+  return null;
+}
+
+/**
+ * WC3 fog flash around an attacker for the victim's side.
+ * Upserts by sourceKey so the same attacker refreshes one circle.
+ */
+export function pushAttackReveal(state, attacker, attackerSide, victimSide) {
+  if (!attacker || !victimSide || victimSide === attackerSide) return;
+  if (!Number.isFinite(attacker.x) || !Number.isFinite(attacker.y)) return;
+  const radius = ATTACK_REVEAL_RADIUS_WU * COMBAT_RANGE_SCALE;
+  const sourceKey = attackRevealSourceKey(attacker, attackerSide);
+  const existing = state.revealAreas.find(
+    (area) => area.sourceKey === sourceKey && area.side === victimSide,
+  );
+  if (existing) {
+    existing.x = attacker.x;
+    existing.y = attacker.y;
+    existing.radius = radius;
+    existing.remaining = ATTACK_REVEAL_DURATION;
+    return;
+  }
+  state.revealAreas.push({
+    x: attacker.x,
+    y: attacker.y,
+    radius,
+    side: victimSide,
+    remaining: ATTACK_REVEAL_DURATION,
+    sourceKey,
+  });
+}
+
 /**
  * Tower reveal-on-hit (Pandaren Celestial Chi Tower): after damaging a unit,
  * reveal the impact area. Radius/duration come from ability fields — never
@@ -9201,4 +9292,12 @@ export function pointerInBuildZone(state, side, x, y) {
 
 export function snapCell(state, side, x, y) {
   return worldToCell(state.map, side, x, y);
+}
+
+/** Test helper: resolve aim and fire one attack from an attacker entity. */
+export function fireAttackForTest(state, attacker, target) {
+  const stats = effectiveUnitStats(state, attacker);
+  const aim = resolveTargetPos(state, target, attacker);
+  if (!aim) return;
+  fireAttack(state, attacker, attacker.side, stats, target, aim);
 }
