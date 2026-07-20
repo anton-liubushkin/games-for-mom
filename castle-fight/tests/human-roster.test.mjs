@@ -216,6 +216,8 @@ test("Marksman is air-only and ability values remain data-driven", () => {
     maxAdditionalStacks: 1,
     rawDescription:
       "Whenever an allied structure trains a unit, there is a 16% chance that an additional unit of this type will be instantly trained, fighting for the Shrine owner. Cannot train legendary units. This aura stacks once.",
+    approximation:
+      "Spawn-trigger aura (not a combat stat buff) — handled on train completion, not via calculateAuraBonuses. Stacks once = maxAdditionalStacks.",
   });
 });
 

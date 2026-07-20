@@ -332,9 +332,12 @@ export function calculateAuraBonuses(
     for (const ability of definition?.abilities ?? []) {
       if ((ability.kind ?? ability.type) !== "aura") continue;
       if (ability.global !== true && !Number.isFinite(ability.radius)) continue;
+      // Ally vs enemy: prefer explicit nearby_* tags; also honor Human-style
+      // recipient strings ("allied_units_in_area") and any "enemies" token.
+      const focus = `${ability.target ?? ""} ${ability.recipient ?? ""}`.toLowerCase();
       const affectsEnemies =
-        ability.target === "nearby_enemies" ||
-        ability.recipient === "nearby_enemies";
+        focus.includes("nearby_enemies") ||
+        (/\benemies\b/.test(focus) && !/\ball(?:y|ies|ied)\b/.test(focus));
       if (affectsEnemies ? source.side === target.side : source.side !== target.side) {
         continue;
       }
@@ -349,8 +352,9 @@ export function calculateAuraBonuses(
         continue;
       }
       if (ability.global !== true) {
-        // Authored aura radii are diameters (like other AoE footprints) — halve first.
-        const radius = Math.max(0, (ability.radius / 2) * scale);
+        // Tip/object aura Area (aare) and "in N range" are true radii — unlike
+        // damage AoE footprints (splash/Rot/Immolation), which are diameters.
+        const radius = Math.max(0, Number(ability.radius) * scale);
         if (Math.hypot(source.x - target.x, source.y - target.y) > radius) continue;
       }
 
