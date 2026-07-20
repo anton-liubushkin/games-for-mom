@@ -1,0 +1,129 @@
+{
+  "snapshotDate": "2026-07-20",
+  "source": "https://castlefight.cfd",
+  "races": [
+    {
+      "raceId": "human",
+      "name": "Human",
+      "file": "human.json",
+      "curated": true
+    },
+    {
+      "raceId": "chaos",
+      "name": "Chaos",
+      "file": "chaos.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 5,
+      "units": 9
+    },
+    {
+      "raceId": "corrupted",
+      "name": "Corrupted",
+      "file": "corrupted.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 5,
+      "units": 11
+    },
+    {
+      "raceId": "desert",
+      "name": "Desert",
+      "file": "desert.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 6,
+      "units": 12
+    },
+    {
+      "raceId": "elemental",
+      "name": "Elemental",
+      "file": "elemental.json",
+      "curated": false,
+      "buildings": 11,
+      "upgrades": 10,
+      "units": 13
+    },
+    {
+      "raceId": "elf",
+      "name": "Elf",
+      "file": "elf.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 3,
+      "units": 9
+    },
+    {
+      "raceId": "mech",
+      "name": "Mech",
+      "file": "mech.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 10,
+      "units": 16
+    },
+    {
+      "raceId": "naga",
+      "name": "Naga",
+      "file": "naga.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 5,
+      "units": 12
+    },
+    {
+      "raceId": "nature",
+      "name": "Nature",
+      "file": "nature.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 7,
+      "units": 14
+    },
+    {
+      "raceId": "nightelf",
+      "name": "Nightelf",
+      "file": "nightelf.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 5,
+      "units": 11
+    },
+    {
+      "raceId": "northern",
+      "name": "Northern",
+      "file": "northern.json",
+      "curated": false,
+      "buildings": 11,
+      "upgrades": 6,
+      "units": 11
+    },
+    {
+      "raceId": "orc",
+      "name": "Orc",
+      "file": "orc.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 12,
+      "units": 15
+    },
+    {
+      "raceId": "pandaren_empire",
+      "name": "Pandaren Empire",
+      "file": "pandaren_empire.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 3,
+      "units": 9
+    },
+    {
+      "raceId": "undead",
+      "name": "Undead",
+      "file": "undead.json",
+      "curated": false,
+      "buildings": 10,
+      "upgrades": 6,
+      "units": 17
+    }
+  ]
+}

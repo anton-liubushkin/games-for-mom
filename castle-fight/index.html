@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="title">Битва замков</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <section id="start-screen" class="screen active">
+      <h1 class="hero-title" data-i18n="title">Битва замков</h1>
+      <p class="hero-sub" data-i18n="tagline">
+        Выбери расу. Юниты сами идут по дорогам и штурмуют замок. ИИ играет за
+        случайную расу (может совпасть с твоей).
+      </p>
+      <div id="race-grid" class="race-grid" role="listbox" aria-label="Выбор расы"></div>
+      <button id="btn-play" type="button" disabled data-i18n="play">Играть</button>
+    </section>
+
+    <section id="match-screen" class="screen">
+      <div class="hud">
+        <div class="hud-resource" id="hud-gold-wrap" tabindex="0">
+          <span data-i18n="hudGold">Золото</span>: <strong id="hud-gold">0</strong>
+        </div>
+        <div class="hud-resource" id="hud-lumber-wrap" tabindex="0">
+          <span data-i18n="hudLumber">Дерево</span>: <strong id="hud-lumber">0</strong>
+        </div>
+        <div>
+          <span data-i18n="hudPlayerCastle">Твой замок</span>: <strong id="hud-player-hp">0</strong> ·
+          <span data-i18n="hudEnemyCastle">Враг</span>:
+          <strong id="hud-ai-hp">0</strong>
+        </div>
+        <div>
+          <span data-i18n="hudAi">ИИ</span>: <strong id="hud-ai-name">—</strong>
+          (<span id="hud-ai-race">—</span>)
+        </div>
+        <div><span data-i18n="hudYou">Ты</span>: <strong id="hud-player-race">—</strong></div>
+        <label class="hud-toggle" for="hud-fog">
+          <input id="hud-fog" type="checkbox" checked />
+          <span data-i18n="hudFogOfWar">Туман войны</span>
+        </label>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="game" width="1592" height="716"></canvas>
+      </div>
+      <div id="bottom-dock" class="bottom-dock" aria-label="Панель управления">
+        <div id="build-panel" class="dock-view dock-view--build"></div>
+        <div id="building-panel" class="dock-view dock-view--building" hidden>
+          <div class="dock-head">
+            <strong data-building-name data-i18n="panelBuildingName">Здание</strong>
+            <span><span data-i18n="panelHp">Прочность</span>: <span data-building-hp>0 / 0</span></span>
+            <span data-building-mana-row>
+              <span data-i18n="panelMana">Мана</span>: <span data-building-mana>0 / 0</span>
+            </span>
+            <button id="btn-building-close" type="button" class="ghost" data-i18n="close">
+              Закрыть
+            </button>
+          </div>
+          <div class="building-panel-actions">
+            <button
+              type="button"
+              class="build-btn production-toggle"
+              data-production-building
+              data-i18n="productionOn"
+            >
+              Производство: Вкл
+            </button>
+            <div class="building-upgrades" data-building-upgrades></div>
+            <span class="building-panel-empty" data-no-upgrades data-i18n="panelNoUpgrades">
+              Улучшений нет
+            </span>
+          </div>
+        </div>
+        <div id="castle-panel" class="dock-view dock-view--castle" hidden>
+          <div class="dock-head">
+            <strong data-i18n="panelCastleDefenders">Защитники замка</strong>
+            <span id="castle-def-count">0 / 4</span>
+            <button id="btn-castle-close" type="button" class="ghost" data-i18n="close">
+              Закрыть
+            </button>
+          </div>
+          <p class="castle-panel-hint" data-i18n="panelCastleHint">
+            Клик по своему замку. Максимум 4. Осадные орудия дальше, чем гарнизон.
+          </p>
+          <div class="castle-panel-actions">
+            <button type="button" class="build-btn" data-defender-type="archer">
+              <span>Лучник</span>
+              <span class="cost">90з</span>
+            </button>
+            <button type="button" class="build-btn" data-defender-type="mage">
+              <span>Маг</span>
+              <span class="cost">160з</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="end-screen" class="screen">
+      <div id="end-card" class="end-card">
+        <h2 id="end-title">Конец</h2>
+        <button id="btn-rematch" type="button" data-i18n="rematch">Ещё раз</button>
+      </div>
+    </section>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

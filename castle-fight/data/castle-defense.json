@@ -1,0 +1,30 @@
+{
+  "maxDefenders": 4,
+  "types": {
+    "archer": {
+      "id": "archer",
+      "name": "Лучник",
+      "gold": 90,
+      "damage": 34,
+      "attackType": "pierce",
+      "attackCooldown": 1.05,
+      "range": 650,
+      "canAttackAir": true,
+      "canAttackGround": true,
+      "icon": "assets/icons/btnarcher.webp"
+    },
+    "mage": {
+      "id": "mage",
+      "name": "Маг",
+      "gold": 160,
+      "damage": 44,
+      "attackType": "magic",
+      "attackCooldown": 1.25,
+      "range": 600,
+      "canAttackAir": true,
+      "canAttackGround": true,
+      "icon": "assets/icons/btnsorceress.webp"
+    }
+  },
+  "notes": "Ranges follow WC3 Human relative order (pre-scale). Garrison sits below Watch Tower and well below mortar/artillery so siege can pressure castles from outside return fire."
+}

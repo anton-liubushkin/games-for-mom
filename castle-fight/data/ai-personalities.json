@@ -1,0 +1,54 @@
+{
+  "personalities": [
+    {
+      "id": "balanced",
+      "label": "Сбалансированный",
+      "laneBias": 0.5,
+      "cheapBias": 0.5,
+      "saveForExpensive": 0.2,
+      "airFocus": 0.2,
+      "counterWeight": 0.8,
+      "expandAggressiveness": 0.65
+    },
+    {
+      "id": "spammer",
+      "label": "Спаммер",
+      "laneBias": 0.55,
+      "cheapBias": 0.95,
+      "saveForExpensive": 0.02,
+      "airFocus": 0.05,
+      "counterWeight": 0.3,
+      "expandAggressiveness": 0.95
+    },
+    {
+      "id": "banker",
+      "label": "Копилка",
+      "laneBias": 0.45,
+      "cheapBias": 0.15,
+      "saveForExpensive": 0.9,
+      "airFocus": 0.25,
+      "counterWeight": 0.45,
+      "expandAggressiveness": 0.3
+    },
+    {
+      "id": "tunnel",
+      "label": "Туннель",
+      "laneBias": 0.12,
+      "cheapBias": 0.3,
+      "saveForExpensive": 0.6,
+      "airFocus": 0.15,
+      "counterWeight": 0.7,
+      "expandAggressiveness": 0.4
+    },
+    {
+      "id": "sky",
+      "label": "Небо",
+      "laneBias": 0.5,
+      "cheapBias": 0.15,
+      "saveForExpensive": 0.45,
+      "airFocus": 0.95,
+      "counterWeight": 0.5,
+      "expandAggressiveness": 0.35
+    }
+  ]
+}
