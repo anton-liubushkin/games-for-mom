@@ -144,15 +144,67 @@ function bountyFromMods(mods) {
     : Number.isFinite(Number(mods.ubsi))
       ? Number(mods.ubsi)
       : 1;
+  // WC3: dice 0 → no bounty regardless of base.
+  const gold = dice <= 0 ? 0 : Number(base) + dice * ((sides + 1) / 2);
   return {
     base: Number(base),
     dice,
     sides,
-    min: Number(base) + dice * 1,
-    max: Number(base) + dice * sides,
+    min: dice <= 0 ? 0 : Number(base) + dice * 1,
+    max: dice <= 0 ? 0 : Number(base) + dice * sides,
     // Deterministic payout used by the browser port (CFDE uses 1d1 → fixed).
-    gold: Number(base) + dice * ((sides + 1) / 2),
+    gold,
   };
+}
+
+function loadWc3ParentBounty() {
+  try {
+    const raw = JSON.parse(
+      readFileSync(join(root, "data/wc3-parent-bounty.json"), "utf8"),
+    );
+    const out = {};
+    for (const [id, entry] of Object.entries(raw)) {
+      if (id.startsWith("_")) continue;
+      if (entry && Number.isFinite(Number(entry.gold))) out[id] = entry;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Custom units omit unmodified ubba/ubdi/ubsi; WC3 inherits from the parent
+ * unit balance. Fill those gaps from in-map parents or vendored SLK defaults.
+ */
+function resolveInheritedBounty(obj, byId, wc3ParentBounty) {
+  if (obj.bounty) return obj.bounty;
+  let parentId = obj.parentId;
+  const seen = new Set([obj.id]);
+  while (parentId && !seen.has(parentId)) {
+    seen.add(parentId);
+    const parent = byId[parentId];
+    if (parent?.bounty) {
+      return { ...parent.bounty, inheritedFrom: parentId };
+    }
+    const fromSlk = wc3ParentBounty[parentId];
+    if (fromSlk) {
+      const dice = Number(fromSlk.dice) || 0;
+      const base = Number(fromSlk.base) || 0;
+      const sides = Number(fromSlk.sides) || 0;
+      return {
+        base,
+        dice,
+        sides,
+        min: dice <= 0 ? 0 : base + dice,
+        max: dice <= 0 ? 0 : base + dice * sides,
+        gold: Number(fromSlk.gold) || 0,
+        inheritedFrom: parentId,
+      };
+    }
+    parentId = parent?.parentId ?? null;
+  }
+  return null;
 }
 
 function raceGuess(id) {
@@ -305,6 +357,12 @@ export function extractCfdeMap({
 
   const objects = [...original, ...custom].map(summarizeObject);
   const byId = Object.fromEntries(objects.map((o) => [o.id, o]));
+  const wc3ParentBounty = loadWc3ParentBounty();
+  for (const obj of objects) {
+    if (!obj.bounty) {
+      obj.bounty = resolveInheritedBounty(obj, byId, wc3ParentBounty);
+    }
+  }
   const withBounty = objects.filter((o) => o.bounty);
   const abilities = parseAbilityObjectData(w3a);
   const abilitySummaries = abilities.map(summarizeAbility);

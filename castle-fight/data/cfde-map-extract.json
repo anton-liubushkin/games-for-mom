@@ -75,7 +75,7 @@
     "originalObjects": 28,
     "customObjects": 579,
     "totalObjects": 607,
-    "withBounty": 424,
+    "withBounty": 435,
     "abilityObjects": 727,
     "shapedAbilityFields": 170
   },
@@ -1650,7 +1650,15 @@
         "A0B0",
         "A07H"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 25,
+        "dice": 7,
+        "sides": 3,
+        "min": 32,
+        "max": 46,
+        "gold": 39,
+        "inheritedFrom": "edry"
+      }
     },
     "e00D": {
       "id": "e00D",
@@ -7196,7 +7204,15 @@
         "Avul",
         "Aloc"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 1,
+        "min": 4,
+        "max": 4,
+        "gold": 4,
+        "inheritedFrom": "hfoo"
+      }
     },
     "h03I": {
       "id": "h03I",
@@ -11291,7 +11307,15 @@
         "Avul",
         "Aloc"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 1,
+        "min": 4,
+        "max": 4,
+        "gold": 4,
+        "inheritedFrom": "hfoo"
+      }
     },
     "h069": {
       "id": "h069",
@@ -11371,7 +11395,15 @@
         "Avul",
         "Aloc"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 1,
+        "min": 4,
+        "max": 4,
+        "gold": 4,
+        "inheritedFrom": "hfoo"
+      }
     },
     "h06B": {
       "id": "h06B",
@@ -16292,7 +16324,15 @@
       "abilityIds": [
         "A0CV"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 3,
+        "min": 4,
+        "max": 6,
+        "gold": 5,
+        "inheritedFrom": "nsty"
+      }
     },
     "n00B": {
       "id": "n00B",
@@ -16328,7 +16368,15 @@
       "abilityIds": [
         "A01L"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 3,
+        "min": 4,
+        "max": 6,
+        "gold": 5,
+        "inheritedFrom": "nzom"
+      }
     },
     "n00C": {
       "id": "n00C",
@@ -17122,7 +17170,15 @@
         "A0AO",
         "A09H"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 3,
+        "min": 4,
+        "max": 6,
+        "gold": 5,
+        "inheritedFrom": "nspb"
+      }
     },
     "n00V": {
       "id": "n00V",
@@ -17605,7 +17661,15 @@
         "A049",
         "A03Z"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 5,
+        "dice": 1,
+        "sides": 3,
+        "min": 6,
+        "max": 8,
+        "gold": 7,
+        "inheritedFrom": "nitp"
+      }
     },
     "n016": {
       "id": "n016",
@@ -18083,7 +18147,15 @@
       "abilityIds": [
         "A04T"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 7,
+        "dice": 1,
+        "sides": 3,
+        "min": 8,
+        "max": 10,
+        "gold": 9,
+        "inheritedFrom": "npfl"
+      }
     },
     "n01H": {
       "id": "n01H",
@@ -18164,7 +18236,15 @@
       "abilityIds": [
         "A04P"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 3,
+        "dice": 1,
+        "sides": 3,
+        "min": 4,
+        "max": 6,
+        "gold": 5,
+        "inheritedFrom": "nenc"
+      }
     },
     "n01J": {
       "id": "n01J",
@@ -18682,7 +18762,15 @@
         "A07G",
         "A09K"
       ],
-      "bounty": null
+      "bounty": {
+        "base": 0,
+        "dice": 0,
+        "sides": 0,
+        "min": 0,
+        "max": 0,
+        "gold": 0,
+        "inheritedFrom": "ncg1"
+      }
     },
     "n01V": {
       "id": "n01V",
@@ -83810,6 +83898,17 @@
       "name": "Avenging Spirit",
       "raceGuess": "night_elf"
     },
+    "e00C": {
+      "base": 25,
+      "dice": 7,
+      "sides": 3,
+      "min": 32,
+      "max": 46,
+      "gold": 39,
+      "inheritedFrom": "edry",
+      "name": "Ancient Keeper",
+      "raceGuess": "night_elf"
+    },
     "e00D": {
       "base": 3,
       "dice": 1,
@@ -84890,6 +84989,17 @@
       "name": "Greater Chaos Citadel",
       "raceGuess": "human"
     },
+    "h03H": {
+      "base": 3,
+      "dice": 1,
+      "sides": 1,
+      "min": 4,
+      "max": 4,
+      "gold": 4,
+      "inheritedFrom": "hfoo",
+      "name": null,
+      "raceGuess": "human"
+    },
     "h03I": {
       "base": 55,
       "dice": 1,
@@ -85620,6 +85730,17 @@
       "name": "Linker",
       "raceGuess": "human"
     },
+    "h068": {
+      "base": 3,
+      "dice": 1,
+      "sides": 1,
+      "min": 4,
+      "max": 4,
+      "gold": 4,
+      "inheritedFrom": "hfoo",
+      "name": null,
+      "raceGuess": "human"
+    },
     "h069": {
       "base": 49,
       "dice": 1,
@@ -85628,6 +85749,17 @@
       "max": 50,
       "gold": 50,
       "name": "Spare Part Heap",
+      "raceGuess": "human"
+    },
+    "h06A": {
+      "base": 3,
+      "dice": 1,
+      "sides": 1,
+      "min": 4,
+      "max": 4,
+      "gold": 4,
+      "inheritedFrom": "hfoo",
+      "name": null,
       "raceGuess": "human"
     },
     "h06B": {
@@ -86280,6 +86412,28 @@
       "name": "Chaos Warrior",
       "raceGuess": "neutral"
     },
+    "n00A": {
+      "base": 3,
+      "dice": 1,
+      "sides": 3,
+      "min": 4,
+      "max": 6,
+      "gold": 5,
+      "inheritedFrom": "nsty",
+      "name": "Satyr",
+      "raceGuess": "neutral"
+    },
+    "n00B": {
+      "base": 3,
+      "dice": 1,
+      "sides": 3,
+      "min": 4,
+      "max": 6,
+      "gold": 5,
+      "inheritedFrom": "nzom",
+      "name": null,
+      "raceGuess": "neutral"
+    },
     "n00C": {
       "base": 3,
       "dice": 1,
@@ -86440,6 +86594,17 @@
       "name": "Forest Spider",
       "raceGuess": "neutral"
     },
+    "n00U": {
+      "base": 3,
+      "dice": 1,
+      "sides": 3,
+      "min": 4,
+      "max": 6,
+      "gold": 5,
+      "inheritedFrom": "nspb",
+      "name": "Black Spider",
+      "raceGuess": "neutral"
+    },
     "n00V": {
       "base": 6,
       "dice": 1,
@@ -86538,6 +86703,17 @@
       "max": 12.400000005960464,
       "gold": 12.700000002980232,
       "name": "Ice Queen",
+      "raceGuess": "neutral"
+    },
+    "n015": {
+      "base": 5,
+      "dice": 1,
+      "sides": 3,
+      "min": 6,
+      "max": 8,
+      "gold": 7,
+      "inheritedFrom": "nitp",
+      "name": "Ice Troll Shadow Priest",
       "raceGuess": "neutral"
     },
     "n016": {
@@ -86640,6 +86816,17 @@
       "name": null,
       "raceGuess": "neutral"
     },
+    "n01G": {
+      "base": 7,
+      "dice": 1,
+      "sides": 3,
+      "min": 8,
+      "max": 10,
+      "gold": 9,
+      "inheritedFrom": "npfl",
+      "name": "Felhound",
+      "raceGuess": "neutral"
+    },
     "n01H": {
       "base": 7,
       "dice": 1,
@@ -86648,6 +86835,17 @@
       "max": 8,
       "gold": 8,
       "name": null,
+      "raceGuess": "neutral"
+    },
+    "n01I": {
+      "base": 3,
+      "dice": 1,
+      "sides": 3,
+      "min": 4,
+      "max": 6,
+      "gold": 5,
+      "inheritedFrom": "nenc",
+      "name": "Corrupted Ent",
       "raceGuess": "neutral"
     },
     "n01J": {
@@ -86738,6 +86936,17 @@
       "max": 12,
       "gold": 12,
       "name": null,
+      "raceGuess": "neutral"
+    },
+    "n01U": {
+      "base": 0,
+      "dice": 0,
+      "sides": 0,
+      "min": 0,
+      "max": 0,
+      "gold": 0,
+      "inheritedFrom": "ncg1",
+      "name": "Gobbo Machinist",
       "raceGuess": "neutral"
     },
     "n01V": {

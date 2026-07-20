@@ -1,0 +1,11 @@
+{
+  "_comment": "WC3 UnitBalance gold-bounty defaults for parents absent from war3map.w3u. gold = base + dice*((sides+1)/2); dice<=0 → 0.",
+  "nzom": { "base": 3, "dice": 1, "sides": 3, "gold": 5 },
+  "nsty": { "base": 3, "dice": 1, "sides": 3, "gold": 5 },
+  "nenc": { "base": 3, "dice": 1, "sides": 3, "gold": 5 },
+  "npfl": { "base": 7, "dice": 1, "sides": 3, "gold": 9 },
+  "ncg1": { "base": 0, "dice": 0, "sides": 0, "gold": 0 },
+  "edry": { "base": 25, "dice": 7, "sides": 3, "gold": 39 },
+  "nspb": { "base": 3, "dice": 1, "sides": 3, "gold": 5 },
+  "nitp": { "base": 5, "dice": 1, "sides": 3, "gold": 7 }
+}

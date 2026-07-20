@@ -97,7 +97,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngenerichumanbuilding.webp",
-      "bounty": 23
+      "bounty": 24
     },
     {
       "id": "h01K",
@@ -126,7 +126,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncrypt.webp",
-      "bounty": 41
+      "bounty": 42
     },
     {
       "id": "h01N",
@@ -155,7 +155,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngraveyard.webp",
-      "bounty": 45
+      "bounty": 46
     },
     {
       "id": "h01L",
@@ -182,7 +182,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngoldmine.webp",
-      "bounty": 57
+      "bounty": 58
     },
     {
       "id": "h01T",
@@ -209,7 +209,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnslaughterhouse.webp",
-      "bounty": 73
+      "bounty": 74
     },
     {
       "id": "h01S",
@@ -236,7 +236,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnboneyard.webp",
-      "bounty": 99
+      "bounty": 100
     },
     {
       "id": "h01O",
@@ -284,7 +284,7 @@
       "description": "Base Defense: This is a tower to protect key positions. Attack Type: Chaos Range: 800 Average DPS: 75 Armor: Fortified (5) Hitpoints: 1500 Abilities: -Soul Steal (5% chance) -Weaken Soul (-3 armor)",
       "notes": [],
       "icon": "assets/icons/btnzigguratupgrade.webp",
-      "bounty": 49,
+      "bounty": 50,
       "tower": {
         "damage": 89.5,
         "damageBase": 79,
@@ -341,7 +341,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnnecropolis.webp",
-      "bounty": 129
+      "bounty": 130
     },
     {
       "id": "h00A",
@@ -379,7 +379,7 @@
       "description": "Sudden Death — Kills a random enemy unit instantly. — КД 15с",
       "notes": [],
       "icon": "assets/icons/btnsacrificialpit.webp",
-      "bounty": 71
+      "bounty": 72
     },
     {
       "id": "h01P",
@@ -421,7 +421,7 @@
       "description": "Raise Dead — Raises a random type Skeleton from a random corpse. — КД 12с",
       "notes": [],
       "icon": "assets/icons/btnsacrificialskull.webp",
-      "bounty": 31
+      "bounty": 32
     }
   ],
   "upgrades": [
@@ -450,7 +450,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfarm.webp",
-      "bounty": 84
+      "bounty": 85
     },
     {
       "id": "h054",
@@ -477,7 +477,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngraveyard.webp",
-      "bounty": 97
+      "bounty": 98
     },
     {
       "id": "h055",
@@ -504,7 +504,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhallofthedead.webp",
-      "bounty": 149
+      "bounty": 150
     },
     {
       "id": "h056",
@@ -544,7 +544,7 @@
       "description": "Raise Dead (greater) — Raises a random type skeleton from a random corpse. Can raise normal or greater skeletons and generals. — КД 12с",
       "notes": [],
       "icon": "assets/icons/btnsacrificialskull.webp",
-      "bounty": 59
+      "bounty": 60
     },
     {
       "id": "h04Z",
@@ -573,7 +573,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btngenerichumanbuilding.webp",
-      "bounty": 43
+      "bounty": 44
     },
     {
       "id": "h04B",
@@ -602,7 +602,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnblackcitadel.webp",
-      "bounty": 75
+      "bounty": 76
     }
   ],
   "units": [
@@ -659,7 +659,7 @@
         }
       ],
       "icon": "assets/icons/btnsylvanasghost.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 2
     },
     {
@@ -715,7 +715,7 @@
         }
       ],
       "icon": "assets/icons/btnfleshgolem.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 0
     },
     {
@@ -777,7 +777,7 @@
         }
       ],
       "icon": "assets/icons/btnfrostwyrm.webp",
-      "bounty": 15,
+      "bounty": 16,
       "manaRegen": 0
     },
     {
@@ -859,7 +859,7 @@
         }
       ],
       "icon": "assets/icons/btnlichversion2.webp",
-      "bounty": 22,
+      "bounty": 23,
       "manaRegen": 3.2
     },
     {
@@ -925,7 +925,7 @@
         }
       ],
       "icon": "assets/icons/btnghostofkelthuzad.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 2
     },
     {
@@ -973,7 +973,7 @@
         }
       ],
       "icon": "assets/icons/btnnecromancer.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 1.3333333333333333
     },
     {
@@ -1027,7 +1027,7 @@
         }
       ],
       "icon": "assets/icons/btnabomination.webp",
-      "bounty": 12,
+      "bounty": 13,
       "manaRegen": 0
     },
     {
@@ -1083,7 +1083,7 @@
         }
       ],
       "icon": "assets/icons/btndalaranmutant.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1148,7 +1148,7 @@
         }
       ],
       "icon": "assets/icons/btnherodreadlord.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -1212,7 +1212,7 @@
         }
       ],
       "icon": "assets/icons/btntichondrius.webp",
-      "bounty": 14,
+      "bounty": 15,
       "manaRegen": 0
     },
     {
@@ -1256,7 +1256,7 @@
         }
       ],
       "icon": "assets/icons/btnzombie.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -1288,7 +1288,7 @@
       "upgradeToIds": [],
       "abilities": [],
       "icon": "assets/icons/btnskeletonwarrior.webp",
-      "bounty": 0,
+      "bounty": 2,
       "manaRegen": 0,
       "isSummon": true
     },
@@ -1321,7 +1321,7 @@
       "upgradeToIds": [],
       "abilities": [],
       "icon": "assets/icons/btnskeletonarcher.webp",
-      "bounty": 0,
+      "bounty": 2,
       "manaRegen": 0,
       "isSummon": true
     },
@@ -1354,7 +1354,7 @@
       "upgradeToIds": [],
       "abilities": [],
       "icon": "assets/icons/btnskeletonwarrior.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0,
       "isSummon": true
     },
@@ -1387,7 +1387,7 @@
       "upgradeToIds": [],
       "abilities": [],
       "icon": "assets/icons/btnskeletonarcher.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0,
       "isSummon": true
     },
@@ -1420,7 +1420,7 @@
       "upgradeToIds": [],
       "abilities": [],
       "icon": "assets/icons/btnskeletonmage.webp",
-      "bounty": 0,
+      "bounty": 5,
       "manaRegen": 0,
       "isSummon": true
     },
@@ -1453,7 +1453,7 @@
       "upgradeToIds": [],
       "abilities": [],
       "icon": "assets/icons/btnherodreadlord.webp",
-      "bounty": 0,
+      "bounty": 1,
       "manaRegen": 0,
       "isSummon": true
     }

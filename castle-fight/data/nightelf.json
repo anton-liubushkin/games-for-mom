@@ -75,7 +75,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnnightelffishingvillage.webp",
-      "bounty": 29
+      "bounty": 30
     },
     {
       "id": "h088",
@@ -104,7 +104,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnmoonwell.webp",
-      "bounty": 37
+      "bounty": 38
     },
     {
       "id": "h07M",
@@ -133,7 +133,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnambush.webp",
-      "bounty": 39
+      "bounty": 40
     },
     {
       "id": "h07O",
@@ -162,7 +162,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnspiritofvengeance.webp",
-      "bounty": 45
+      "bounty": 46
     },
     {
       "id": "h00B",
@@ -189,7 +189,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnfountainoflife.webp",
-      "bounty": 51
+      "bounty": 52
     },
     {
       "id": "h011",
@@ -216,7 +216,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnnightelfshipyard.webp",
-      "bounty": 56
+      "bounty": 57
     },
     {
       "id": "h073",
@@ -255,7 +255,7 @@
       "description": "Base Defense: This is a tower to protect key positions. Attack Type: Magic Range: 850 Average DPS: 87 Armor: Fortified (5) Hitpoints: 1500 Abilities: -Feedback (35 mana)",
       "notes": [],
       "icon": "assets/icons/btnenchantedgemstone.webp",
-      "bounty": 51,
+      "bounty": 52,
       "tower": {
         "damage": 69.5,
         "damageBase": 49,
@@ -315,7 +315,7 @@
         "Легендарное здание"
       ],
       "icon": "assets/icons/btnicecrownobelisk.webp",
-      "bounty": 129
+      "bounty": 130
     },
     {
       "id": "h08P",
@@ -357,7 +357,7 @@
       "description": "Moonshine Blessing — After this spell has been cast, the next time an ally is normal-attacked (not spell damage), a blessing is applied around them. All nearby friendly units regain 175 health, 50 mana, and receive +6 armor for 6 seconds. — КД 20с",
       "notes": [],
       "icon": "assets/icons/btnelunesblessing.webp",
-      "bounty": 44
+      "bounty": 45
     },
     {
       "id": "h07H",
@@ -398,7 +398,7 @@
       "description": "Resistance of the Wilderness — Blesses a friendly random unit with the resistance of the wilderness, giving it permanently 50% spell damage reduction and a 40% chance to reduce incoming attack damage by 40. Has an extra chance to target units that don't have the buff yet. — КД 7с",
       "notes": [],
       "icon": "assets/icons/btnbearform.webp",
-      "bounty": 43
+      "bounty": 44
     }
   ],
   "upgrades": [
@@ -427,7 +427,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnbearden.webp",
-      "bounty": 149
+      "bounty": 150
     },
     {
       "id": "h07L",
@@ -454,7 +454,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btncloakofflames.webp",
-      "bounty": 74
+      "bounty": 75
     },
     {
       "id": "h07D",
@@ -481,7 +481,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnaltarofelders.webp",
-      "bounty": 89
+      "bounty": 90
     },
     {
       "id": "h03D",
@@ -510,7 +510,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnhuntershall.webp",
-      "bounty": 69
+      "bounty": 70
     },
     {
       "id": "h07N",
@@ -537,7 +537,7 @@
       "description": null,
       "notes": [],
       "icon": "assets/icons/btnspiritofvengeance.webp",
-      "bounty": 93
+      "bounty": 94
     }
   ],
   "units": [
@@ -611,7 +611,7 @@
         }
       ],
       "icon": "assets/icons/btnbansheeranger.webp",
-      "bounty": 22,
+      "bounty": 23,
       "manaRegen": 0
     },
     {
@@ -680,7 +680,7 @@
         }
       ],
       "icon": "assets/icons/btnassassin.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 4
     },
     {
@@ -757,7 +757,7 @@
         }
       ],
       "icon": "assets/icons/btnavengingwatcher.webp",
-      "bounty": 6,
+      "bounty": 7,
       "manaRegen": 0
     },
     {
@@ -805,7 +805,7 @@
         }
       ],
       "icon": "assets/icons/btndruidofthetalon.webp",
-      "bounty": 5,
+      "bounty": 6,
       "manaRegen": 1.7142857142857142
     },
     {
@@ -870,7 +870,7 @@
         }
       ],
       "icon": "assets/icons/btnfaeriedragon.webp",
-      "bounty": 7,
+      "bounty": 8,
       "manaRegen": 2.6666666666666665
     },
     {
@@ -924,7 +924,7 @@
         }
       ],
       "icon": "assets/icons/btnglaivethrower.webp",
-      "bounty": 8,
+      "bounty": 9,
       "manaRegen": 0
     },
     {
@@ -969,7 +969,7 @@
         }
       ],
       "icon": "assets/icons/btnarcher.webp",
-      "bounty": 4,
+      "bounty": 5,
       "manaRegen": 0
     },
     {
@@ -1024,7 +1024,7 @@
         }
       ],
       "icon": "assets/icons/btnshandris.webp",
-      "bounty": 10,
+      "bounty": 11,
       "manaRegen": 0
     },
     {
@@ -1091,7 +1091,7 @@
         }
       ],
       "icon": "assets/icons/btnavengingassassin.webp",
-      "bounty": 11,
+      "bounty": 12,
       "manaRegen": 4
     },
     {
@@ -1138,7 +1138,7 @@
         }
       ],
       "icon": "assets/icons/btnfurion.webp",
-      "bounty": 13,
+      "bounty": 14,
       "manaRegen": 2
     },
     {
@@ -1224,7 +1224,7 @@
         }
       ],
       "icon": "assets/icons/btnspiritofvengeance.webp",
-      "bounty": 14,
+      "bounty": 15,
       "manaRegen": 0
     }
   ]

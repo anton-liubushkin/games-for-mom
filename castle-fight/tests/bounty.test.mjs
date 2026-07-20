@@ -13,6 +13,7 @@ import { drawFx } from "../js/render.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const human = JSON.parse(readFileSync(join(root, "data/human.json"), "utf8"));
+const undead = JSON.parse(readFileSync(join(root, "data/undead.json"), "utf8"));
 const combatTable = JSON.parse(
   readFileSync(join(root, "data/combat-table.json"), "utf8"),
 );
@@ -22,6 +23,33 @@ const castleDefense = JSON.parse(
 const mapExtract = JSON.parse(
   readFileSync(join(root, "data/cfde-map-extract.json"), "utf8"),
 );
+
+/** Expected kill gold: map override, else WC3 parent inheritance (nzom → 5). */
+function expectedBountyGold(sourceId) {
+  const fromMap = mapExtract.bountyById[sourceId];
+  if (fromMap && Number.isFinite(Number(fromMap.gold))) {
+    return Math.round(Number(fromMap.gold));
+  }
+  const obj = mapExtract.objectsById[sourceId];
+  const parentId = obj?.parentId;
+  const parent = parentId ? mapExtract.bountyById[parentId] : null;
+  if (parent && Number.isFinite(Number(parent.gold))) {
+    return Math.round(Number(parent.gold));
+  }
+  // WC3 UnitBalance defaults for parents absent from the map file.
+  const wc3Parent = {
+    nzom: 5,
+    nsty: 5,
+    nenc: 5,
+    npfl: 9,
+    ncg1: 0,
+    edry: 39,
+    nspb: 5,
+    nitp: 7,
+  };
+  if (parentId && parentId in wc3Parent) return wc3Parent[parentId];
+  return null;
+}
 
 test("CF reference map width matches extracted full tile grid", () => {
   const [tilesX] = mapExtract.map.fullTiles;
@@ -41,6 +69,72 @@ test("human roster bounties match CFDE w3u extract by sourceId", () => {
     assert.ok(fromMap, `missing map bounty for ${building.id}`);
     assert.equal(building.bounty, fromMap.gold, building.id);
   }
+});
+
+test("undead roster bounties use map gold (not base) and WC3 parent fallback", () => {
+  for (const unit of undead.units) {
+    const expected = expectedBountyGold(unit.sourceId);
+    assert.ok(expected != null, `missing bounty source for ${unit.id}`);
+    assert.equal(unit.bounty, expected, unit.id);
+  }
+  for (const building of [...undead.buildings, ...undead.upgrades]) {
+    const expected = expectedBountyGold(building.sourceId);
+    assert.ok(expected != null, `missing bounty source for ${building.id}`);
+    assert.equal(building.bounty, expected, building.id);
+  }
+});
+
+test("basic undead zombie inherits WC3 parent bounty and pays on kill", () => {
+  const zombieDef = undead.units.find((u) => u.id === "n00B");
+  assert.ok(zombieDef, "zombie unit");
+  assert.equal(zombieDef.bounty, 5, "nzom parent average bounty");
+
+  const g = createGame({
+    human,
+    playerRace: human,
+    aiRace: undead,
+    combatTable,
+    castleDefense,
+    startGold: 0,
+    startLumber: 0,
+  });
+  const y = g.map.laneYs[0];
+  g.units.push({
+    id: "killer",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: 500,
+    y,
+    hp: 5000,
+    maxHp: 5000,
+    attackTimer: 0,
+    target: { type: "unit", id: "zombie" },
+    pathPhase: "march",
+  });
+  g.units.push({
+    id: "zombie",
+    defId: "n00B",
+    side: "ai",
+    lane: 0,
+    x: 520,
+    y,
+    hp: 1,
+    maxHp: 265,
+    attackTimer: 99,
+    target: null,
+    pathPhase: "march",
+  });
+  const before = g.player.eco.gold;
+  for (let i = 0; i < 40; i++) {
+    tick(g, 0.05);
+    if (!g.units.some((u) => u.id === "zombie")) break;
+  }
+  assert.equal(g.units.some((u) => u.id === "zombie"), false);
+  assert.equal(g.player.eco.gold, before + 5);
+  const bountyFx = g.fx.find((fx) => fx.type === "bounty");
+  assert.ok(bountyFx, "expected floating +gold on zombie kill");
+  assert.equal(bountyFx.amount, 5);
 });
 
 test("killing an enemy unit grants its CFDE bounty gold", () => {
