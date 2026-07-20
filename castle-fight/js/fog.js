@@ -1,6 +1,6 @@
 /**
- * Player fog-of-war: build zone + building/unit vision circles.
- * Combat/AI are unchanged — this is presentation + input filtering only.
+ * Fog-of-war: base strip + building/unit vision circles + reveal flashes.
+ * Combat targeting uses the same visibility via `vision-query` binding.
  */
 import {
   baseVisionRect,
@@ -14,6 +14,7 @@ import {
   effectiveUnitStats,
   isAirUnit,
 } from "./engine/game.js";
+import { bindVisionQuery } from "./engine/vision-query.js";
 
 /** Ordinary buildings — vision radius in world pixels. */
 export const NORMAL_BUILDING_SIGHT_PX = 300;
@@ -291,3 +292,6 @@ export function drawFogOverlay(ctx, state, side = "player", sources) {
 
   ctx.drawImage(fogBlurLayer, 0, 0);
 }
+
+// Combat targeting in game.js reads visibility through this binding.
+bindVisionQuery((state, side, x, y) => isWorldVisible(state, x, y, side));
