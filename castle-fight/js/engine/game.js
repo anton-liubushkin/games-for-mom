@@ -9178,7 +9178,7 @@ export function pickTowerFireTarget(
 ) {
   const tr = effectiveRange({ range: tower.range }, state.map.width);
   // Minimum-range towers (e.g. Pandaren's Celestial Chi Tower) cannot fire on
-  // anything closer than this — unlike weapon/cast range, no 32-unit floor
+  // anything closer than this — unlike weapon/cast range, no 80-wu floor
   // applies here since a small authored minRange should still scale near 0.
   const minR = Math.max(0, Number(tower.minRange) || 0) * COMBAT_RANGE_SCALE;
   const enemySide = building.side === "player" ? "ai" : "player";

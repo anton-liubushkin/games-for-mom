@@ -101,7 +101,7 @@ test("Icy Tower splash damages a nearby foe and Chilling Attack slows whoever it
     hp: 10000,
     maxHp: 10000,
   });
-  // Outer splash ring scales to (120/2)*0.4 = 24 — keep the victim just inside it.
+  // The authored 120-wu diameter gives a 60-wu outer splash radius.
   const splashFoe = addUnit(state, "footman", "ai", 718, 500, {
     id: "splashFoe",
     hp: 10000,

@@ -25,7 +25,7 @@ test("Zombie Rot exposes a persistent plague cloud at its damage radius", () => 
   const zombie = { id: "zombie", defId: "n00B", side: "player" };
 
   // Zombie Rot's authored 250 AoE is a diameter — halve before scaling
-  // (125 CF-unit radius -> 50px at COMBAT_RANGE_SCALE 0.4).
+  // Authored 250-wu diameter becomes a 125-wu radius.
   assert.deepEqual(unitAreaEffects(state, zombie), [
     {
       kind: "plague-cloud",

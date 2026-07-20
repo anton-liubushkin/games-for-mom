@@ -516,7 +516,7 @@ test("Brewshock Catapult splash_damage hits a nearby bystander around the primar
     hp: 1_000_000,
     maxHp: 1_000_000,
   });
-  // 160 raw AoE -> scaled radius (160/2)*0.4 = 32. Place bystander inside that ring.
+  // The authored 160-wu diameter becomes an 80-wu radius.
   const bystander = addUnit(state, "footman", "ai", 500, y + 20, {
     id: "splash_bystander",
     hp: 1_000_000,

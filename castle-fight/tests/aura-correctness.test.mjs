@@ -138,7 +138,7 @@ test("calculateAuraBonuses reaches the authored tip range without halving", () =
   );
 });
 
-test("Orc Armor Aura (+4) applies to allies inside tip 900 range after combat scale", () => {
+test("Orc Armor Aura (+4) applies to allies inside authored tip 900 range", () => {
   const state = fresh(orc);
   const y = state.map.laneYs[0];
   addUnit(state, "o006", "player", 500, y);
@@ -148,7 +148,7 @@ test("Orc Armor Aura (+4) applies to allies inside tip 900 range after combat sc
   assert.equal(effectiveUnitStats(state, ally).armor, base + 4);
 });
 
-test("Corrupted Haste Aura (+18% AS) reaches tip 900 range after combat scale", () => {
+test("Corrupted Haste Aura (+18% AS) reaches authored tip 900 range", () => {
   const state = fresh(corrupted);
   const y = state.map.laneYs[0];
   addUnit(state, "n01G", "player", 500, y);

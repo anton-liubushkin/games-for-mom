@@ -159,7 +159,7 @@ test("watch towers attack cross-lane enemies inside weapon range", () => {
   assert.equal(picked.target.id, "cross");
 });
 
-test("artillery splash matches CFDE AoE 320 after world scale", () => {
+test("artillery splash matches the authored CFDE AoE 320", () => {
   const artillery = human.buildings.find((b) => b.id === "artillery");
   assert.equal(artillery.tower.splash, 320);
   assert.ok(Math.abs(artillery.tower.splash * COMBAT_RANGE_SCALE - 320 * COMBAT_RANGE_SCALE) < 1e-9);
