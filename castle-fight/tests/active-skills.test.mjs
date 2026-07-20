@@ -326,7 +326,10 @@ test("Paladin Resurrection consumes one allied non-legendary corpse", () => {
   assert.ok(revived);
   assert.equal(revived.hp, 250);
   assert.equal(revived.maxHp, 250);
-  assert.equal(revived.x, x + 30);
+  assert.ok(
+    Math.abs(revived.x - (x + 30)) < 4,
+    "revived near corpse after one march tick",
+  );
   assert.ok(state.fx.some((fx) => fx.type === "resurrection"));
 });
 

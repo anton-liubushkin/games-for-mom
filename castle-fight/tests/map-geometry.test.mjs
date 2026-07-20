@@ -58,6 +58,13 @@ test("buildMapFromGeometry derives the CFDE world and gameplay geometry", () => 
   const aiStart = wc3ToBrowser(geometry, geometry.starts[4]);
   assert.equal(map.playerCastle.x + map.playerCastle.w / 2, playerStart.x);
   assert.equal(map.aiCastle.x + map.aiCastle.w / 2, aiStart.x);
+
+  assert.equal(
+    map.columnXs.player.length,
+    map.columnXs.ai.length,
+    "player and AI build columns must match",
+  );
+  assert.equal(map.columnXs.player.length, map.cols);
 });
 
 test("buildMapFromGeometry uses the primary inner fence lines", () => {

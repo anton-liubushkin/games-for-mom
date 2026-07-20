@@ -40,6 +40,12 @@ test("parseWar3mapDoo reads CFDE doodad count and wall typeIds", () => {
   assert.ok(zofp.length >= 8, `lane markers ZOfp count ${zofp.length}`);
 });
 
+test("parseWar3mapDoo rejects truncated buffers", () => {
+  assert.throws(() => parseWar3mapDoo(Buffer.alloc(8)), /truncated|not W3do/);
+  const short = Buffer.from(doo.subarray(0, 32));
+  assert.throws(() => parseWar3mapDoo(short), /truncated/);
+});
+
 test("buildCfdeMapGeometry matches committed JSON key fields", () => {
   const built = buildCfdeMapGeometry({
     extractDir: join(root, "_ref/extract"),

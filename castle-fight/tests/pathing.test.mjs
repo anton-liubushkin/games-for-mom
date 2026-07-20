@@ -82,7 +82,8 @@ test("flow steer follows the curved lane centerline in midfield", () => {
     hp: 320,
     maxHp: 320,
   };
-  const aheadX = unit.x + 70;
+  const look = (70 / 40) * g.map.cellSize;
+  const aheadX = unit.x + look;
   const aheadLaneY = laneYAt(g.map, unit.lane, aheadX);
   assert.ok(aheadLaneY < unit.y, "test setup must pull north along the curve");
 

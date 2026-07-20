@@ -8,13 +8,14 @@ import {
   createGame,
   pickTowerFireTarget,
   resolveUnitOutOfSolids,
+  scaledAoeRadius,
   tick,
   tryPlaceBuilding,
   tryUpgradeBuilding,
   moveUnitToward,
   routeGoalThroughGates,
 } from "../js/engine/game.js";
-import { createSkillRuntime } from "../js/engine/skills.js";
+import { createSkillRuntime, towerSplashZones } from "../js/engine/skills.js";
 import { buildingPanelViewModel } from "../js/ui.js";
 import { baseFrontX, isOnLaneCorridor } from "../js/engine/map.js";
 
@@ -162,7 +163,9 @@ test("watch towers attack cross-lane enemies inside weapon range", () => {
 test("artillery splash matches the authored CFDE AoE 320", () => {
   const artillery = human.buildings.find((b) => b.id === "artillery");
   assert.equal(artillery.tower.splash, 320);
-  assert.ok(Math.abs(artillery.tower.splash * COMBAT_RANGE_SCALE - 320 * COMBAT_RANGE_SCALE) < 1e-9);
+  assert.equal(scaledAoeRadius(320), 160);
+  const zones = towerSplashZones(artillery.tower, COMBAT_RANGE_SCALE);
+  assert.equal(zones.quarter, 160);
 });
 
 test("castle leaves walk clearance on all sides", () => {

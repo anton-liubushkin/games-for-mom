@@ -731,7 +731,8 @@ export function laneSlotOffset(unit, laneHalf = 30) {
  */
 export function flowSteerGoal(state, unit) {
   const dir = unit.side === "player" ? 1 : -1;
-  const look = 70;
+  // Legacy compact map used 70 wu at cellSize 40; scale with CFDE cell width.
+  const look = (70 / 40) * state.map.cellSize;
   const laneCenterY = laneYAt(state.map, unit.lane, unit.x);
   const aheadX = unit.x + dir * look;
   const aheadLaneY = laneYAt(state.map, unit.lane, aheadX);
@@ -804,6 +805,7 @@ function wallGateFlowPull(state, unit, laneY, dir) {
     }
   }
   const gateHalf = map.laneHalf;
+  const gateSteerDist = (120 / 40) * map.cellSize;
   const castleX = castleTargetX(map, unit.side);
   for (const band of bands) {
     const left = band.x;
@@ -814,8 +816,8 @@ function wallGateFlowPull(state, unit, laneY, dir) {
     if (!stillBeyond) continue;
     const distToBand =
       dir > 0 ? left - unit.x : unit.x - right;
-    // Engage gate steering from ~120px before the wall through the band itself.
-    if (distToBand > 120) continue;
+    // Engage gate steering from ~120 compact-map wu before the wall through the band.
+    if (distToBand > gateSteerDist) continue;
     const onGate = Math.abs(unit.y - laneY) <= gateHalf;
     if (!onGate) {
       return { x: unit.x + dir * 4, y: laneY };
