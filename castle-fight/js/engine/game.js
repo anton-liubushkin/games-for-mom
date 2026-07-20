@@ -1,5 +1,7 @@
 import {
   createMap,
+  allCells,
+  cellTopLeft,
   cellWorldPos,
   worldToCell,
   laneForCell,
@@ -432,7 +434,8 @@ export function tryPlaceBuilding(state, side, buildingId, cell) {
     cell.col < 0 ||
     cell.row < 0 ||
     cell.col >= state.map.cols ||
-    cell.row >= state.map.rows
+    cell.row >= state.map.rows ||
+    !cellTopLeft(state.map, side, cell)
   ) {
     return { ok: false, reason: "oob" };
   }
@@ -588,14 +591,9 @@ export function tryUpgradeBuilding(state, side, buildingId, targetDefId) {
 }
 
 export function freeCells(state, side) {
-  const cells = [];
-  for (let row = 0; row < state.map.rows; row++) {
-    for (let col = 0; col < state.map.cols; col++) {
-      const cell = { col, row };
-      if (!state.occupied[side].has(cellKey(cell))) cells.push(cell);
-    }
-  }
-  return cells;
+  return allCells(state.map, side).filter(
+    (cell) => !state.occupied[side].has(cellKey(cell)),
+  );
 }
 
 function createUnitAt(state, unitTypeId, side, lane, x, y, visual = {}) {
@@ -734,7 +732,8 @@ export function laneSlotOffset(unit, laneHalf = 30) {
  */
 export function flowSteerGoal(state, unit) {
   const dir = unit.side === "player" ? 1 : -1;
-  const look = 70;
+  // Legacy compact map used 70 wu at cellSize 40; scale with CFDE cell width.
+  const look = (70 / 40) * state.map.cellSize;
   const laneCenterY = laneYAt(state.map, unit.lane, unit.x);
   const aheadX = unit.x + dir * look;
   const aheadLaneY = laneYAt(state.map, unit.lane, aheadX);
@@ -807,6 +806,7 @@ function wallGateFlowPull(state, unit, laneY, dir) {
     }
   }
   const gateHalf = map.laneHalf;
+  const gateSteerDist = (120 / 40) * map.cellSize;
   const castleX = castleTargetX(map, unit.side);
   for (const band of bands) {
     const left = band.x;
@@ -817,8 +817,8 @@ function wallGateFlowPull(state, unit, laneY, dir) {
     if (!stillBeyond) continue;
     const distToBand =
       dir > 0 ? left - unit.x : unit.x - right;
-    // Engage gate steering from ~120px before the wall through the band itself.
-    if (distToBand > 120) continue;
+    // Engage gate steering from ~120 compact-map wu before the wall through the band.
+    if (distToBand > gateSteerDist) continue;
     const onGate = Math.abs(unit.y - laneY) <= gateHalf;
     if (!onGate) {
       return { x: unit.x + dir * 4, y: laneY };
@@ -1669,23 +1669,16 @@ export function effectiveUnitStats(state, unit) {
 }
 
 /**
- * CFDE Beta 9.04 full terrain is 133×65 tiles (war3map.w3e); WC3 tiles are 128 wu.
- *
- * Two scales (browser map is NOT a uniform shrink of CF terrain):
- * - `worldScale` — transit only (move + missile speed) vs full CFDE width
- * - `COMBAT_RANGE_SCALE` — weapon/spell/splash radii on the authored lane/pocket
- *   layout. Must stay near ~0.4 so CF ratios hold (e.g. 900 tower vs 90 melee)
- *   and castles still cover the build zone. Tying ranges to worldScale (~0.09)
- *   collapses towers to melee distance because of the melee range floor.
- *
- * Pocket/lane constants (MIN_SIGHT, CROSS_LANE_ACQUIRE) stay in authored pixels.
+ * The extracted CFDE geometry and gameplay distances share one 1:1 world-unit
+ * coordinate space. The full 133-tile terrain width remains documentation-only;
+ * the playable geometry map is 12800 wu wide.
  */
 export const WC3_TILE_WORLD_UNITS = 128;
 /** Full CFDE terrain width from war3map.w3e (133 tiles). */
 export const CF_REFERENCE_MAP_WIDTH = 133 * WC3_TILE_WORLD_UNITS; // 17024
 
-/** Browser combat distance scale for ranges and AoE (CF wu → pixels). */
-export const COMBAT_RANGE_SCALE = 0.4;
+/** Authored CF combat distances are used directly as browser world units. */
+export const COMBAT_RANGE_SCALE = 1;
 
 /**
  * Default WC3 `amsp` (world-units/sec) for traveling waves when data omits
@@ -1693,7 +1686,7 @@ export const COMBAT_RANGE_SCALE = 0.4;
  */
 export const DEFAULT_WAVE_SPEED = 900;
 
-/** Authored `waveSpeed` / amsp (CF wu/s) → browser combat units/sec. */
+/** Authored `waveSpeed` / amsp in CF world units per second. */
 export function abilityWaveSpeed(ability) {
   const raw = Number(ability?.waveSpeed);
   const wu = Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_WAVE_SPEED;
@@ -1718,10 +1711,9 @@ export function distanceToMapEdge(state, ox, oy, ux, uy) {
   return positive.length ? Math.min(...positive) : 0;
 }
 
-/** @param {number} [mapWidth] */
-export function worldScale(mapWidth = CF_REFERENCE_MAP_WIDTH) {
-  const w = Number(mapWidth) || CF_REFERENCE_MAP_WIDTH;
-  return Math.max(0.05, Math.min(1, w / CF_REFERENCE_MAP_WIDTH));
+/** Geometry maps use authored CF world units directly. */
+export function worldScale(_mapWidth = CF_REFERENCE_MAP_WIDTH) {
+  return 1;
 }
 
 /** @param {number} [mapWidth] */
@@ -1735,35 +1727,36 @@ export function combatRangeScale(_mapWidth) {
 }
 
 /**
- * Minimum acquisition / vision radius (pixels) on the unit's own lane.
- * Farthest build-pocket cells sit ~210px off the lane — melee must still see the road.
+ * Minimum acquisition / vision radius on the unit's own lane. CFDE pockets
+ * extend 1248 wu beyond the 160-wu lane half-width, so 1408 reaches the road
+ * center from the far pocket edge.
  */
-export const MIN_SIGHT = 220;
+export const MIN_SIGHT = 1408;
 
 /** Extra vision beyond weapon range so units chase into attack distance. */
 export const SIGHT_BEYOND_RANGE = 48;
 
 /**
  * Nearby enemies on another lane (or shoved into the ditch between roads) are
- * still fightable in midfield. Must stay below the lane-to-lane gap (~220) so
+ * still fightable in midfield. Must stay below the 1152-wu lane-to-lane gap so
  * parallel armies do not constantly pull across the roads. Inside either base
  * zone, {@link canNoticeUnit} uses full sight instead.
  */
-export const CROSS_LANE_ACQUIRE = 150;
+export const CROSS_LANE_ACQUIRE = 400;
 
 /** How far a unit may keep a lock after leaving pure sight (anti-flicker leash). */
 const SIGHT_LEASH = 1.25;
 
 /** Weapon / attack range — only this gates dealing damage / firing. */
 export function effectiveRange(stats, _mapWidth) {
-  return Math.max(32, (stats.range ?? 90) * COMBAT_RANGE_SCALE);
+  return Math.max(80, (stats.range ?? 90) * COMBAT_RANGE_SCALE);
 }
 
 /**
  * Authored damage AoE footprints (splash, cleave, Rot/Plague Cloud/Immolation,
  * self-centered blast spells) are DIAMETERS, not radii — unlike weapon/cast
  * range above. Halve before applying COMBAT_RANGE_SCALE so e.g. Zombie Rot 250
- * becomes a 125 CF-unit radius (50px at scale 0.4).
+ * becomes a 125-wu radius.
  *
  * Persistent buff/debuff auras use {@link scaledAuraRadius} instead: tip
  * "in N range" / object `aare` are true WC3 radii.
@@ -9201,7 +9194,7 @@ export function pickTowerFireTarget(
 ) {
   const tr = effectiveRange({ range: tower.range }, state.map.width);
   // Minimum-range towers (e.g. Pandaren's Celestial Chi Tower) cannot fire on
-  // anything closer than this — unlike weapon/cast range, no 32-unit floor
+  // anything closer than this — unlike weapon/cast range, no 80-wu floor
   // applies here since a small authored minRange should still scale near 0.
   const minR = Math.max(0, Number(tower.minRange) || 0) * COMBAT_RANGE_SCALE;
   const enemySide = building.side === "player" ? "ai" : "player";

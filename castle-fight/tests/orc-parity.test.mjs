@@ -306,7 +306,7 @@ test("Spellbreaker / Forest Troll spell resistance reduces spell damage", () => 
   assert.ok(Math.abs(tr.damageMultiplier - 0.3) < 1e-9);
 });
 
-test("Catapult splash_damage uses diameter AoE scale (raw/2)*0.4", () => {
+test("Catapult splash_damage uses authored diameter AoE (raw/2)", () => {
   const catapult = byId(orc.units, "o001");
   const splash = ability(catapult, "splash_damage");
   assert.equal(splash.radius, 160);

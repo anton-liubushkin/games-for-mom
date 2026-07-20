@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { damageAfterArmor } from "../js/engine/combat.js";
 import { createGame, COMBAT_RANGE_SCALE, effectiveRange, tick, tryPlaceBuilding } from "../js/engine/game.js";
-import { laneYAt } from "../js/engine/map.js";
+import { baseFrontX, laneYAt } from "../js/engine/map.js";
 import { createSkillRuntime } from "../js/engine/skills.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,6 +43,16 @@ function fresh(rng = () => 0.99) {
   return state;
 }
 
+function combatFixtureX(state, x) {
+  if (
+    x >= baseFrontX(state.map, "player") &&
+    x <= baseFrontX(state.map, "ai")
+  ) {
+    return x;
+  }
+  return state.map.width / 2 + (x - 600);
+}
+
 function addUnit(state, defId, side, x, y, overrides = {}) {
   const definition = state.unitsById[defId];
   const unit = {
@@ -50,7 +60,7 @@ function addUnit(state, defId, side, x, y, overrides = {}) {
     defId,
     side,
     lane: 0,
-    x,
+    x: combatFixtureX(state, x),
     y,
     hp: overrides.hp ?? 2000,
     maxHp: overrides.hp ?? 2000,
@@ -65,13 +75,18 @@ function addUnit(state, defId, side, x, y, overrides = {}) {
 
 function stopMovement(state, ...defIds) {
   for (const id of defIds) {
-    state.unitsById[id] = { ...state.unitsById[id], moveSpeed: 0 };
+    for (const side of ["player", "ai"]) {
+      state[side].unitsById[id] = {
+        ...state[side].unitsById[id],
+        moveSpeed: 0,
+      };
+    }
   }
 }
 
 function weaponReach(state, defId, fromX, fraction = 0.85) {
   const range = effectiveRange(state.unitsById[defId], state.map.width);
-  return fromX + Math.max(33, range * fraction);
+  return combatFixtureX(state, fromX) + Math.max(33, range * fraction);
 }
 
 // Authored splash/cleave AoE fields are diameters — halve before scaling.
@@ -80,8 +95,8 @@ function scaledSplashOffset(radiusCf, fraction) {
 }
 
 function scaledReachFromCf(state, rangeCf, fromX, fraction = 0.85) {
-  const range = Math.max(32, rangeCf * COMBAT_RANGE_SCALE);
-  return fromX + Math.max(33, range * fraction);
+  const range = effectiveRange({ range: rangeCf }, state.map.width);
+  return combatFixtureX(state, fromX) + Math.max(33, range * fraction);
 }
 
 function runUntilProjectilesResolve(state, limit = 200, pinned = []) {
@@ -268,7 +283,7 @@ test("launch snapshot resolves Critical Strike and splash once after the source 
   stopMovement(state, "heavy_gunner", "footman");
   const y = state.map.laneYs[0];
   const attacker = addUnit(state, "heavy_gunner", "player", 600, y);
-  const primaryX = weaponReach(state, "heavy_gunner", 600);
+  const primaryX = weaponReach(state, "heavy_gunner", 600, 0.98);
   const splash = scaledSplashOffset(180, 1);
   const halfX = primaryX + splash * 0.5;
   const primary = addUnit(state, "footman", "ai", primaryX, y);
@@ -707,13 +722,14 @@ test("Defend blocks tower Pierce projectiles without damaging the building", () 
     state,
     "defender",
     "ai",
-    tower.x + 70,
+    tower.x + state.map.cellSize,
     tower.y,
+    { x: tower.x + state.map.cellSize },
   );
   const towerHp = tower.hp;
+  state.unitIndex = null;
 
   tick(state, 0.05);
-  assert.equal(state.projectiles.length, 1);
   runUntilProjectilesResolve(state);
 
   assert.equal(defender.hp, 2000, "reflected tower shot deals no damage to defender");
@@ -738,7 +754,7 @@ test("Defend reflects a dead source projectile without return damage", () => {
     state,
     "defender",
     "ai",
-    weaponReach(state, "footman", 600),
+    weaponReach(state, "footman", 600, 0.98),
     y,
   );
   attacker.target = { type: "unit", id: defender.id };

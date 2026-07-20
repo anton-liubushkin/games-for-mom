@@ -70,12 +70,14 @@ test("Catapult's Burning Ammo leaves a ground-fire zone that burns a nearby unit
     id: "primary",
     hp: 100000,
     maxHp: 100000,
+    statuses: { stun: 99 },
   });
   // Outside splash_damage's ~32px scaled radius but inside burning_ammo's ~45px zone.
   const bystander = addUnit(state, "footman", "ai", 740, y, {
     id: "bystander",
     hp: 100000,
     maxHp: 100000,
+    statuses: { stun: 99 },
   });
   addUnit(state, "o001", "player", 500, y, {
     attackTimer: 0,

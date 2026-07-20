@@ -76,14 +76,14 @@ test("cliffLevelAt is 1 on both base strips and 0 in midfield", () => {
 
 test("ranged attacks uphill miss at high-ground chance; downhill does not", () => {
   assert.ok(typeof fireAttackForTest === "function");
-  const map = createMap();
+  // Force miss: rng always 0 → any chance > 0 misses.
+  const state = fresh(() => 0);
+  const map = state.map;
   const x0 = baseFrontX(map, "player");
   const x1 = baseFrontX(map, "ai");
   const midX = (x0 + x1) / 2;
   const midY = map.laneYs[0];
 
-  // Force miss: rng always 0 → any chance > 0 misses.
-  const state = fresh(() => 0);
   const archer = addUnit(state, "marksman", "player", midX, midY, {
     id: "uphill",
   });

@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   createGame,
+  effectiveRange,
   pickTarget,
   tick,
   tryPlaceBuilding,
@@ -98,9 +99,9 @@ function stopMovement(state, side, ...defIds) {
 
 test("Ballista Line Damage hits an enemy behind its target but not one beside it", () => {
   const state = fresh();
-  const ballistaX = 500;
-  const primaryX = 560;
-  const behindX = 590;
+  const ballistaX = state.map.width / 2;
+  const primaryX = ballistaX + 60;
+  const behindX = primaryX + 30;
   const ballistaY = laneYAt(state.map, 0, ballistaX);
   const primaryY = laneYAt(state.map, 0, primaryX);
   const ballista = addUnit(state, "e005", "player", ballistaX, ballistaY, {
@@ -120,7 +121,7 @@ test("Ballista Line Damage hits an enemy behind its target but not one beside it
     statuses: { stun: 99 },
   });
   // Beside the primary target, not further along the attacker→target line.
-  const beside = addUnit(state, "footman", "ai", primaryX, primaryY + 60, {
+  const beside = addUnit(state, "footman", "ai", primaryX, primaryY + 1000, {
     id: "beside",
     hp: 100000,
     maxHp: 100000,
@@ -140,12 +141,12 @@ test("Sorceress Healing Wave heals the first ally for 150 and the bounce for 40%
   const y = state.map.laneYs[0];
   // Space allies far enough that a spell_orb hop lasts more than one tick.
   addUnit(state, "h07B", "player", 400, y);
-  const first = addUnit(state, "n006", "player", 560, y, {
+  const first = addUnit(state, "n006", "player", 800, y, {
     id: "first",
     hp: 1,
     maxHp: 2000,
   });
-  const second = addUnit(state, "n006", "player", 720, y, {
+  const second = addUnit(state, "n006", "player", 1000, y, {
     id: "second",
     hp: 1,
     maxHp: 2000,
@@ -397,7 +398,7 @@ test("Bloodthirster attacks bounce to up to 3 enemies for 30% less damage per bo
     hp: 100000,
     maxHp: 100000,
   });
-  const bounce = addUnit(state, "footman", "ai", 560, y0(state), {
+  const bounce = addUnit(state, "footman", "ai", 940, y0(state), {
     id: "bounce",
     hp: 100000,
     maxHp: 100000,
@@ -471,14 +472,17 @@ test("Obelisk of Light's Light Beam deals 180 spell damage and clears the target
 
 test("Arcane Tower fires a Multi Shot volley at up to five distinct nearest enemies", () => {
   const state = fresh();
+  stopMovement(state, "ai", "footman");
   const tower = place(state, "player", "h014");
+  const targetX =
+    tower.x + effectiveRange(state.player.buildingsById.h014.tower) * 0.85;
   const targets = [
-    addUnit(state, "footman", "ai", tower.x + 40, tower.y - 60, { id: "t1" }),
-    addUnit(state, "footman", "ai", tower.x + 50, tower.y - 30, { id: "t2" }),
-    addUnit(state, "footman", "ai", tower.x + 55, tower.y, { id: "t3" }),
-    addUnit(state, "footman", "ai", tower.x + 50, tower.y + 30, { id: "t4" }),
-    addUnit(state, "footman", "ai", tower.x + 40, tower.y + 60, { id: "t5" }),
-    addUnit(state, "footman", "ai", tower.x + 30, tower.y + 90, { id: "t6" }),
+    addUnit(state, "footman", "ai", targetX, tower.y - 50, { id: "t1" }),
+    addUnit(state, "footman", "ai", targetX + 5, tower.y - 25, { id: "t2" }),
+    addUnit(state, "footman", "ai", targetX + 10, tower.y, { id: "t3" }),
+    addUnit(state, "footman", "ai", targetX + 5, tower.y + 25, { id: "t4" }),
+    addUnit(state, "footman", "ai", targetX, tower.y + 50, { id: "t5" }),
+    addUnit(state, "footman", "ai", targetX + 60, tower.y + 100, { id: "t6" }),
   ];
   tower.attackTimer = 0;
 

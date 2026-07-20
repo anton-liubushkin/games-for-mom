@@ -62,10 +62,10 @@ function addUnit(state, defId, side, x, y, overrides = {}) {
   return unit;
 }
 
-test("attack reveal constants match WC3 scaled values", () => {
+test("attack reveal constants use authored WC3 world units", () => {
   assert.equal(ATTACK_REVEAL_RADIUS_WU, 200);
   assert.equal(ATTACK_REVEAL_DURATION, 3);
-  assert.equal(ATTACK_REVEAL_RADIUS_WU * COMBAT_RANGE_SCALE, 80);
+  assert.equal(ATTACK_REVEAL_RADIUS_WU * COMBAT_RANGE_SCALE, 200);
 });
 
 test("idle enemy plateau stays fogged from midfield", () => {

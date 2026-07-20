@@ -161,11 +161,11 @@ test("Carrion Swarm travels from the caster and damages units along the corridor
   const attacker = addUnit(state, "u009", "player", 600, y, {
     attackTimer: 0,
   });
-  // Corridor along +x: primary + on-path ally hit; beyond Ucs3=650*scale miss;
-  // far off-axis miss (aare=150 → halfWidth after scale).
+  // Corridor along +x: primary + on-path ally hit; beyond authored Ucs3=650
+  // misses, as does a target outside the aare=150 corridor width.
   const primary = addUnit(state, "footman", "ai", 700, y, { id: "primary" });
   const onPath = addUnit(state, "footman", "ai", 720, y, { id: "onPath" });
-  const farFront = addUnit(state, "footman", "ai", 900, y, { id: "far" });
+  const farFront = addUnit(state, "footman", "ai", 1400, y, { id: "far" });
   const offAxis = addUnit(state, "footman", "ai", 700, y + 80, { id: "offAxis" });
   attacker.target = { type: "unit", id: primary.id };
 

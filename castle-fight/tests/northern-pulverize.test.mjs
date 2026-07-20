@@ -61,15 +61,14 @@ test("Wandigoo's Pulverize (always-proc rng) hits nearby enemies for 80, farther
   const y = state.map.laneYs[0];
   const wandigoo = addUnit(state, "n012", "player", 500, y);
   const primary = addUnit(state, "footman", "ai", 520, y, { id: "primary", hp: 10000, maxHp: 10000 });
-  // Pulverize's radius/halfRadius (150/250 raw) scale down to ~30/~50 with
-  // this engine's COMBAT_RANGE_SCALE (0.4), measured from the primary
-  // target (not the attacker) since Pulverize isn't a frontal cleave.
-  const innerVictim = addUnit(state, "footman", "ai", 540, y, {
+  // Pulverize's authored 150/250 diameters become 75/125-wu radii measured
+  // from the primary target (not the attacker).
+  const innerVictim = addUnit(state, "footman", "ai", 580, y, {
     id: "innerVictim",
     hp: 10000,
     maxHp: 10000,
   });
-  const outerVictim = addUnit(state, "footman", "ai", 560, y, {
+  const outerVictim = addUnit(state, "footman", "ai", 620, y, {
     id: "outerVictim",
     hp: 10000,
     maxHp: 10000,

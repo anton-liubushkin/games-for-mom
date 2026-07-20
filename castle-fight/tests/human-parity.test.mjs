@@ -444,8 +444,13 @@ test("Gryphon Rider Chain Lightning damages bounce targets on proc", () => {
 
 test("Tiny Multishot Tower fires three projectiles at distinct targets", () => {
   const state = fresh();
-  const placed = tryPlaceBuilding(state, "player", "tiny_watch_tower", 2, 2);
-  assert.ok(placed, "place tiny watch tower");
+  const placed = tryPlaceBuilding(
+    state,
+    "player",
+    "tiny_watch_tower",
+    { col: 2, row: 2 },
+  );
+  assert.equal(placed.ok, true, "place tiny watch tower");
   const building = state.player.buildings.find(
     (b) => b.defId === "tiny_watch_tower" || b.defId === "tiny_multishot_tower",
   );

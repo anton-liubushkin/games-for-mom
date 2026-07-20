@@ -101,6 +101,10 @@ function trackHits(state, victim, count, dt = 0.1) {
 
 test("Cloud Ship (h07S) hits exactly 3 distinct enemies simultaneously via Multi Shot", () => {
   const state = fresh();
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
   const y = state.map.laneYs[0];
   const ship = addUnit(state, "h07S", "player", 500, y, { attackTimer: 0 });
   const targets = [
@@ -238,8 +242,8 @@ test("Celestial Chi Tower (h07V) refuses to fire on targets closer than its mini
 test("Celestial Chi Tower (h07V) fires on targets beyond its minimum range", () => {
   const state = fresh();
   addBuilding(state, "h07V", "player", 0, 0);
-  // minRange 1000 raw -> scaled floor of 1000 * COMBAT_RANGE_SCALE (0.4) = 400.
-  const farEnough = addUnit(state, "footman", "ai", 500, 0, {
+  // The authored minimum range is 1000 wu.
+  const farEnough = addUnit(state, "footman", "ai", 1100, 0, {
     hp: 1_000_000,
     maxHp: 1_000_000,
   });
@@ -256,6 +260,10 @@ test("Celestial Chi Tower (h07V) fires on targets beyond its minimum range", () 
 
 test("Sagepaw Monk (n03E) Heal Spray fires ballistic missiles and heals 40 in aare splash", () => {
   const state = fresh();
+  state.player.unitsById.n03G = {
+    ...state.player.unitsById.n03G,
+    moveSpeed: 0,
+  };
   const y = state.map.laneYs[0];
   addUnit(state, "n03E", "player", 400, y, { attackTimer: 0 });
   // Three clustered wounded allies (within aare 175); one beyond castRange.
@@ -508,7 +516,7 @@ test("Brewshock Catapult splash_damage hits a nearby bystander around the primar
     hp: 1_000_000,
     maxHp: 1_000_000,
   });
-  // 160 raw AoE -> scaled radius (160/2)*0.4 = 32. Place bystander inside that ring.
+  // The authored 160-wu diameter becomes an 80-wu radius.
   const bystander = addUnit(state, "footman", "ai", 500, y + 20, {
     id: "splash_bystander",
     hp: 1_000_000,

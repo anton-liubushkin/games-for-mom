@@ -7,6 +7,7 @@ import { COMBAT_RANGE_SCALE } from "../js/engine/game.js";
 import {
   buildingAreaEffects,
   buildingStatusMarkers,
+  terrainRenderMetrics,
   unitAreaEffects,
   unitStatusMarkers,
 } from "../js/render.js";
@@ -14,6 +15,23 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const undead = JSON.parse(readFileSync(join(root, "data/undead.json"), "utf8"));
 const chaos = JSON.parse(readFileSync(join(root, "data/chaos.json"), "utf8"));
+
+test("terrain render metrics scale from legacy cells to CF world units", () => {
+  const metrics = terrainRenderMetrics({ cellSize: 128 });
+  assert.equal(metrics.grassTileSize, 128);
+  const expected = {
+    roadSampleStep: 32,
+    roadJitter: 3.2,
+    roadEdgeWidth: 25.6,
+    roadCenterWidth: 6.4,
+    forestRowSpacing: 86.4,
+    crownRadiusX: 44.8,
+    crownRadiusY: 32,
+  };
+  for (const [key, value] of Object.entries(expected)) {
+    assert.ok(Math.abs(metrics[key] - value) < 1e-9, key);
+  }
+});
 
 test("Zombie Rot exposes a persistent plague cloud at its damage radius", () => {
   const zombieDefinition = undead.units.find((unit) => unit.id === "n00B");
@@ -25,7 +43,7 @@ test("Zombie Rot exposes a persistent plague cloud at its damage radius", () => 
   const zombie = { id: "zombie", defId: "n00B", side: "player" };
 
   // Zombie Rot's authored 250 AoE is a diameter — halve before scaling
-  // (125 CF-unit radius -> 50px at COMBAT_RANGE_SCALE 0.4).
+  // Authored 250-wu diameter becomes a 125-wu radius.
   assert.deepEqual(unitAreaEffects(state, zombie), [
     {
       kind: "plague-cloud",

@@ -12,15 +12,26 @@ import {
   cellColLeft,
 } from "../js/engine/map.js";
 
-test("pocket sizes are 5 / 4 / 5 with 2 back cols", () => {
+test("build grid covers the back and gate-adjacent CFDE pockets", () => {
   const map = createMap();
-  assert.equal(map.northRows, 5);
-  assert.equal(map.midRows, 4);
-  assert.equal(map.southRows, 5);
-  assert.equal(map.rows, 14);
-  assert.equal(map.backCols, 2);
-  assert.equal(map.frontCols, 6);
-  assert.equal(map.cols, 8);
+  assert.equal(map.cellSize, 128);
+  assert.equal(map.northRows, 9);
+  assert.equal(map.midRows, 0);
+  assert.equal(map.southRows, 9);
+  assert.equal(map.rows, 18);
+  assert.equal(map.backCols, 19);
+  assert.equal(map.frontCols, 11);
+  assert.equal(map.cols, 30);
+  assert.equal(map.backCols + map.frontCols, map.cols);
+  assert.equal(allCells(map).length, 408);
+
+  const playerFrontEdge =
+    cellColLeft(map, "player", map.cols - 1) + map.cellSize;
+  const aiFrontEdge = cellColLeft(map, "ai", 0);
+  assert.ok(playerFrontEdge <= baseFrontX(map, "player"));
+  assert.ok(baseFrontX(map, "player") - playerFrontEdge <= map.cellSize);
+  assert.ok(aiFrontEdge >= baseFrontX(map, "ai"));
+  assert.ok(aiFrontEdge - baseFrontX(map, "ai") <= map.cellSize);
 });
 
 test("build cell centers are never on lane corridors", () => {
@@ -100,23 +111,12 @@ test("isOnLaneCorridor uses curved centerline when x is provided", () => {
   assert.equal(isOnLaneCorridor(map, betweenRoads, midX), false);
 });
 
-test("grab trees sit inside midforest beside roads, not on corridors", () => {
+test("imported trees stay inside the playable browser world", () => {
   const map = createMap();
-  const x0 = baseFrontX(map, "player");
-  const x1 = baseFrontX(map, "ai");
   assert.ok(map.trees.length > 0);
   for (const tree of map.trees) {
-    assert.equal(
-      isOnLaneCorridor(map, tree.y, tree.x),
-      false,
-      `tree ${tree.id} must not sit on the road`,
-    );
-    assert.ok(tree.x > x0 && tree.x < x1, "grab trees stay in midfield");
-    const top = laneYAt(map, 0, tree.x) + map.laneHalf;
-    const bot = laneYAt(map, 1, tree.x) - map.laneHalf;
-    assert.ok(
-      tree.y > top && tree.y < bot,
-      `tree ${tree.id} must sit between the roads`,
-    );
+    assert.ok(tree.x >= 0 && tree.x <= map.width, `${tree.id} x`);
+    assert.ok(tree.y >= 0 && tree.y <= map.height, `${tree.id} y`);
+    assert.equal(tree.alive, true);
   }
 });

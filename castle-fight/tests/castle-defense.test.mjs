@@ -40,8 +40,8 @@ test("castle shoots enemies on the nearby lane and spawns a projectile", () => {
   const g = fresh();
   const c = g.map.playerCastle;
   const range = effectiveRange(castleDefense.types.archer, g.map.width);
-  const x = c.x + c.w + Math.min(50, range * 0.35);
-  const y = g.map.laneYs[0];
+  const x = c.x + c.w + range * 0.9;
+  const y = c.y + c.h / 2;
   assert.ok(distToCastle(g, "player", x, y) <= range);
 
   g.units.push({
@@ -136,8 +136,8 @@ test("four garrison turrets each fire from their own corner", () => {
 
   const c = g.map.playerCastle;
   const range = effectiveRange(castleDefense.types.archer, g.map.width);
-  const x = c.x + c.w + Math.min(50, range * 0.35);
-  const y = g.map.laneYs[0];
+  const x = c.x + c.w + range * 0.9;
+  const y = c.y + c.h / 2;
   g.units.push({
     id: "raid",
     defId: "footman",

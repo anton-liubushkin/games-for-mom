@@ -139,12 +139,12 @@ test("Sagepaw with a wounded ally in range casts Heal Spray instead of only auto
     id: "sage",
     attackTimer: 0,
   });
-  const ally = addUnit(state, "n03G", "player", 520, y, {
+  const ally = addUnit(state, "n03G", "player", 800, y, {
     id: "ally",
     hp: 1,
     maxHp: 100,
   });
-  addUnit(state, "footman", "ai", 560, y, {
+  addUnit(state, "footman", "ai", 850, y, {
     id: "foe",
     hp: 100_000,
     maxHp: 100_000,

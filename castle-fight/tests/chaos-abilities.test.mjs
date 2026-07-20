@@ -148,9 +148,9 @@ test("Twin Weeper Smile and Cry deals A0FR Eim1 dps inside aare radius", () => {
   const state = fresh(() => 0.99);
   const y = state.map.laneYs[0];
   addUnit(state, "n02K", "player", 500, y, { attackTimer: 999 });
-  // scaledAoeRadius(600) = (600/2)*0.4 = 120 world units
+  // scaledAoeRadius(600) = 300 authored world units.
   const nearby = addUnit(state, "footman", "ai", 560, y, { id: "nearby" });
-  const outside = addUnit(state, "footman", "ai", 700, y, { id: "outside" });
+  const outside = addUnit(state, "footman", "ai", 900, y, { id: "outside" });
 
   const hpBefore = nearby.hp;
   tick(state, 1);

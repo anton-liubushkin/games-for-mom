@@ -107,11 +107,10 @@ test("Elemental Of Earth's Stomp does not hit flying enemies", () => {
     hp: 10000,
     maxHp: 10000,
   });
-  const flyer = addUnit(state, "footman", "ai", 540, y, {
+  const flyer = addUnit(state, "gryphon_rider", "ai", 500, y + 70, {
     id: "flyer",
     hp: 10000,
     maxHp: 10000,
-    isAir: true,
   });
 
   tick(state, 0.05);
@@ -158,11 +157,17 @@ test("Greater Elemental Of Fire's Fire Breath splashes to a nearby enemy in fron
   const state = fresh(() => 0.01); // force the 20% Fire Breath proc
   const y = state.map.laneYs[0];
   addUnit(state, "u00F", "player", 500, y);
-  addUnit(state, "footman", "ai", 520, y, { id: "primary", hp: 10000, maxHp: 10000 });
+  addUnit(state, "footman", "ai", 520, y, {
+    id: "primary",
+    hp: 10000,
+    maxHp: 10000,
+    statuses: { stun: 99 },
+  });
   const nearby = addUnit(state, "footman", "ai", 540, y, {
     id: "nearby",
     hp: 10000,
     maxHp: 10000,
+    statuses: { stun: 99 },
   });
 
   tick(state, 0.05);
@@ -302,7 +307,11 @@ test("Discharge Tower attacks with its Discharge spell damage", () => {
   const state = fresh(() => 0.99);
   const y = state.map.laneYs[0];
   addBuilding(state, "h076", "player", 500, y);
-  const target = addUnit(state, "footman", "ai", 520, y, { hp: 10000, maxHp: 10000 });
+  const target = addUnit(state, "footman", "ai", 520, y, {
+    hp: 10000,
+    maxHp: 10000,
+    statuses: { stun: 99 },
+  });
 
   tick(state, 2);
 
@@ -311,9 +320,21 @@ test("Discharge Tower attacks with its Discharge spell damage", () => {
 
 test("Elemental Guard Tower's Avalanche adds bonus damage and a stun on proc", () => {
   const state = fresh(() => 0.01); // force the 40% Avalanche proc
+  const x = state.map.width / 2;
   const y = state.map.laneYs[0];
-  addBuilding(state, "h061", "player", 500, y);
-  const target = addUnit(state, "footman", "ai", 520, y, { hp: 10000, maxHp: 10000 });
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
+  addBuilding(state, "h061", "player", x, y);
+  const target = addUnit(
+    state,
+    "footman",
+    "ai",
+    x + state.map.cellSize,
+    y,
+    { hp: 10000, maxHp: 10000 },
+  );
 
   tick(state, 2);
 

@@ -82,7 +82,8 @@ test("flow steer follows the curved lane centerline in midfield", () => {
     hp: 320,
     maxHp: 320,
   };
-  const aheadX = unit.x + 70;
+  const look = (70 / 40) * g.map.cellSize;
+  const aheadX = unit.x + look;
   const aheadLaneY = laneYAt(g.map, unit.lane, aheadX);
   assert.ok(aheadLaneY < unit.y, "test setup must pull north along the curve");
 
@@ -121,7 +122,10 @@ test("dense friendly crowd keeps advancing instead of deadlock thrashing", () =>
 
 test("freshly spawned unit engages enemy in sight instead of walking past", () => {
   const g = fresh();
-  tryPlaceBuilding(g, "player", "barracks", { col: 2, row: 0 });
+  tryPlaceBuilding(g, "player", "barracks", {
+    col: 2,
+    row: g.map.northRows - 1,
+  });
   const b = g.player.buildings[0];
   b.spawnTimer = 0;
   tick(g, 0.05);

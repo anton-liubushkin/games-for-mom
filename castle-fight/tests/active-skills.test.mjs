@@ -213,7 +213,7 @@ test("Blessing rejects out-of-range and equally blessed targets without spending
   const state = fresh();
   const y = state.map.laneYs[0];
   const crusader = addUnit(state, "crusader", "player", 300, y);
-  const ally = addUnit(state, "footman", "player", 500, y);
+  const ally = addUnit(state, "footman", "player", 750, y);
 
   tick(state, 0.05);
   assert.equal(crusader.mana, 200);
@@ -301,11 +301,12 @@ test("Paladin Blessing permanent HP is global per recipient ability across caste
 
 test("Paladin Resurrection consumes one allied non-legendary corpse", () => {
   const state = fresh();
+  const x = state.map.width / 2;
   const y = state.map.laneYs[0];
-  const paladin = addUnit(state, "paladin", "player", 500, y);
+  const paladin = addUnit(state, "paladin", "player", x, y);
   state.corpses.push({
     id: "corpse_footman",
-    x: 530,
+    x: x + 30,
     y,
     side: "player",
     unitTypeId: "footman",
@@ -325,7 +326,10 @@ test("Paladin Resurrection consumes one allied non-legendary corpse", () => {
   assert.ok(revived);
   assert.equal(revived.hp, 250);
   assert.equal(revived.maxHp, 250);
-  assert.equal(revived.x, 530);
+  assert.ok(
+    Math.abs(revived.x - (x + 30)) < 4,
+    "revived near corpse after one march tick",
+  );
   assert.ok(state.fx.some((fx) => fx.type === "resurrection"));
 });
 
@@ -453,9 +457,10 @@ test("Holy Warrior Prayer affects itself and nearby allies and resurrects at mos
 
 test("Warlock Chamber uses spell mitigation then retreats for its cooldown", () => {
   const state = fresh();
+  const x = state.map.width / 2;
   const y = state.map.laneYs[0];
-  const warlock = addUnit(state, "warlock", "player", 500, y);
-  const defender = addUnit(state, "defender", "ai", 530, y, {
+  const warlock = addUnit(state, "warlock", "player", x, y);
+  const defender = addUnit(state, "defender", "ai", x + 30, y, {
     hp: 1000,
     maxHp: 1000,
     statuses: { stun: 99 },

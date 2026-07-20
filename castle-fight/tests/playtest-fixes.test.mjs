@@ -8,13 +8,14 @@ import {
   createGame,
   pickTowerFireTarget,
   resolveUnitOutOfSolids,
+  scaledAoeRadius,
   tick,
   tryPlaceBuilding,
   tryUpgradeBuilding,
   moveUnitToward,
   routeGoalThroughGates,
 } from "../js/engine/game.js";
-import { createSkillRuntime } from "../js/engine/skills.js";
+import { createSkillRuntime, towerSplashZones } from "../js/engine/skills.js";
 import { buildingPanelViewModel } from "../js/ui.js";
 import { baseFrontX, isOnLaneCorridor } from "../js/engine/map.js";
 
@@ -40,13 +41,14 @@ function fresh(extra = {}) {
 
 test("Warlock retreats to a fixed nearby point then holds until Chamber CD ends", () => {
   const state = fresh();
+  const startX = state.map.width / 2;
   const y = state.map.laneYs[0];
   const warlock = {
     id: "w1",
     defId: "warlock",
     side: "player",
     lane: 0,
-    x: 520,
+    x: startX,
     y,
     hp: 320,
     maxHp: 320,
@@ -60,7 +62,7 @@ test("Warlock retreats to a fixed nearby point then holds until Chamber CD ends"
     defId: "footman",
     side: "ai",
     lane: 0,
-    x: 530,
+    x: startX + 10,
     y,
     hp: 2000,
     maxHp: 2000,
@@ -78,7 +80,7 @@ test("Warlock retreats to a fixed nearby point then holds until Chamber CD ends"
   assert.ok(Number.isFinite(warlock.statuses.chamber_retreat.tx));
   assert.ok(Number.isFinite(warlock.statuses.chamber_retreat.ty));
   const destX = warlock.statuses.chamber_retreat.tx;
-  assert.ok(destX < 520, "retreat toward own base / away from foe");
+  assert.ok(destX < startX, "retreat toward own base / away from foe");
 
   // Arrive near destination (move speed is map-scaled), then remain parked.
   for (let i = 0; i < 100; i += 1) tick(state, 0.05);
@@ -158,10 +160,12 @@ test("watch towers attack cross-lane enemies inside weapon range", () => {
   assert.equal(picked.target.id, "cross");
 });
 
-test("artillery splash matches CFDE AoE 320 after world scale", () => {
+test("artillery splash matches the authored CFDE AoE 320", () => {
   const artillery = human.buildings.find((b) => b.id === "artillery");
   assert.equal(artillery.tower.splash, 320);
-  assert.ok(Math.abs(artillery.tower.splash * COMBAT_RANGE_SCALE - 320 * COMBAT_RANGE_SCALE) < 1e-9);
+  assert.equal(scaledAoeRadius(320), 160);
+  const zones = towerSplashZones(artillery.tower, COMBAT_RANGE_SCALE);
+  assert.equal(zones.quarter, 160);
 });
 
 test("castle leaves walk clearance on all sides", () => {
@@ -169,8 +173,8 @@ test("castle leaves walk clearance on all sides", () => {
   const c = state.map.playerCastle;
   const pad = state.map.castlePad ?? 0;
   assert.ok(pad >= 20, "castle padding must create a walk ring");
-  assert.ok(c.w <= 56);
-  assert.ok(c.h <= 120);
+  assert.ok(c.w < state.map.castleZoneDepth);
+  assert.ok(c.h < state.map.height);
 
   // A ground unit beside the castle must not remain trapped in the solid.
   const unit = {
@@ -273,22 +277,27 @@ test("base walls still block off-road phasing while air flies over", () => {
     hp: 100,
     maxHp: 100,
   };
-  moveUnitToward(
-    state,
-    flyer,
-    { moveSpeed: 200, isAir: true },
-    wallX - 100,
-    midY,
-    0.25,
-  );
+  for (let i = 0; i < 4; i++) {
+    moveUnitToward(
+      state,
+      flyer,
+      { moveSpeed: 200, isAir: true },
+      wallX - 100,
+      midY,
+      0.25,
+    );
+  }
   assert.ok(flyer.x < wallX, "air units fly over the base wall");
 });
 
-test("mid-pocket spawn skirts own castle on the lane side", () => {
+test("south-pocket spawn skirts own castle on the lane side", () => {
   // Lane 1 (south) from behind/inside the keep must not climb over the north face.
   const state = fresh();
   state.player.castleDefenders = [];
-  const placed = tryPlaceBuilding(state, "player", "barracks", { col: 0, row: 7 });
+  const placed = tryPlaceBuilding(state, "player", "barracks", {
+    col: 0,
+    row: state.map.northRows,
+  });
   assert.equal(placed.ok, true);
   assert.equal(placed.building.lane, 1);
   placed.building.spawnTimer = 0;
