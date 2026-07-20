@@ -102,6 +102,7 @@ import {
   tickSkillRuntime,
 } from "./skills.js";
 import { createUnitSpatialIndex } from "./spatial.js";
+import { sideCanSeePoint } from "./vision-query.js";
 
 export { HIGH_GROUND_MISS_CHANCE };
 
@@ -1874,6 +1875,7 @@ function targetStillValid(state, attacker, attackerStats, target) {
     const u = indexedUnit(state, target.id);
     if (!u) return false;
     if (!canAttackTarget(attackerStats, combatTargetStats(state, u))) return false;
+    if (!sideCanSeePoint(state, attacker.side, u.x, u.y)) return false;
     // Leash uses the same notice rules with a slightly larger radius.
     return canNoticeUnit(attacker, u, leash, state);
   }
@@ -1881,6 +1883,7 @@ function targetStillValid(state, attacker, attackerStats, target) {
     if (!attackerStats.canAttackGround) return false;
     const b = state[target.side].buildings.find((x) => x.id === target.id && x.hp > 0);
     if (!b) return false;
+    if (!sideCanSeePoint(state, attacker.side, b.x, b.y)) return false;
     // Lane assignment is only for spawn/march defaults — keep a building lock
     // while it remains inside the (leashed) structure acquire radius.
     return (
@@ -1891,6 +1894,8 @@ function targetStillValid(state, attacker, attackerStats, target) {
   if (target.type === "castle") {
     if (!attackerStats.canAttackGround) return false;
     if (state[target.side].castleHp <= 0) return false;
+    const aim = nearestPointOnCastle(state, target.side, attacker.x, attacker.y);
+    if (!sideCanSeePoint(state, attacker.side, aim.x, aim.y)) return false;
     return distToCastle(state, target.side, attacker.x, attacker.y) <= Math.max(leash, 120);
   }
   return false;
@@ -1902,6 +1907,7 @@ function enemyUnitInSight(state, unit, stats) {
   for (const u of nearbyUnits(state, unit.x, unit.y, sight)) {
     if (u.side === unit.side || u.hp <= 0) continue;
     if (!canAttackTarget(stats, combatTargetStats(state, u))) continue;
+    if (!sideCanSeePoint(state, unit.side, u.x, u.y)) continue;
     if (canNoticeUnit(unit, u, sight, state)) return true;
   }
   return false;
@@ -1946,6 +1952,7 @@ function threateningBuildingInRange(state, unit, stats) {
     if (b.hp <= 0) continue;
     const def = buildingDefinition(state, b);
     if (!def?.tower && def?.role !== "tower") continue;
+    if (!sideCanSeePoint(state, unit.side, b.x, b.y)) continue;
     if (dist2(unit.x, unit.y, b.x, b.y) <= structureAcquireRange(state, unit, stats, b)) {
       return true;
     }
@@ -1993,6 +2000,7 @@ export function pickTarget(state, unit, stats) {
     // WC3 Avul: invulnerable units are not valid attack targets.
     if (isInvulnerable(candidateStats)) continue;
     if (!canAttackTarget(stats, candidateStats)) continue;
+    if (!sideCanSeePoint(state, unit.side, u.x, u.y)) continue;
     if (!canNoticeUnit(unit, u, sight, state)) continue;
     const d = dist2(unit.x, unit.y, u.x, u.y);
     unitCandidates.push({ type: "unit", id: u.id, dist: d });
@@ -2018,6 +2026,7 @@ export function pickTarget(state, unit, stats) {
   const enemySide = unit.side === "player" ? "ai" : "player";
   for (const b of state[enemySide].buildings) {
     if (b.hp <= 0) continue;
+    if (!sideCanSeePoint(state, unit.side, b.x, b.y)) continue;
     const d = dist2(unit.x, unit.y, b.x, b.y);
     const acquire = structureAcquireRange(state, unit, stats, b);
     // Buildings use sight/acquire distance only — not the unit's march lane.
@@ -2037,7 +2046,11 @@ export function pickTarget(state, unit, stats) {
   }
   if (state[enemySide].castleHp > 0) {
     const cd = distToCastle(state, enemySide, unit.x, unit.y);
-    if (cd <= sight || inEnemyCastleApproach(state, unit)) {
+    const castleAim = nearestPointOnCastle(state, enemySide, unit.x, unit.y);
+    if (
+      (cd <= sight || inEnemyCastleApproach(state, unit)) &&
+      sideCanSeePoint(state, unit.side, castleAim.x, castleAim.y)
+    ) {
       structureCandidates.push({ type: "castle", side: enemySide, dist: cd, rank: 2 });
     }
   }
@@ -9016,6 +9029,7 @@ function tickCastleDefenders(state, side, dt) {
     const foes = nearbyUnits(state, centerX, centerY, searchRadius).filter((u) => {
       if (u.side === side || u.hp <= 0) return false;
       if (isInvulnerable(unitStats(state, u))) return false;
+      if (!sideCanSeePoint(state, side, u.x, u.y)) return false;
       const air = isAirUnit(state, u);
       if (air && !def.canAttackAir) return false;
       if (!air && !def.canAttackGround) return false;
@@ -9192,6 +9206,8 @@ export function pickTowerFireTarget(
   const minR = Math.max(0, Number(tower.minRange) || 0) * COMBAT_RANGE_SCALE;
   const enemySide = building.side === "player" ? "ai" : "player";
 
+  // randomBattlefield (Artillery): shells the map without FoW spotting —
+  // CFDE long-range siege does not require a visible target.
   if (tower.randomBattlefield && tower.canAttackGround) {
     const buildings = [];
     const units = [];
@@ -9243,6 +9259,7 @@ export function pickTowerFireTarget(
   const foes = nearbyUnits(state, building.x, building.y, tr).filter((u) => {
     if (u.side === building.side || u.hp <= 0) return false;
     if (isInvulnerable(unitStats(state, u))) return false;
+    if (!sideCanSeePoint(state, building.side, u.x, u.y)) return false;
     const air = isAirUnit(state, u);
     if (air && !tower.canAttackAir) return false;
     if (!air && !tower.canAttackGround) return false;
