@@ -1735,8 +1735,9 @@ export const SIGHT_BEYOND_RANGE = 48;
 
 /**
  * Nearby enemies on another lane (or shoved into the ditch between roads) are
- * still fightable. Must stay below the lane-to-lane gap (~220) so parallel
- * armies do not constantly pull across the whole midfield.
+ * still fightable in midfield. Must stay below the lane-to-lane gap (~220) so
+ * parallel armies do not constantly pull across the roads. Inside either base
+ * zone, {@link canNoticeUnit} uses full sight instead.
  */
 export const CROSS_LANE_ACQUIRE = 150;
 
@@ -1784,14 +1785,30 @@ export function effectiveSight(stats, mapWidth) {
   );
 }
 
+/** True when x sits inside either team's base (pockets + castle approach). */
+function inEitherBaseZone(state, x) {
+  const depth = state.map.castleZoneDepth;
+  return x <= depth || x >= state.map.width - depth;
+}
+
 /**
  * Can this attacker notice that enemy unit for chase/attack?
- * Same lane: full sight. Other lane: only if physically close (off-road scuffles).
+ * Same lane: full sight.
+ * Other lane midfield: only if physically close (off-road scuffles) so parallel
+ * armies do not constantly pull across the roads.
+ * Other lane in either base: full sight — home defense and sieges must notice
+ * enemies on the opposite road even when the lane gap exceeds CROSS_LANE_ACQUIRE.
  */
-export function canNoticeUnit(attacker, foe, sight) {
+export function canNoticeUnit(attacker, foe, sight, state = null) {
   const d = dist2(attacker.x, attacker.y, foe.x, foe.y);
   if (d > sight) return false;
   if (attacker.lane === foe.lane) return true;
+  if (
+    state &&
+    (inEitherBaseZone(state, attacker.x) || inEitherBaseZone(state, foe.x))
+  ) {
+    return true;
+  }
   return d <= CROSS_LANE_ACQUIRE;
 }
 
@@ -1849,7 +1866,7 @@ function targetStillValid(state, attacker, attackerStats, target) {
     if (!u) return false;
     if (!canAttackTarget(attackerStats, combatTargetStats(state, u))) return false;
     // Leash uses the same notice rules with a slightly larger radius.
-    return canNoticeUnit(attacker, u, leash);
+    return canNoticeUnit(attacker, u, leash, state);
   }
   if (target.type === "building") {
     if (!attackerStats.canAttackGround) return false;
@@ -1876,7 +1893,7 @@ function enemyUnitInSight(state, unit, stats) {
   for (const u of nearbyUnits(state, unit.x, unit.y, sight)) {
     if (u.side === unit.side || u.hp <= 0) continue;
     if (!canAttackTarget(stats, combatTargetStats(state, u))) continue;
-    if (canNoticeUnit(unit, u, sight)) return true;
+    if (canNoticeUnit(unit, u, sight, state)) return true;
   }
   return false;
 }
@@ -1967,7 +1984,7 @@ export function pickTarget(state, unit, stats) {
     // WC3 Avul: invulnerable units are not valid attack targets.
     if (isInvulnerable(candidateStats)) continue;
     if (!canAttackTarget(stats, candidateStats)) continue;
-    if (!canNoticeUnit(unit, u, sight)) continue;
+    if (!canNoticeUnit(unit, u, sight, state)) continue;
     const d = dist2(unit.x, unit.y, u.x, u.y);
     unitCandidates.push({ type: "unit", id: u.id, dist: d });
   }
