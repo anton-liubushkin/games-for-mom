@@ -956,7 +956,8 @@
           "maxTargets": 7,
           "firstTargetDamage": 150,
           "damageReductionPerBounce": 0.3,
-          "bounceRange": 500
+          "bounceRange": 400,
+          "notes": "war3map A0A9 Iobu→A0AA (ACcl) aare=400"
         }
       ],
       "icon": "assets/icons/btnsorceressv1.webp",
@@ -1039,7 +1040,8 @@
           "maxTargets": 7,
           "firstTargetDamage": 230,
           "damageReductionPerBounce": 0.2,
-          "bounceRange": 500
+          "bounceRange": 600,
+          "notes": "war3map A00Z Iobu→A00L (ACcl) aare=600"
         },
         {
           "id": "firebolt",

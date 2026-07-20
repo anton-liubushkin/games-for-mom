@@ -33,8 +33,8 @@
     "chainLightningBounceRange": {
       "value": 500,
       "unit": "CFDE_world_units",
-      "approx": true,
-      "reason": "The CFDE tooltip and API omit bounce range. Runtime uses the original Warcraft III Chain Lightning area of effect of 500."
+      "approx": false,
+      "reason": "Gryphon Rider orb A01B Iobu→A05X (ACcl) omits aare; bounceRange keeps vanilla ACcl Area of Effect 500. Elf/Mech CL use authored aare on their ACcl children instead."
     },
     "marksmanAttackProfiles": {
       "approx": true,
@@ -1089,7 +1089,8 @@
           "bounceRange": 500,
           "firstTargetDamage": 150,
           "damageReductionPerBounce": 0.25,
-          "rawDescription": "Has a 10% chance on each attack to cast a chainlighting that hits up to 5 enemies, dealing 150 damage to the first one and 25% less per bounce"
+          "rawDescription": "Has a 10% chance on each attack to cast a chainlighting that hits up to 5 enemies, dealing 150 damage to the first one and 25% less per bounce",
+          "notes": "war3map A01B Iobu→A05X (ACcl): Ocl1=150, Ocl2=5; no aare override → vanilla ACcl 500"
         }
       ],
       "icon": "assets/icons/btngryphonrider.webp",

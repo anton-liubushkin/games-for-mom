@@ -224,6 +224,8 @@ test("Human combat ability ids bind to existing skill helpers", () => {
   );
   assert.ok(chain.chainLightning);
   assert.equal(chain.chainLightning.maxTargets, 5);
+  // A01B Iobu → A05X (ACcl) omits aare; bounceRange keeps vanilla ACcl 500.
+  assert.equal(chain.chainLightning.bounceRange, 500);
 });
 
 test("Defender Evade and Defend resolve in the defense pipeline", () => {

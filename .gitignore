@@ -7,6 +7,9 @@ node_modules/
 __pycache__/
 *.pyc
 
+# Local git worktrees
+.worktrees/
+
 # Unpacked / downloaded WC3 map research artifacts
 castle-fight/_ref/cfde.w3x
 castle-fight/_ref/cfde.mpq

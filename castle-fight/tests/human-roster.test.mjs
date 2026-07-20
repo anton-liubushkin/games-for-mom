@@ -447,7 +447,7 @@ test("uncertain runtime values are explicit assumptions", () => {
     ],
   );
   for (const [name, metadata] of Object.entries(human.assumptions)) {
-    if (name === "corpseLifetime") {
+    if (name === "corpseLifetime" || name === "chainLightningBounceRange") {
       assert.equal(metadata.approx, false, name);
       continue;
     }
