@@ -47,6 +47,25 @@ const BUILDING_SHADE = {
 const UNIT_SCALE = 1.5;
 /** Ability summons / revives / mines — ~1.5× smaller than building-trained units. */
 const SUMMON_SCALE = UNIT_SCALE / 1.5;
+const LEGACY_RENDER_CELL_SIZE = 40;
+
+export function terrainRenderMetrics(map) {
+  const cellSize = Math.max(
+    1,
+    Number(map?.cellSize) || LEGACY_RENDER_CELL_SIZE,
+  );
+  const scale = cellSize / LEGACY_RENDER_CELL_SIZE;
+  return {
+    grassTileSize: cellSize,
+    roadSampleStep: 10 * scale,
+    roadJitter: scale,
+    roadEdgeWidth: 8 * scale,
+    roadCenterWidth: 2 * scale,
+    forestRowSpacing: 27 * scale,
+    crownRadiusX: 14 * scale,
+    crownRadiusY: 10 * scale,
+  };
+}
 
 function unitDrawScale(unit, st) {
   if (
@@ -211,6 +230,8 @@ function factionOutline(side) {
 }
 
 function drawBaseWalls(ctx, map) {
+  const strokeWidth = terrainRenderMetrics(map).roadJitter;
+  ctx.save();
   for (const wall of map.baseWalls ?? []) {
     const grad = ctx.createLinearGradient(wall.x, wall.y, wall.x + wall.w, wall.y);
     grad.addColorStop(0, "rgba(70, 62, 52, 0.95)");
@@ -219,8 +240,15 @@ function drawBaseWalls(ctx, map) {
     ctx.fillStyle = grad;
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
     ctx.strokeStyle = "rgba(30, 26, 20, 0.85)";
-    ctx.strokeRect(wall.x + 0.5, wall.y + 0.5, wall.w - 1, wall.h - 1);
+    ctx.lineWidth = strokeWidth;
+    ctx.strokeRect(
+      wall.x + strokeWidth / 2,
+      wall.y + strokeWidth / 2,
+      wall.w - strokeWidth,
+      wall.h - strokeWidth,
+    );
   }
+  ctx.restore();
 }
 
 function terrainHash(x, y, seed = 0) {
@@ -234,7 +262,8 @@ function drawGrass(ctx, map) {
   ctx.fillStyle = "#3d5c2e";
   ctx.fillRect(0, 0, map.width, map.height);
 
-  const tileSize = 20;
+  const metrics = terrainRenderMetrics(map);
+  const tileSize = metrics.grassTileSize;
   const tileColors = [
     "rgba(74, 107, 56, 0.24)",
     "rgba(47, 74, 36, 0.24)",
@@ -252,10 +281,17 @@ function drawGrass(ctx, map) {
       );
 
       if ((hash & 3) === 0) {
-        const bladeX = x + 3 + ((hash >>> 3) % 14);
-        const bladeY = y + 4 + ((hash >>> 8) % 12);
+        const bladeX =
+          x + (3 + ((hash >>> 3) % 14)) * metrics.roadJitter;
+        const bladeY =
+          y + (4 + ((hash >>> 8) % 12)) * metrics.roadJitter;
         ctx.fillStyle = "rgba(92, 125, 67, 0.32)";
-        ctx.fillRect(bladeX, bladeY, 4, 1);
+        ctx.fillRect(
+          bladeX,
+          bladeY,
+          4 * metrics.roadJitter,
+          metrics.roadJitter,
+        );
       }
     }
   }
@@ -274,66 +310,84 @@ function drawGrass(ctx, map) {
 function drawCliffLedges(ctx, map) {
   const playerFront = baseFrontX(map, "player");
   const aiFront = baseFrontX(map, "ai");
+  const scale = terrainRenderMetrics(map).roadJitter;
 
-  const playerGrad = ctx.createLinearGradient(playerFront - 4, 0, playerFront + 22, 0);
+  const playerGrad = ctx.createLinearGradient(
+    playerFront - 4 * scale,
+    0,
+    playerFront + 22 * scale,
+    0,
+  );
   playerGrad.addColorStop(0, "rgba(24, 32, 18, 0)");
   playerGrad.addColorStop(0.4, "rgba(16, 22, 12, 0.62)");
   playerGrad.addColorStop(1, "rgba(10, 14, 8, 0)");
   ctx.fillStyle = playerGrad;
-  ctx.fillRect(playerFront - 4, 0, 26, map.height);
+  ctx.fillRect(playerFront - 4 * scale, 0, 26 * scale, map.height);
   ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
-  ctx.fillRect(playerFront - 1.5, 0, 3, map.height);
+  ctx.fillRect(playerFront - 1.5 * scale, 0, 3 * scale, map.height);
 
-  const aiGrad = ctx.createLinearGradient(aiFront - 22, 0, aiFront + 4, 0);
+  const aiGrad = ctx.createLinearGradient(
+    aiFront - 22 * scale,
+    0,
+    aiFront + 4 * scale,
+    0,
+  );
   aiGrad.addColorStop(0, "rgba(10, 14, 8, 0)");
   aiGrad.addColorStop(0.6, "rgba(16, 22, 12, 0.62)");
   aiGrad.addColorStop(1, "rgba(24, 32, 18, 0)");
   ctx.fillStyle = aiGrad;
-  ctx.fillRect(aiFront - 22, 0, 26, map.height);
+  ctx.fillRect(aiFront - 22 * scale, 0, 26 * scale, map.height);
   ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
-  ctx.fillRect(aiFront - 1.5, 0, 3, map.height);
+  ctx.fillRect(aiFront - 1.5 * scale, 0, 3 * scale, map.height);
 }
 
-function traceRoad(ctx, map, lane) {
-  const startX = 40;
-  const endX = map.width - 40;
-  const step = 10;
+function traceRoad(ctx, map, lane, metrics) {
+  const startX = LEGACY_RENDER_CELL_SIZE * metrics.roadJitter;
+  const endX = map.width - startX;
+  const step = metrics.roadSampleStep;
   let sample = 0;
   ctx.beginPath();
   for (let drawX = startX; drawX < endX; drawX += step, sample += 1) {
-    const jitter = ((terrainHash(sample, lane, 41) % 201) - 100) / 100;
+    const jitter =
+      (((terrainHash(sample, lane, 41) % 201) - 100) / 100) *
+      metrics.roadJitter;
     const y = laneYAt(map, lane, drawX) + jitter;
     if (sample === 0) ctx.moveTo(drawX, y);
     else ctx.lineTo(drawX, y);
   }
-  const jitter = ((terrainHash(sample, lane, 41) % 201) - 100) / 100;
+  const jitter =
+    (((terrainHash(sample, lane, 41) % 201) - 100) / 100) *
+    metrics.roadJitter;
   ctx.lineTo(endX, laneYAt(map, lane, endX) + jitter);
 }
 
 function drawDirtRoads(ctx, map) {
+  const metrics = terrainRenderMetrics(map);
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   for (let lane = 0; lane < map.laneYs.length; lane += 1) {
-    traceRoad(ctx, map, lane);
+    traceRoad(ctx, map, lane, metrics);
     ctx.strokeStyle = "#6e5a34";
-    ctx.lineWidth = map.laneHalf * 2 + 8;
+    ctx.lineWidth = map.laneHalf * 2 + metrics.roadEdgeWidth;
     ctx.stroke();
 
-    traceRoad(ctx, map, lane);
+    traceRoad(ctx, map, lane, metrics);
     ctx.strokeStyle = "#8a7344";
     ctx.lineWidth = map.laneHalf * 2;
     ctx.stroke();
 
-    traceRoad(ctx, map, lane);
+    traceRoad(ctx, map, lane, metrics);
     ctx.strokeStyle = "rgba(86, 68, 37, 0.52)";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = metrics.roadCenterWidth;
     ctx.stroke();
   }
   ctx.restore();
 }
 
 function drawForest(ctx, map) {
+  const metrics = terrainRenderMetrics(map);
+  const scale = metrics.roadJitter;
   const crownColors = ["#1a3d18", "#245022", "#163014"];
   for (const [forestIndex, forest] of (map.forests ?? []).entries()) {
     if (forest.w <= 0 || forest.h <= 0) continue;
@@ -347,15 +401,24 @@ function drawForest(ctx, map) {
     ctx.fillStyle = "#163014";
     ctx.fillRect(forest.x, forest.y, forest.w, forest.h);
 
-    const rows = Math.max(2, Math.ceil(forest.h / 27));
+    const rows = Math.max(
+      2,
+      Math.ceil(forest.h / metrics.forestRowSpacing),
+    );
     for (let row = 0; row < rows; row += 1) {
       const hash = terrainHash(forestIndex, row, 73);
       const xOffset = row % 2 === 0 ? 0.36 : 0.64;
-      const crownX = forest.x + forest.w * xOffset + ((hash >>> 5) % 7) - 3;
+      const crownX =
+        forest.x +
+        forest.w * xOffset +
+        (((hash >>> 5) % 7) - 3) * scale;
       const crownY =
-        forest.y + ((row + 0.5) / rows) * forest.h + ((hash >>> 9) % 5) - 2;
-      const radiusX = 14 + (hash % 5);
-      const radiusY = 10 + ((hash >>> 13) % 5);
+        forest.y +
+        ((row + 0.5) / rows) * forest.h +
+        (((hash >>> 9) % 5) - 2) * scale;
+      const radiusX = metrics.crownRadiusX + (hash % 5) * scale;
+      const radiusY =
+        metrics.crownRadiusY + ((hash >>> 13) % 5) * scale;
       ctx.beginPath();
       ctx.ellipse(
         crownX,

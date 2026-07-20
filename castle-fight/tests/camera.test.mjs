@@ -35,6 +35,18 @@ describe("camera fit and zoom", () => {
     assert.equal(camera.cy, 400);
   });
 
+  it("fit scale shrinks the large CFDE map into the viewport", () => {
+    const camera = createCamera();
+    resizeCamera(camera, {
+      viewW: 1280,
+      viewH: 720,
+      mapW: 12800,
+      mapH: 7168,
+    });
+    assert.ok(cameraScale(camera) < 0.2);
+    assert.equal(cameraScale(camera), 0.1);
+  });
+
   it("clamps zoom to [1, 2]", () => {
     const camera = setup();
     zoomCamera(camera, 0.5);
