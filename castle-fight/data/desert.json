@@ -983,7 +983,8 @@
           "recipient": "nearby_enemies",
           "radius": 90,
           "rawDescription": "Dense flow of sand greatly slows nearby enemies' attack speed(-35%).",
-          "attackSpeedBonus": -0.35
+          "attackSpeedBonus": -0.35,
+          "approximation": "Tip omits range; radius 90 from map A0HQ aare (Endurance Aura parent). Object also has Oae1=-0.20 move slow — not applied because the tip only authors the −35% attack-speed effect."
         },
         {
           "id": "ground_only",

@@ -301,7 +301,8 @@
           "radius": null,
           "chance": 0.2,
           "reviveDelay": 2,
-          "rawDescription": "Whenever an allied unit dies, there is a chance of 20% that the unit will revive after 2 seconds. Does not revive legendary or summouned units. This aura stacks once."
+          "rawDescription": "Whenever an allied unit dies, there is a chance of 20% that the unit will revive after 2 seconds. Does not revive legendary or summouned units. This aura stacks once.",
+          "approximation": "Map-wide revive proc (radius null) — resolved by graceAuraFor/pendingRevives, not calculateAuraBonuses. Stacks once = first living shrine only."
         }
       ],
       "description": "Bright Aura of Grace — Whenever an allied unit dies, there is a chance of 20% that the unit will revive after 2 seconds. Does not revive legendary or summouned units. This aura stacks once.",

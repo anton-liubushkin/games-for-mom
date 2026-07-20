@@ -4,6 +4,7 @@ import {
   castleTurretPositions,
   effectiveUnitStats,
   scaledAoeRadius,
+  scaledAuraRadius,
 } from "./engine/game.js";
 import { drawIconCircle, drawIconSquare, getIconImage } from "./icons.js";
 import { cameraTransform } from "./camera.js";
@@ -122,14 +123,13 @@ export function unitAreaEffects(state, unit) {
   for (const ability of definition?.abilities ?? []) {
     const radius = Number(ability.radius);
     if (!Number.isFinite(radius) || radius <= 0) continue;
-    // Authored AoE footprints (Rot/Plague Cloud/Immolation, auras) are diameters.
-    const scaledRadius = scaledAoeRadius(radius);
     if (ability.id === "rot" || ability.id === "plague_cloud") {
-      effects.push({ kind: "plague-cloud", radius: scaledRadius });
+      // Damage footprints are authored as diameters.
+      effects.push({ kind: "plague-cloud", radius: scaledAoeRadius(radius) });
       continue;
     }
     if (ability.id === "immolation") {
-      effects.push({ kind: "fire-aura", radius: scaledRadius });
+      effects.push({ kind: "fire-aura", radius: scaledAoeRadius(radius) });
       continue;
     }
     if ((ability.kind ?? ability.type) !== "aura") continue;
@@ -139,7 +139,8 @@ export function unitAreaEffects(state, unit) {
         ability.recipient === "nearby_enemies"
           ? "debuff-aura"
           : "aura",
-      radius: scaledRadius,
+      // Tip/object aura aare is a true radius.
+      radius: scaledAuraRadius(radius),
     });
   }
   return effects;
@@ -165,7 +166,7 @@ export function buildingAreaEffects(state, building) {
         ability.recipient === "nearby_enemies"
           ? "debuff-aura"
           : "aura",
-      radius: scaledAoeRadius(radius),
+      radius: scaledAuraRadius(radius),
     });
   }
   return effects;

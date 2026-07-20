@@ -213,7 +213,7 @@ function createSide(side, config, roster) {
       (maxAbilityRange, ability) =>
         (ability.kind ?? ability.type) === "aura" &&
         Number.isFinite(ability.radius)
-          ? Math.max(maxAbilityRange, scaledAoeRadius(ability.radius))
+          ? Math.max(maxAbilityRange, scaledAuraRadius(ability.radius))
           : maxAbilityRange,
       0,
     );
@@ -1733,15 +1733,28 @@ export function effectiveRange(stats, _mapWidth) {
 }
 
 /**
- * Authored AoE/area-effect footprints (splash, cleave, auras, Rot/Plague
- * Cloud/Immolation, self-centered blast spells) are DIAMETERS, not radii —
- * unlike weapon/cast range above. Halve before applying COMBAT_RANGE_SCALE so
- * e.g. Zombie Rot 250 becomes a 125 CF-unit radius (50px at scale 0.4).
+ * Authored damage AoE footprints (splash, cleave, Rot/Plague Cloud/Immolation,
+ * self-centered blast spells) are DIAMETERS, not radii — unlike weapon/cast
+ * range above. Halve before applying COMBAT_RANGE_SCALE so e.g. Zombie Rot 250
+ * becomes a 125 CF-unit radius (50px at scale 0.4).
+ *
+ * Persistent buff/debuff auras use {@link scaledAuraRadius} instead: tip
+ * "in N range" / object `aare` are true WC3 radii.
  */
 export function scaledAoeRadius(raw) {
   const n = Number(raw);
   if (!Number.isFinite(n) || n <= 0) return 0;
   return (n / 2) * COMBAT_RANGE_SCALE;
+}
+
+/**
+ * Persistent aura reach (Devotion/Command-style, Free Beer, Weaken Soul, …).
+ * Authored tip range / object `aare` is already a radius.
+ */
+export function scaledAuraRadius(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return n * COMBAT_RANGE_SCALE;
 }
 
 /**
@@ -2017,7 +2030,7 @@ function buildingAuraArmorBonus(state, building) {
       if ((ability.kind ?? ability.type) !== "aura") continue;
       if (ability.armorBonusRecipient !== "buildings") continue;
       if (!Number.isFinite(ability.radius)) continue;
-      const radius = scaledAoeRadius(ability.radius);
+      const radius = scaledAuraRadius(ability.radius);
       if (Math.hypot(source.x - building.x, source.y - building.y) > radius) {
         continue;
       }
@@ -2038,7 +2051,7 @@ function powerBuildingsAuraFor(state, building) {
       if (ability.id !== "power_buildings") continue;
       if ((ability.kind ?? ability.type) !== "aura") continue;
       if (!Number.isFinite(ability.radius)) continue;
-      const radius = scaledAoeRadius(ability.radius);
+      const radius = scaledAuraRadius(ability.radius);
       if (Math.hypot(source.x - building.x, source.y - building.y) > radius) {
         continue;
       }

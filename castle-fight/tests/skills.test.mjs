@@ -242,8 +242,8 @@ test("combined skill tick regenerates mana and advances timers once", () => {
 });
 
 test("CFDE armor aura radius is scaled by combat range", () => {
-  // Armor Aura's authored 400 AoE is a diameter — halve before scaling.
-  const auraRadius = (400 / 2) * COMBAT_RANGE_SCALE;
+  // Armor Aura tip/object aare 400 is a true radius (not a damage-AoE diameter).
+  const auraRadius = 400 * COMBAT_RANGE_SCALE;
   const paladin = {
     id: "paladin",
     defId: "paladin",

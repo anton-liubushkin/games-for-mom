@@ -79,8 +79,8 @@ test("persistent damage and aura fields expose themed radius indicators", () => 
       side: "player",
     }),
     [
-      { kind: "debuff-aura", radius: (600 / 2) * COMBAT_RANGE_SCALE },
-      { kind: "debuff-aura", radius: (600 / 2) * COMBAT_RANGE_SCALE },
+      { kind: "debuff-aura", radius: 600 * COMBAT_RANGE_SCALE },
+      { kind: "debuff-aura", radius: 600 * COMBAT_RANGE_SCALE },
     ],
   );
 });
@@ -108,7 +108,7 @@ test("buildings expose nearby aura coverage before units enter it", () => {
       defId: "power_plant",
       side: "player",
     }),
-    [{ kind: "aura", radius: (180 / 2) * COMBAT_RANGE_SCALE }],
+    [{ kind: "aura", radius: 180 * COMBAT_RANGE_SCALE }],
   );
 });
 

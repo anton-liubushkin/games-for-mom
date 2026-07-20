@@ -57,6 +57,15 @@
   точные CFDE цены и делает Watch/Tiny Tower доступными сразу, Artillery через
   16 секунд, Vessel через 40, Gjallarhorn через 100 и Heroic Shrine через 240
   секунд до учёта расходов.
+- **Auras vs damage AoE:** tip «in N range» / object `aare` for `type: "aura"`
+  are true radii → `scaledAuraRadius` = `N × COMBAT_RANGE_SCALE`. Splash / Rot /
+  Immolation footprints stay diameters → `scaledAoeRadius` = `(N / 2) × scale`.
+- **Non-stat auras:** `bright_aura_of_grace` (map-wide revive proc) and
+  `call_to_arms` (extra spawn chance) are `type: "aura"` in data but resolve via
+  dedicated game hooks, not `calculateAuraBonuses`.
+- **Aura stacking:** same positive/negative stat from multiple sources keeps the
+  strongest value (no stack), except Coral Statue unit heal when
+  `healthRegenStacks: true`.
 
 ## Run
 
