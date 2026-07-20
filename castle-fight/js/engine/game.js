@@ -1825,7 +1825,9 @@ function targetStillValid(state, attacker, attackerStats, target) {
   if (target.type === "building") {
     if (!attackerStats.canAttackGround) return false;
     const b = state[target.side].buildings.find((x) => x.id === target.id && x.hp > 0);
-    if (!b || b.lane !== attacker.lane) return false;
+    if (!b) return false;
+    // Lane assignment is only for spawn/march defaults — keep a building lock
+    // while it remains inside the (leashed) structure acquire radius.
     return (
       dist2(attacker.x, attacker.y, b.x, b.y) <=
       structureAcquireRange(state, attacker, attackerStats, b) * SIGHT_LEASH
@@ -1886,7 +1888,7 @@ function threateningBuildingInRange(state, unit, stats) {
   if (!stats.canAttackGround) return false;
   const enemySide = unit.side === "player" ? "ai" : "player";
   for (const b of state[enemySide].buildings) {
-    if (b.hp <= 0 || b.lane !== unit.lane) continue;
+    if (b.hp <= 0) continue;
     const def = buildingDefinition(state, b);
     if (!def?.tower && def?.role !== "tower") continue;
     if (dist2(unit.x, unit.y, b.x, b.y) <= structureAcquireRange(state, unit, stats, b)) {
@@ -1960,9 +1962,11 @@ export function pickTarget(state, unit, stats) {
   const structureCandidates = [];
   const enemySide = unit.side === "player" ? "ai" : "player";
   for (const b of state[enemySide].buildings) {
-    if (b.hp <= 0 || b.lane !== unit.lane) continue;
+    if (b.hp <= 0) continue;
     const d = dist2(unit.x, unit.y, b.x, b.y);
     const acquire = structureAcquireRange(state, unit, stats, b);
+    // Buildings use sight/acquire distance only — not the unit's march lane.
+    // Mid-pocket towers nearer the other lane must still pull passers-by.
     if (d <= acquire) {
       const def = buildingDefinition(state, b);
       const isTower = !!(def?.tower || def?.role === "tower");
