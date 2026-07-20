@@ -842,11 +842,16 @@ function marchWithFlow(state, unit, stats, dt) {
 const ALLY_SUPPORT_ABILITY_IDS =
   /^(blessing|prayer|heal|healing_wave|natures_touch|rejuvenation|heal_spray|replenishment|shaman_buff|frost_armor)$/;
 
+function isAllySupportAbility(ability) {
+  return (
+    ability?.type === "active" &&
+    ALLY_SUPPORT_ABILITY_IDS.test(String(ability.id ?? ""))
+  );
+}
+
 function hasAllySupportAbility(definition) {
-  return (definition?.abilities ?? []).some(
-    (ability) =>
-      ability.type === "active" &&
-      ALLY_SUPPORT_ABILITY_IDS.test(String(ability.id ?? "")),
+  return (definition?.abilities ?? []).some((ability) =>
+    isAllySupportAbility(ability),
   );
 }
 
@@ -5851,10 +5856,25 @@ function tryAutomaticUnitCast(state, caster) {
   if (clubMastery && tryClubMasteryRage(state, caster, clubMastery)) {
     return true;
   }
+
+  // Keep authored ability order (e.g. Paladin Resurrection before Blessing).
+  // When a support heal/buff casts — or has an armed cast windup because
+  // mana/CD/target are ready — suppress the same-tick auto-attack so healers
+  // actually deliver support instead of weaving pointless swings.
   for (const ability of definition.abilities ?? []) {
     if (ability.type !== "active") continue;
     if (ability.castMode === "on_attack") continue;
-    if (dispatchUnitAbility(state, caster, ability)) return true;
+    if (dispatchUnitAbility(state, caster, ability)) {
+      if (isAllySupportAbility(ability)) caster.skipAutoAttack = true;
+      return true;
+    }
+  }
+  for (const ability of definition.abilities ?? []) {
+    if (!isAllySupportAbility(ability)) continue;
+    if ((Number(caster.castWindups?.[ability.id]) || 0) > 0) {
+      caster.skipAutoAttack = true;
+      return true;
+    }
   }
   return false;
 }
@@ -8734,6 +8754,17 @@ export function tick(state, dt) {
     if (needsRetarget(state, unit, stats, target)) {
       target = pickTarget(state, unit, stats);
       unit.target = target;
+    }
+
+    // Support cast (or armed support windup) this think → skip AA so healers
+    // actually deliver heals/buffs instead of weaving pointless swings.
+    if (unit.skipAutoAttack) {
+      delete unit.skipAutoAttack;
+      if (!target) {
+        const paced = escortSlowdownStats(state, unit, stats);
+        marchWithFlow(state, unit, paced ?? stats, clamped);
+      }
+      continue;
     }
 
     let attackStats = attackStatsForTarget(state, unit, stats, target);
