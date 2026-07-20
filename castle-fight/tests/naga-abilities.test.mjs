@@ -132,7 +132,10 @@ test("Naga split/summon templates match cfde-map-extract combat stats", () => {
 
 test("Tidal Guardian Tsunami damages nearby ground enemies for 270 and skips air", () => {
   const state = fresh(() => 0);
-  const tower = addBuilding(state, "h00N", "player", 500, 500);
+  // Freeze tower AA so only the traveling Tsunami wave can damage probes.
+  const tower = addBuilding(state, "h00N", "player", 500, 500, {
+    attackTimer: 999,
+  });
   const ground = addUnit(state, "footman", "ai", 520, 500, {
     id: "ground",
     hp: 10000,
@@ -146,8 +149,26 @@ test("Tidal Guardian Tsunami damages nearby ground enemies for 270 and skips air
     maxHp: 10000,
     moveSpeed: 0,
   });
+  // Behind the tower / off the corridor: must miss if this is a traveling slab
+  // toward the random enemy (not an instant circle around that enemy).
+  const behind = addUnit(state, "footman", "ai", 480, 500, {
+    id: "behind",
+    hp: 10000,
+    maxHp: 10000,
+    moveSpeed: 0,
+  });
+  const offAxis = addUnit(state, "footman", "ai", 520, 500 + 120, {
+    id: "offAxis",
+    hp: 10000,
+    maxHp: 10000,
+    moveSpeed: 0,
+  });
 
   tick(state, 0.05);
+  assert.ok(
+    (state.travelingWaves?.length ?? 0) > 0,
+    "Tsunami must spawn a traveling wave entity",
+  );
   for (let i = 0; i < 40 && state.travelingWaves?.length; i += 1) {
     tick(state, 0.05);
   }
@@ -160,6 +181,8 @@ test("Tidal Guardian Tsunami damages nearby ground enemies for 270 and skips air
     `Tsunami damage (${groundDamage}) should derive from authored 270`,
   );
   assert.equal(air.hp, air.maxHp, "Tsunami must not hit air units");
+  assert.equal(behind.hp, behind.maxHp, "unit behind the tower misses the wave corridor");
+  assert.equal(offAxis.hp, offAxis.maxHp, "far off-axis unit misses the wave corridor");
 });
 
 test("Ancient Pyramide Earthquake deals 40 spell damage and slows 50% for 10s", () => {

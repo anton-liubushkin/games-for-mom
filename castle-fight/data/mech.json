@@ -267,10 +267,10 @@
           "rawDescription": "Has a 15% chance on each attack to cast a chainlighting that hits up to 8 enemies, dealing 50 damage to the first one and 20% less per bounce",
           "chance": 0.15,
           "maxTargets": 8,
-          "bounceRange": 500,
+          "bounceRange": 700,
           "firstTargetDamage": 50,
           "damageReductionPerBounce": 0.2,
-          "approximation": "CFDE's raw data (A09U) gives no explicit bounce-search radius; 500 follows this codebase's existing convention for unscaled chain-lightning bounce range (see human.json's Gryphon Rider)."
+          "notes": "Tip shell A09U; chain stats from sibling A09T (ACcl): Ocl1=50, Ocl2=8, aare=700 bounce search. Tip lists 20% bounce falloff (Ocl3 object value is 0.15)."
         }
       ],
       "description": "Base Defense: This is a tower to protect key positions. Attack Type: Chaos Range: 600 Average DPS: 55 Armor: Fortified (5) Hitpoints: 1500 Abilities: -Bouncing Attack (3 targets) -Energy Burst",

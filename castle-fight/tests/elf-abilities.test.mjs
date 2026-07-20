@@ -176,6 +176,18 @@ test("Sorceress Healing Wave castRange/bounceRange match war3map A0A7/A0A8", () 
   assert.equal(ability.healReductionPerBounce, 0.4);
 });
 
+test("Sorceress/Wizard Chain Lightning bounceRange match war3map ACcl aare", () => {
+  // h07B orb A0A9 Iobu → A0AA (ACcl) aare=400; h00W orb A00Z Iobu → A00L aare=600.
+  const sorceress = elf.units
+    .find((u) => u.id === "h07B")
+    .abilities.find((a) => a.id === "chain_lightning");
+  const wizard = elf.units
+    .find((u) => u.id === "h00W")
+    .abilities.find((a) => a.id === "chain_lightning");
+  assert.equal(sorceress.bounceRange, 400, "A0AA aare bounce search");
+  assert.equal(wizard.bounceRange, 600, "A00L aare bounce search");
+});
+
 test("Sorceress Chain Lightning deals 150 to the first enemy and 30% less on the bounce", () => {
   const state = fresh();
   const y = state.map.laneYs[0];

@@ -1505,9 +1505,15 @@ function tickTravelingWaves(state, dt) {
       halfWidth: wave.halfWidth,
     };
     const targetSide = wave.side === "player" ? "ai" : "player";
+    // Capsule end-caps are full disks; drop anything behind the slab start so the
+    // wave never damages units rear of the caster / previous front (WC3 corridor).
     const victims = unitsInShape(state, shape, {
       side: targetSide,
       groundOnly: wave.groundOnly === true,
+    }).filter((unit) => {
+      const along =
+        (unit.x - wave.ox) * wave.ux + (unit.y - wave.oy) * wave.uy;
+      return along >= prev - 1e-6;
     });
     for (const victim of victims) {
       if (wave.hitIds.has(victim.id)) continue;
@@ -3451,6 +3457,7 @@ function tryRandomEnemyAreaSpell(state, building, ability) {
   // Authored corridor / wave shapes beat the legacy circular burst.
   if (
     ability.shape === "capsule" ||
+    ability.shape === "wave" ||
     ability.shape === "expanding_cone" ||
     (ability.shape === "cone" && ability.area === "front")
   ) {

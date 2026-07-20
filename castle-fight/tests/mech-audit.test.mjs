@@ -527,6 +527,14 @@ test("Flamegunner Sergeant's Astral Grenade burns mana as bonus damage and slows
 
 // --- Energy Tower: Bouncing Attack / Energy Burst (chain lightning) -----
 
+test("Energy Burst bounceRange matches war3map A09T (ACcl) aare", () => {
+  const tower = mech.buildings.find((b) => b.id === "h05L");
+  const burst = tower.abilities.find((a) => a.id === "chain_lightning");
+  assert.equal(burst.bounceRange, 700, "A09T aare bounce search");
+  assert.equal(burst.firstTargetDamage, 50);
+  assert.equal(burst.maxTargets, 8);
+});
+
 test("Energy Tower's Bouncing Attack hits up to 3 nearby enemies per shot", () => {
   const state = fresh(() => 0.99); // avoid the 15% Energy Burst proc so only the bounce is measured
   const y = state.map.laneYs[0];
