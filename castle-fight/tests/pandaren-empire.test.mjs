@@ -254,23 +254,56 @@ test("Celestial Chi Tower (h07V) fires on targets beyond its minimum range", () 
 
 // --- Sagepaw Monk / Soulkeeper: multi-target Heal Spray -------------------
 
-test("Sagepaw Monk (n03E) Heal Spray heals exactly 3 injured allies at once, 40hp flat each", () => {
+test("Sagepaw Monk (n03E) Heal Spray fires ballistic missiles and heals 40 in aare splash", () => {
   const state = fresh();
-  addUnit(state, "n03E", "player", 500, 500, { attackTimer: 0 });
-  const allies = [
-    addUnit(state, "n03G", "player", 520, 500, { id: "a1", hp: 1, maxHp: 100 }),
-    addUnit(state, "n03G", "player", 500, 520, { id: "a2", hp: 1, maxHp: 100 }),
-    addUnit(state, "n03G", "player", 520, 520, { id: "a3", hp: 1, maxHp: 100 }),
-    addUnit(state, "n03G", "player", 480, 480, { id: "a4", hp: 1, maxHp: 100 }),
+  const y = state.map.laneYs[0];
+  addUnit(state, "n03E", "player", 400, y, { attackTimer: 0 });
+  // Three clustered wounded allies (within aare 175); one beyond castRange.
+  const near = [
+    addUnit(state, "n03G", "player", 560, y, { id: "a1", hp: 1, maxHp: 100 }),
+    addUnit(state, "n03G", "player", 570, y + 10, { id: "a2", hp: 1, maxHp: 100 }),
+    addUnit(state, "n03G", "player", 580, y - 10, { id: "a3", hp: 1, maxHp: 100 }),
   ];
+  const far = addUnit(state, "n03G", "player", 1200, y, {
+    id: "a4",
+    hp: 1,
+    maxHp: 100,
+  });
 
-  tickMany(state, 5);
-
-  const healed = allies.filter((a) => a.hp > 1);
-  assert.equal(healed.length, 3, "Heal Spray must heal exactly 3 allies, not all 4");
-  for (const a of healed) {
-    assert.equal(a.hp, 41, "each missile must heal a flat 40 hitpoints");
+  let sawMissiles = false;
+  let pendingWhileFlying = false;
+  for (let i = 0; i < 60; i += 1) {
+    tick(state, 0.05);
+    if ((state.projectiles?.length ?? 0) > 0) {
+      sawMissiles = true;
+      if (near.every((a) => a.hp === 1)) pendingWhileFlying = true;
+    }
+    if (near.every((a) => a.hp > 1) && !(state.projectiles?.length > 0)) break;
   }
+  for (let i = 0; i < 40 && state.projectiles?.length; i += 1) {
+    tick(state, 0.05);
+  }
+
+  assert.ok(sawMissiles, "Heal Spray must launch ballistic missiles");
+  assert.ok(
+    pendingWhileFlying,
+    "allies stay wounded until a spray missile impacts",
+  );
+  for (const a of near) {
+    assert.equal(a.hp, 41, "each ally in splash heals once for 40");
+  }
+  assert.equal(far.hp, 1, "ally outside castRange is untouched");
+});
+
+test("Sagepaw Soulkeeper Heal Spray uses A0HI heal 85 and 4 missiles", () => {
+  const ability = pandaren.units
+    .find((u) => u.id === "n03T")
+    .abilities.find((a) => a.id === "heal_spray");
+  assert.equal(ability.heal, 85);
+  assert.equal(ability.maxTargets, 4);
+  assert.equal(ability.castRange, 500);
+  assert.equal(ability.radius, 175);
+  assert.equal(ability.missileSpeed, 600);
 });
 
 // --- Drunk/Wasted/Beyond Smashed near-miss & evade mechanics -------------

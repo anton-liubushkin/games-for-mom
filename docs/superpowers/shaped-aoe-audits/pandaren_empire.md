@@ -28,7 +28,7 @@ Pandaren Empire has **no** cone, line, frontal cleave, fire breath, or traveling
 | `h07P` Poof Tower | `splash_damage` | "250 range around its target" — tower splash ring |
 | `h07V` Celestial Chi Tower | `splash_damage` | "400 AoE" with center falloff — splash ring |
 | `n03I` Echofoot Mystic | `echo_step` | "150 damage in 300 AoE" on echo proximity — point-centered burst |
-| `n03E` / `n03T` Sagepaw Monk / Soulkeeper | `heal_spray` | "175 range area of effect" heal patches (`A0GN` parent `Ahea`) — heal circles, not damage geometry |
+| `n03E` / `n03T` Sagepaw Monk / Soulkeeper | `heal_spray` | Parallel heal missiles (`A0GP`/`A0HI` ANhs): Ncs3 count, aare=175 splash, aran=500, amsp=600; cast gate `A0GN`. Not damage geometry. |
 | `n03O` Drunken Brewmaster | `free_beer` | "Allies in 600 AoE" — buff aura |
 | `n03M` Jade Elder | `zen_field` | "Enemies in 600 range" — debuff aura |
 | `h07S` Cloud Ship | `multi_shot` | Up to 3 separate targets, not an AoE shape |

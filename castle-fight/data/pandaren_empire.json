@@ -961,7 +961,9 @@
           "maxTargets": 3,
           "cooldown": 11,
           "manaCost": 30,
-          "notes": "Raw map data (ability A0GN, base 'Ahea'/Healing Wave template): acdn=11 (cooldown), amcs=30 (mana cost). CFDE's own tooltip mislabels this as passive; the underlying template is an active mana-gated cast."
+          "castRange": 500,
+          "missileSpeed": 600,
+          "notes": "Cast gate A0GN (Ahea): acdn=11, amcs=30. Wave data A0GP (ANhs): Ncs3=3 missiles, aare=175, aran=500, amsp=600; heal 40 from CFDE tip (A0GP omits Ncs1)."
         }
       ],
       "icon": "assets/icons/btnpandarensage.webp",
@@ -1008,7 +1010,9 @@
           "maxTargets": 4,
           "cooldown": 11,
           "manaCost": 30,
-          "notes": "Cooldown/mana cost reused from raw ability A0GN (shared template with Sagepaw Monk) — CFDE map extract has no separate level-2 modification block for the Soulkeeper's upgraded version."
+          "castRange": 500,
+          "missileSpeed": 600,
+          "notes": "Cast gate A0GN; wave data A0HI (ANhs): Ncs1=85, Ncs3=4, aare=175, aran=500, amsp=600."
         }
       ],
       "icon": "assets/icons/btnpandarensage.webp",
