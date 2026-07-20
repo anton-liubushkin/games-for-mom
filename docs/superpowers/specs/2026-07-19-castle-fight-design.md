@@ -84,11 +84,10 @@ castle-fight/
 ## Economy
 
 - Gold + lumber; building costs from snapshot.
-- Passive income every 8 seconds; light gold tax by building count.
-- Playable economy is data-driven: 400 starting gold, 300 starting lumber,
-  36 gold and 40 lumber per income tick. This makes the exact-cost Human tower
-  choice immediate and reaches the 380/500/800/1500-lumber specials in
-  16/40/100/240 seconds before spending.
+- Starting resources match CFDE Beta 9.04 defaults: **250 gold, 125 lumber**.
+- Passive gold income every 10 seconds from constructed buildings (type rates +
+  progressive tax per https://castlefight.cfd/guides/income). Zero buildings →
+  zero income. Lumber is a one-time refund on pure-gold builds, not a passive tick.
 - Small gold bounty on kills.
 - No coins / treasure / items.
 

@@ -40,6 +40,8 @@ function fresh(rng = () => 0.99) {
     combatTable,
     castleDefense,
     castleHp: 5000,
+    startGold: 50_000,
+    startLumber: 50_000,
     rng,
     // Ability timing tests assert the cast itself; windup is covered separately.
     castWindupMax: 0,

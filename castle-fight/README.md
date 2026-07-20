@@ -52,11 +52,11 @@
   заклинаний: `primaryManaCost / (primaryCooldown × 1.25)`; для Prayer и прочих
   автоматических заклинаний без mana cost — `0`, поскольку mana не ограничивает
   частоту их применения.
-- Экономика матча берётся из `human.economy`: 400 gold, 300 lumber на старте и
-  36 gold / 40 lumber каждые 8 секунд с налогом 1 gold за здание. Это сохраняет
-  точные CFDE цены и делает Watch/Tiny Tower доступными сразу, Artillery через
-  16 секунд, Vessel через 40, Gjallarhorn через 100 и Heroic Shrine через 240
-  секунд до учёта расходов.
+- Экономика матча берётся из `*.economy`: старт **250 gold / 125 lumber**
+  (дефолт CFDE Beta 9.04), пассивный gold-инком каждые 10 с по формуле
+  [castlefight.cfd/guides/income](https://castlefight.cfd/guides/income)
+  (доля от стоимости зданий + progressive tax). Без зданий инком = 0; lumber —
+  разовый refund с pure-gold построек, не пассивный тик.
 - **Auras vs damage AoE:** tip «in N range» / object `aare` for `type: "aura"`
   are true radii → `scaledAuraRadius` = `N × COMBAT_RANGE_SCALE`. Splash / Rot /
   Immolation footprints stay diameters → `scaledAoeRadius` = `(N / 2) × scale`.

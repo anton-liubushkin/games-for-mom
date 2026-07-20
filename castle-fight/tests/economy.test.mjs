@@ -121,7 +121,7 @@ test("placing barracks refunds lumber and raises income", () => {
   const game = createGame({ human, combatTable, castleDefense });
   assert.deepEqual(
     { gold: game.player.eco.gold, lumber: game.player.eco.lumber },
-    { gold: 400, lumber: 300 },
+    { gold: 250, lumber: 125 },
   );
 
   const placed = tryPlaceBuilding(game, "player", "barracks", {
@@ -129,13 +129,13 @@ test("placing barracks refunds lumber and raises income", () => {
     row: 0,
   });
   assert.equal(placed.ok, true);
-  // 400 - 100 gold + 100 lumber refund
-  assert.equal(game.player.eco.gold, 300);
-  assert.equal(game.player.eco.lumber, 400);
+  // 250 - 100 gold + 100 lumber refund
+  assert.equal(game.player.eco.gold, 150);
+  assert.equal(game.player.eco.lumber, 225);
 
   for (let step = 0; step < 200; step += 1) tick(game, 0.05);
   // One income tick at 10s: raw 2 → taxed 2
-  assert.equal(game.player.eco.gold, 302);
+  assert.equal(game.player.eco.gold, 152);
 });
 
 test("duplicate barracks keep the same gold price (no CFDE surcharge)", () => {
