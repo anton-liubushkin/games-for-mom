@@ -7,10 +7,14 @@ import {
   createGame,
   tick,
   UNIT_RADIUS,
+  UNIT_SEPARATION_RADIUS,
   separateUnits,
   resolveUnitOutOfSolids,
+  moveUnitToward,
   tryPlaceBuilding,
+  buildingFootprintHalf,
 } from "../js/engine/game.js";
+import { createSkillRuntime } from "../js/engine/skills.js";
 import { baseFrontX } from "../js/engine/map.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,6 +44,59 @@ function pushFootman(g, id, x, y, side = "player") {
   });
 }
 
+test("rear marcher goes around a stopped unit instead of shoving it forward", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  // Front holds fire in place but still has normal moveSpeed (real combat).
+  pushFootman(g, "front", 900, y);
+  pushFootman(g, "rear", 900 - UNIT_SEPARATION_RADIUS * 2 + 4, y);
+  const front = g.units.find((u) => u.id === "front");
+  const rear = g.units.find((u) => u.id === "rear");
+  front.target = { kind: "unit", id: "dummy" };
+  front.pathPhase = "attack";
+  const frontX0 = front.x;
+  const stats = { moveSpeed: 270, isAir: false };
+  for (let i = 0; i < 80; i += 1) {
+    // Only the rear unit tries to advance — front stays put like an in-range attacker.
+    moveUnitToward(g, rear, stats, 1400, y, 0.05);
+    separateUnits(g);
+  }
+  assert.ok(
+    front.x < frontX0 + 8,
+    `stopped front unit was shoved forward (Δx=${(front.x - frontX0).toFixed(1)})`,
+  );
+  const clearedPast = rear.x > front.x + UNIT_SEPARATION_RADIUS;
+  const wentBeside = Math.abs(rear.y - front.y) > UNIT_SEPARATION_RADIUS * 0.85;
+  assert.ok(
+    clearedPast || wentBeside,
+    `rear must go around, not stick on the spine (rear=${rear.x.toFixed(1)},${rear.y.toFixed(1)})`,
+  );
+});
+
+test("rear marcher does not shove a stopped enemy forward either", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  pushFootman(g, "enemy", 900, y, "ai");
+  pushFootman(g, "rear", 900 - UNIT_SEPARATION_RADIUS * 2 + 4, y, "player");
+  const enemy = g.units.find((u) => u.id === "enemy");
+  const rear = g.units.find((u) => u.id === "rear");
+  enemy.target = { kind: "unit", id: "dummy" };
+  enemy.pathPhase = "attack";
+  const enemyX0 = enemy.x;
+  const stats = { moveSpeed: 270, isAir: false };
+  for (let i = 0; i < 80; i += 1) {
+    moveUnitToward(g, rear, stats, 1400, y, 0.05);
+    separateUnits(g);
+  }
+  assert.ok(
+    enemy.x < enemyX0 + 8,
+    `enemy blocker was shoved forward (Δx=${(enemy.x - enemyX0).toFixed(1)})`,
+  );
+  const clearedPast = rear.x > enemy.x + UNIT_SEPARATION_RADIUS;
+  const wentBeside = Math.abs(rear.y - enemy.y) > UNIT_SEPARATION_RADIUS * 0.85;
+  assert.ok(clearedPast || wentBeside, "must path around the enemy body");
+});
+
 test("separateUnits pushes stacked units apart", () => {
   const g = fresh();
   const y = g.map.laneYs[0];
@@ -48,9 +105,9 @@ test("separateUnits pushes stacked units apart", () => {
   pushFootman(g, "c", 700.5, y);
   separateUnits(g);
   const [a, b, c] = g.units;
-  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= UNIT_RADIUS * 1.5);
-  assert.ok(Math.hypot(a.x - c.x, a.y - c.y) >= UNIT_RADIUS * 1.5);
-  assert.ok(Math.hypot(b.x - c.x, b.y - c.y) >= UNIT_RADIUS * 1.5);
+  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= UNIT_SEPARATION_RADIUS * 1.5);
+  assert.ok(Math.hypot(a.x - c.x, a.y - c.y) >= UNIT_SEPARATION_RADIUS * 1.5);
+  assert.ok(Math.hypot(b.x - c.x, b.y - c.y) >= UNIT_SEPARATION_RADIUS * 1.5);
 });
 
 test("marching crowd does not stay in one pixel pile", () => {
@@ -70,7 +127,7 @@ test("marching crowd does not stay in one pixel pile", () => {
       if (d < minPair) minPair = d;
     }
   }
-  assert.ok(minPair >= UNIT_RADIUS, `expected spacing, got ${minPair}`);
+  assert.ok(minPair >= UNIT_SEPARATION_RADIUS, `expected spacing, got ${minPair}`);
 });
 
 test("air and ground do not push each other apart", () => {
@@ -119,7 +176,7 @@ test("air units still separate from other air units", () => {
   }
   separateUnits(g);
   const [a, b] = g.units.filter((u) => u.defId === "gryphon_rider");
-  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= UNIT_RADIUS * 1.5);
+  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= UNIT_SEPARATION_RADIUS * 1.5);
 });
 
 test("ground unit is pushed out of a building footprint", () => {
@@ -130,10 +187,61 @@ test("ground unit is pushed out of a building footprint", () => {
   pushFootman(g, "intruder", b.x, b.y, "player");
   const u = g.units.find((x) => x.id === "intruder");
   resolveUnitOutOfSolids(g, u);
-  const half = g.map.cellSize * 0.48 + UNIT_RADIUS + 1;
+  const half = g.map.cellSize - 4 + UNIT_RADIUS + 1;
   const insideX = Math.abs(u.x - b.x) < half - 0.5;
   const insideY = Math.abs(u.y - b.y) < half - 0.5;
   assert.ok(!(insideX && insideY), `unit still inside building at ${u.x},${u.y}`);
+});
+
+test("own 2×2 tower is a solid — units cannot sit inside any quadrant", () => {
+  const g = fresh();
+  g.player.eco.gold = 50_000;
+  g.player.eco.lumber = 50_000;
+  const placed = tryPlaceBuilding(g, "player", "watch_tower", { col: 2, row: 2 });
+  assert.equal(placed.ok, true);
+  const b = placed.building;
+  const half = g.map.cellSize; // footprint half before inset
+  for (const [dx, dy] of [
+    [0, 0],
+    [-0.45, -0.45],
+    [0.45, -0.45],
+    [-0.45, 0.45],
+    [0.45, 0.45],
+  ]) {
+    const id = `own_${dx}_${dy}`;
+    pushFootman(g, id, b.x + dx * half, b.y + dy * half, "player");
+    const u = g.units.find((x) => x.id === id);
+    resolveUnitOutOfSolids(g, u);
+    const solidHalf = half - 4;
+    const inside =
+      Math.abs(u.x - b.x) < solidHalf - 1 && Math.abs(u.y - b.y) < solidHalf - 1;
+    assert.equal(inside, false, `own tower still contains ${id} at ${u.x},${u.y}`);
+  }
+});
+
+test("marching through an enemy 2×2 tower is blocked across the full footprint", () => {
+  const g = fresh();
+  g.ai.eco.gold = 50_000;
+  g.ai.eco.lumber = 50_000;
+  const placed = tryPlaceBuilding(g, "ai", "watch_tower", { col: 0, row: 2 });
+  assert.equal(placed.ok, true);
+  const b = placed.building;
+  const half = g.map.cellSize - 4;
+  // Start left of the tower, march right through its centerline.
+  pushFootman(g, "raider", b.x - half - 40, b.y, "player");
+  const u = g.units.find((x) => x.id === "raider");
+  u.pathPhase = "march";
+  for (let i = 0; i < 80; i++) {
+    u.target = null;
+    // Nudge toward the far side so movement keeps pressing into the solid.
+    const goalX = b.x + half + 80;
+    u.x += Math.sign(goalX - u.x) * 12;
+    resolveUnitOutOfSolids(g, u);
+  }
+  assert.ok(
+    u.x <= b.x - half + 2,
+    `raider tunneled through tower to x=${u.x}, tower left=${b.x - half}`,
+  );
 });
 
 test("own-base buildings near the castle do not trap exiting units", () => {
@@ -141,11 +249,11 @@ test("own-base buildings near the castle do not trap exiting units", () => {
   // Classic choke: solids around the keep + front pocket cells.
   for (const cell of [
     { col: 2, row: 4 },
-    { col: 3, row: 4 },
-    { col: 2, row: 5 },
-    { col: 3, row: 5 },
-    { col: 7, row: 4 },
-    { col: 7, row: 5 },
+    { col: 4, row: 4 },
+    { col: 6, row: 4 },
+    { col: 8, row: 4 },
+    { col: 2, row: 6 },
+    { col: 8, row: 6 },
   ]) {
     assert.equal(tryPlaceBuilding(g, "player", "barracks", cell).ok, true);
   }
@@ -210,6 +318,99 @@ test("siege impact spawns expanding splash FX", () => {
   assert.ok(splash, "expected splash FX after siege impact");
   assert.ok(splash.maxR >= 30);
   assert.ok(splash.r > 4);
+});
+
+test("holding fighter is not shoved aside by overlapping marchers", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  pushFootman(g, "front", 900, y);
+  pushFootman(g, "rear", 900, y + UNIT_SEPARATION_RADIUS);
+  const front = g.units.find((u) => u.id === "front");
+  const rear = g.units.find((u) => u.id === "rear");
+  front.target = { kind: "unit", id: "dummy" };
+  front.pathPhase = "attack";
+  front.heldPosition = true;
+  const frontX0 = front.x;
+  const frontY0 = front.y;
+  for (let i = 0; i < 12; i += 1) separateUnits(g);
+  assert.ok(
+    Math.hypot(front.x - frontX0, front.y - frontY0) < 2,
+    `fighter drifted (${(front.x - frontX0).toFixed(1)},${(front.y - frontY0).toFixed(1)})`,
+  );
+  assert.ok(
+    Math.abs(rear.y - front.y) >= UNIT_SEPARATION_RADIUS * 1.5 - 2,
+    "marcher must yield laterally around the anchored fighter",
+  );
+});
+
+test("rears pinched between ally and building detour instead of spine-shoving", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  const bx = g.map.width * 0.62;
+  const by = y - 36;
+  g.ai.buildings.push({
+    id: "pinch-tower",
+    defId: "watch_tower",
+    side: "ai",
+    footprint: 2,
+    x: bx,
+    y: by,
+    hp: 500,
+    maxHp: 500,
+    cell: { col: 0, row: 0 },
+    ...createSkillRuntime(g.ai.buildingsById.watch_tower),
+  });
+  const half = buildingFootprintHalf(g.map, 2) - 4;
+  const frontY = by + half + UNIT_SEPARATION_RADIUS + 4;
+  pushFootman(g, "front", bx, frontY);
+  pushFootman(g, "r1", bx - UNIT_SEPARATION_RADIUS * 2 + 2, frontY);
+  pushFootman(g, "r2", bx - UNIT_SEPARATION_RADIUS * 4 + 4, frontY);
+  const front = g.units.find((u) => u.id === "front");
+  const r1 = g.units.find((u) => u.id === "r1");
+  const r2 = g.units.find((u) => u.id === "r2");
+  front.target = { kind: "unit", id: "dummy" };
+  front.pathPhase = "attack";
+  front.heldPosition = true;
+  const frontX0 = front.x;
+  const frontY0 = front.y;
+  const stats = { moveSpeed: 270, isAir: false };
+  const goalX = bx + 220;
+  const goalY = frontY;
+  let osc = 0;
+  const hist = [];
+  for (let i = 0; i < 120; i += 1) {
+    moveUnitToward(g, r1, stats, goalX, goalY, 0.05);
+    moveUnitToward(g, r2, stats, goalX, goalY, 0.05);
+    separateUnits(g);
+    hist.push([r1.x, r1.y, r2.x, r2.y]);
+    if (i >= 8) {
+      // Only score thrash while still jammed behind the fighter (not end weave).
+      const jammed =
+        (r1.x < front.x + 12 && Math.abs(r1.y - front.y) < UNIT_SEPARATION_RADIUS * 1.6) ||
+        (r2.x < front.x + 12 && Math.abs(r2.y - front.y) < UNIT_SEPARATION_RADIUS * 1.6);
+      if (!jammed) continue;
+      let path = 0;
+      for (let j = i - 7; j <= i; j += 1) {
+        path +=
+          Math.hypot(hist[j][0] - hist[j - 1][0], hist[j][1] - hist[j - 1][1]) +
+          Math.hypot(hist[j][2] - hist[j - 1][2], hist[j][3] - hist[j - 1][3]);
+      }
+      const net =
+        Math.hypot(r1.x - hist[i - 8][0], r1.y - hist[i - 8][1]) +
+        Math.hypot(r2.x - hist[i - 8][2], r2.y - hist[i - 8][3]);
+      if (path > 48 && net < 18) osc += 1;
+    }
+  }
+  assert.ok(
+    Math.hypot(front.x - frontX0, front.y - frontY0) < 6,
+    `anchored fighter was shoved (Δ=${Math.hypot(front.x - frontX0, front.y - frontY0).toFixed(1)})`,
+  );
+  const beside =
+    Math.abs(r1.y - front.y) > UNIT_SEPARATION_RADIUS * 1.1 ||
+    Math.abs(r2.y - front.y) > UNIT_SEPARATION_RADIUS * 1.1;
+  const past = r1.x > front.x + 20 || r2.x > front.x + 20;
+  assert.ok(beside || past, "at least one rear must leave the spine / clear past");
+  assert.ok(osc < 24, `spine thrash frames ${osc}/120`);
 });
 
 test("while detouring, unit can switch to a nearer enemy", () => {

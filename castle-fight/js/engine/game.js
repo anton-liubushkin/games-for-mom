@@ -4,7 +4,8 @@ import {
   cellTopLeft,
   cellWorldPos,
   worldToCell,
-  laneForCell,
+  isEquidistantToLanes,
+  nearestLaneForPoint,
   isInsideBuildZone,
   castleTargetX,
   laneYAt,
@@ -104,6 +105,14 @@ import {
   tickSkillRuntime,
 } from "./skills.js";
 import { createUnitSpatialIndex } from "./spatial.js";
+import {
+  findLocalPath,
+  segmentBlocked,
+  navPathSteerPoint,
+  NAV_REPATH_INTERVAL,
+  NAV_FAIL_WAIT,
+  NAV_BLACKLIST_TTL,
+} from "./local-path.js";
 import { sideCanSeePoint } from "./vision-query.js";
 
 export { HIGH_GROUND_MISS_CHANCE };
@@ -337,8 +346,9 @@ function nextCastleSlot(team, max) {
 
 /** Four round turrets at the castle corners (slot 0..3). */
 export function castleTurretPositions(rect, max = 4) {
-  const ox = 10;
-  const oy = 12;
+  // Match WORLD_MARKER_SCALE turret discs (~9×6) so corner icons sit inside the keep.
+  const ox = 56;
+  const oy = 64;
   const all = [
     { x: rect.x + ox, y: rect.y + oy },
     { x: rect.x + rect.w - ox, y: rect.y + oy },
@@ -355,6 +365,14 @@ export function castleTurretPos(state, side, slot) {
   return positions[slot] ?? positions[0];
 }
 
+/**
+ * Corner muzzles sit ~400–700 wu farther from a lane target than
+ * {@link distToCastle} suggests. A bit above stock pierce/magic AA keeps
+ * flight short enough that home guidance + {@link PROJECTILE_HIT_RADIUS}
+ * still feel snappy.
+ */
+export const CASTLE_TURRET_MISSILE_SPEED_MULT = 1.35;
+
 export function openCastlePanel(state) {
   state.castlePanelOpen = true;
   state.selectedBuildingId = null;
@@ -367,6 +385,133 @@ export function closeCastlePanel(state) {
 
 function cellKey(cell) {
   return `${cell.col},${cell.row}`;
+}
+
+/** Buildings occupy an N×N block of build cells (grid density unchanged). */
+export const BUILDING_FOOTPRINT_CELLS = 2;
+
+/** Anchor cell + the rest of the N×N footprint (row-major). */
+export function buildingFootprintCells(anchor, size = BUILDING_FOOTPRINT_CELLS) {
+  const n = Math.max(1, Number(size) || 1);
+  const cells = [];
+  for (let dr = 0; dr < n; dr += 1) {
+    for (let dc = 0; dc < n; dc += 1) {
+      cells.push({ col: anchor.col + dc, row: anchor.row + dr });
+    }
+  }
+  return cells;
+}
+
+/** World-space half-extent of a placed building's solid / hit box. */
+export function buildingFootprintHalf(map, size = BUILDING_FOOTPRINT_CELLS) {
+  const n = Math.max(1, Number(size) || 1);
+  return (n * map.cellSize) / 2;
+}
+
+/**
+ * True when the N×N footprint is free and forms a contiguous world rectangle.
+ * Rejects anchors that only have a valid top-left while other cells sit across
+ * a road/wall gap (north pocket row + mid pocket row share col indices but not Y).
+ *
+ * @param {ReturnType<typeof createGame>} state
+ * @param {"player"|"ai"} side
+ * @param {{ col: number, row: number }} anchor top-left cell
+ */
+export function canPlaceBuildingFootprint(state, side, anchor) {
+  const origin = cellTopLeft(state.map, side, anchor);
+  if (!origin) return false;
+  if (state.occupied[side].has(cellKey(anchor))) return false;
+
+  const cs = state.map.cellSize;
+  const n = BUILDING_FOOTPRINT_CELLS;
+  for (let dr = 0; dr < n; dr += 1) {
+    for (let dc = 0; dc < n; dc += 1) {
+      if (dr === 0 && dc === 0) continue;
+      const cell = { col: anchor.col + dc, row: anchor.row + dr };
+      if (
+        cell.col < 0 ||
+        cell.row < 0 ||
+        cell.col >= state.map.cols ||
+        cell.row >= state.map.rows
+      ) {
+        return false;
+      }
+      if (state.occupied[side].has(cellKey(cell))) return false;
+      const tl = cellTopLeft(state.map, side, cell);
+      if (!tl) return false;
+      if (
+        Math.abs(tl.x - (origin.x + dc * cs)) > 0.5 ||
+        Math.abs(tl.y - (origin.y + dr * cs)) > 0.5
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
+ * Map a world cursor (footprint center aim) to a top-left placement anchor.
+ *
+ * @param {ReturnType<typeof createGame>} state
+ * @param {"player"|"ai"} side
+ * @param {number} x
+ * @param {number} y
+ */
+export function placementAnchorFromWorld(state, side, x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const cs = state.map.cellSize;
+  const half = buildingFootprintHalf(state.map);
+  // Cursor is the desired footprint center → snap the implied top-left cell.
+  const tlProbe = worldToCell(
+    state.map,
+    side,
+    x - half + cs / 2,
+    y - half + cs / 2,
+  );
+  if (tlProbe && canPlaceBuildingFootprint(state, side, tlProbe)) return tlProbe;
+
+  // Soft fallback: any valid 2×2 whose center is nearest the cursor.
+  let best = null;
+  for (const cell of allCells(state.map)) {
+    if (!canPlaceBuildingFootprint(state, side, cell)) continue;
+    const center = buildingWorldCenter(state.map, side, cell);
+    const dist = Math.hypot(center.x - x, center.y - y);
+    if (!best || dist < best.dist) best = { anchor: cell, dist };
+  }
+  return best && best.dist <= half + cs * 0.75 ? best.anchor : null;
+}
+
+/**
+ * Legacy cell-hover helper: treat the hovered cell center as the aim point.
+ *
+ * @param {ReturnType<typeof createGame>} state
+ * @param {"player"|"ai"} side
+ * @param {{ col: number, row: number } | null} hoverCell
+ */
+export function placementAnchorForHover(state, side, hoverCell) {
+  if (!hoverCell) return null;
+  const pos = cellWorldPos(state.map, side, hoverCell);
+  return placementAnchorFromWorld(state, side, pos.x, pos.y);
+}
+
+function occupyBuildingFootprint(state, side, anchor) {
+  for (const cell of buildingFootprintCells(anchor)) {
+    state.occupied[side].add(cellKey(cell));
+  }
+}
+
+function freeBuildingFootprint(state, side, anchor) {
+  for (const cell of buildingFootprintCells(anchor)) {
+    state.occupied[side].delete(cellKey(cell));
+  }
+}
+
+function buildingWorldCenter(map, side, anchor) {
+  const tl = cellTopLeft(map, side, anchor);
+  if (!tl) return cellWorldPos(map, side, anchor);
+  const half = buildingFootprintHalf(map);
+  return { x: tl.x + half, y: tl.y + half };
 }
 
 export function selectBuilding(state, buildingId) {
@@ -395,7 +540,7 @@ export function selectPlacedBuilding(state, side, buildingId) {
 }
 
 export function hitTestBuilding(state, side, x, y) {
-  const half = state.map.cellSize / 2;
+  const half = buildingFootprintHalf(state.map);
   return (
     state[side].buildings.find(
       (building) =>
@@ -430,26 +575,19 @@ export function tryPlaceBuilding(state, side, buildingId, cell) {
   if (!team.buildableBuildingIds.has(buildingId)) {
     return { ok: false, reason: "not-buildable" };
   }
-  if (
-    cell.col < 0 ||
-    cell.row < 0 ||
-    cell.col >= state.map.cols ||
-    cell.row >= state.map.rows ||
-    !cellTopLeft(state.map, side, cell)
-  ) {
-    return { ok: false, reason: "oob" };
+  if (!canPlaceBuildingFootprint(state, side, cell)) {
+    return { ok: false, reason: state.occupied[side].has(cellKey(cell)) ? "occupied" : "oob" };
   }
-  const key = cellKey(cell);
-  if (state.occupied[side].has(key)) return { ok: false, reason: "occupied" };
 
   const cost = { gold: def.gold, lumber: def.lumber ?? 0 };
   if (!canAfford(team.eco, cost)) return { ok: false, reason: "resources" };
   spend(team.eco, cost);
   grantLumberRefund(team.eco, def);
-  state.occupied[side].add(key);
+  occupyBuildingFootprint(state, side, cell);
 
-  const lane = laneForCell(state.map, cell);
-  const pos = cellWorldPos(state.map, side, cell);
+  const pos = buildingWorldCenter(state.map, side, cell);
+  const laneFlexible = isEquidistantToLanes(state.map, pos.x, pos.y);
+  const lane = laneFlexible ? null : nearestLaneForPoint(state.map, pos.x, pos.y);
   const maxHp = buildingMaxHp(def);
   const id = uid("b");
   const building = {
@@ -457,7 +595,10 @@ export function tryPlaceBuilding(state, side, buildingId, cell) {
     defId: def.id,
     side,
     cell: { ...cell },
+    footprint: BUILDING_FOOTPRINT_CELLS,
     lane,
+    laneFlexible,
+    ...(laneFlexible ? { spawnLaneFlip: 0 } : {}),
     x: pos.x,
     y: pos.y,
     spawnTimer:
@@ -596,6 +737,13 @@ export function freeCells(state, side) {
   );
 }
 
+/** Anchor cells where a full building footprint can still be placed. */
+export function freeBuildingAnchors(state, side) {
+  return allCells(state.map, side).filter((cell) =>
+    canPlaceBuildingFootprint(state, side, cell),
+  );
+}
+
 function createUnitAt(state, unitTypeId, side, lane, x, y, visual = {}) {
   // Illusions clone an arbitrary (often enemy-side) unit's stats, so callers
   // may pass the full definition directly instead of a same-side roster id.
@@ -642,20 +790,457 @@ function createUnitAt(state, unitTypeId, side, lane, x, y, visual = {}) {
   return unit;
 }
 
+/**
+ * Solids that block ground spawn (all buildings, castles, walls, forests).
+ * Unlike pathing, own producers also block — trainees must appear beside them.
+ */
+function spawnBlockingSolids(state) {
+  return topologySolidsFor(state);
+}
+
+/**
+ * Solids for spawn / pocket reachability. Unlike chase pathing, own producers
+ * count as blockers so courtyards sealed by barracks+towers stay sealed.
+ * @param {ReturnType<typeof createGame>} state
+ * @param {{ ignoreOwnBuildings?: boolean, side?: "player"|"ai" }} [options]
+ */
+function topologySolidsFor(state, options = {}) {
+  const solids = [];
+  const ignoreOwn = options.ignoreOwnBuildings === true;
+  const ownSide = options.side;
+  for (const side of ["player", "ai"]) {
+    for (const b of state[side].buildings) {
+      if (b.hp <= 0) continue;
+      if (ignoreOwn && ownSide && side === ownSide) continue;
+      const half = buildingFootprintHalf(state.map, b.footprint) - 4;
+      solids.push({ cx: b.x, cy: b.y, hw: half, hh: half });
+    }
+  }
+  for (const side of ["player", "ai"]) {
+    const c = side === "player" ? state.map.playerCastle : state.map.aiCastle;
+    solids.push({
+      cx: c.x + c.w / 2,
+      cy: c.y + c.h / 2,
+      hw: c.w / 2,
+      hh: c.h / 2,
+    });
+  }
+  for (const wall of state.map.baseWalls ?? []) {
+    solids.push({
+      cx: wall.x + wall.w / 2,
+      cy: wall.y + wall.h / 2,
+      hw: wall.w / 2,
+      hh: wall.h / 2,
+    });
+  }
+  for (const forest of state.map.forests ?? []) {
+    solids.push({
+      cx: forest.x + forest.w / 2,
+      cy: forest.y + forest.h / 2,
+      hw: forest.w / 2,
+      hh: forest.h / 2,
+    });
+  }
+  return solids;
+}
+
+function pointBlockedBySolids(x, y, solids, pad) {
+  for (const s of solids) {
+    if (
+      x > s.cx - s.hw - pad &&
+      x < s.cx + s.hw + pad &&
+      y > s.cy - s.hh - pad &&
+      y < s.cy + s.hh + pad
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function pointOnLaneBand(map, x, y) {
+  const band = map.laneHalf * 0.9;
+  for (const lane of [0, 1]) {
+    if (Math.abs(y - laneYAt(map, lane, x)) <= band) return true;
+  }
+  return false;
+}
+
+/**
+ * Flood free space from both lane bands outward (one pass for many queries).
+ * Optional `origin` + `maxRadius` limit the flood to a local neighborhood (spawn).
+ * @param {ReturnType<typeof createGame>} state
+ * @param {{ ignoreOwnBuildings?: boolean, side?: "player"|"ai", solids?: object[], origin?: { x: number, y: number }, maxRadius?: number }} [options]
+ */
+function buildLaneReachabilitySet(state, options = {}) {
+  const map = state.map;
+  const solids = options.solids ?? topologySolidsFor(state, options);
+  const pad = PATH_CLEARANCE_PAD;
+  const step = Math.max(16, Math.floor(map.cellSize / 4));
+  const toGrid = (v) => Math.round(v / step) * step;
+  const key = (gx, gy) => `${gx},${gy}`;
+  const dirs = [
+    [step, 0],
+    [-step, 0],
+    [0, step],
+    [0, -step],
+    [step, step],
+    [step, -step],
+    [-step, step],
+    [-step, -step],
+  ];
+  const origin = options.origin;
+  const maxRadius = Number.isFinite(options.maxRadius) ? options.maxRadius : Infinity;
+  const inBounds = (nx, ny) => {
+    if (nx < pad || ny < pad || nx > map.width - pad || ny > map.height - pad) {
+      return false;
+    }
+    if (!origin || maxRadius === Infinity) return true;
+    return Math.hypot(nx - origin.x, ny - origin.y) <= maxRadius;
+  };
+  /** @type {[number, number][]} */
+  const queue = [];
+  const seen = new Set();
+  const x0 = origin ? Math.max(pad, origin.x - maxRadius) : pad;
+  const x1 = origin ? Math.min(map.width - pad, origin.x + maxRadius) : map.width - pad;
+  for (const lane of [0, 1]) {
+    for (let x = x0; x <= x1; x += step) {
+      const px = toGrid(x);
+      const py = toGrid(laneYAt(map, lane, px));
+      const k = key(px, py);
+      if (seen.has(k)) continue;
+      if (!inBounds(px, py)) continue;
+      if (pointBlockedBySolids(px, py, solids, pad)) continue;
+      seen.add(k);
+      queue.push([px, py]);
+    }
+  }
+  const maxNodes = origin ? 4_000 : 12_000;
+  let nodes = 0;
+  let head = 0;
+  while (head < queue.length && nodes < maxNodes) {
+    const [cx, cy] = queue[head++];
+    nodes += 1;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      const k = key(nx, ny);
+      if (seen.has(k)) continue;
+      if (!inBounds(nx, ny)) continue;
+      if (pointBlockedBySolids(nx, ny, solids, pad)) continue;
+      seen.add(k);
+      queue.push([nx, ny]);
+    }
+  }
+  return { seen, step, toGrid, key, solids, pad, exhausted: nodes >= maxNodes };
+}
+
+/**
+ * True when a ground point can reach a lane corridor through clearance pads
+ * (all buildings, castles, walls, forests). Fail-closed on search budget.
+ * Prefer passing `reachSet` from {@link buildLaneReachabilitySet} when checking
+ * many points (spawn). Single queries use a short point BFS.
+ * @param {ReturnType<typeof createGame>} state
+ * @param {number} x
+ * @param {number} y
+ * @param {{ ignoreOwnBuildings?: boolean, side?: "player"|"ai", solids?: object[], reachSet?: ReturnType<typeof buildLaneReachabilitySet> }} [options]
+ */
+export function isLaneReachable(state, x, y, options = {}) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const map = state.map;
+  const solids = options.solids ?? topologySolidsFor(state, options);
+  const pad = PATH_CLEARANCE_PAD;
+  if (pointBlockedBySolids(x, y, solids, pad)) return false;
+  if (pointOnLaneBand(map, x, y)) return true;
+
+  if (options.reachSet) {
+    const reach = options.reachSet;
+    const gx = reach.toGrid(x);
+    const gy = reach.toGrid(y);
+    if (reach.seen.has(reach.key(gx, gy))) return true;
+    if (!reach.exhausted) return false;
+  }
+
+  const step = Math.max(16, Math.floor(map.cellSize / 4));
+  const toGrid = (v) => Math.round(v / step) * step;
+  const sx = toGrid(x);
+  const sy = toGrid(y);
+  const key = (gx, gy) => `${gx},${gy}`;
+  /** @type {[number, number][]} */
+  const queue = [[sx, sy]];
+  const seen = new Set([key(sx, sy)]);
+  const dirs = [
+    [step, 0],
+    [-step, 0],
+    [0, step],
+    [0, -step],
+    [step, step],
+    [step, -step],
+    [-step, step],
+    [-step, -step],
+  ];
+  const maxNodes = 2800;
+  let nodes = 0;
+  let head = 0;
+  while (head < queue.length && nodes < maxNodes) {
+    const [cx, cy] = queue[head++];
+    nodes += 1;
+    if (pointOnLaneBand(map, cx, cy)) return true;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      const k = key(nx, ny);
+      if (seen.has(k)) continue;
+      if (nx < pad || ny < pad || nx > map.width - pad || ny > map.height - pad) {
+        continue;
+      }
+      if (pointBlockedBySolids(nx, ny, solids, pad)) continue;
+      seen.add(k);
+      queue.push([nx, ny]);
+    }
+  }
+  return false;
+}
+
+/** Own buildings seal the unit from the lane, but ghosting them opens a path. */
+function isTrappedInOwnBuildingPocket(state, unit) {
+  if (isAirUnit(state, unit)) return false;
+  // Only free courtyards — units overlapping a footprint are handled by resolve.
+  const solids = topologySolidsFor(state);
+  if (pointBlockedBySolids(unit.x, unit.y, solids, PATH_CLEARANCE_PAD)) {
+    return false;
+  }
+  if (isLaneReachable(state, unit.x, unit.y, { solids })) return false;
+  return isLaneReachable(state, unit.x, unit.y, {
+    ignoreOwnBuildings: true,
+    side: unit.side,
+  });
+}
+
+/** Nearest free lane-band sample (teleport eject target). */
+function findOwnPocketEjectPoint(state, unit) {
+  const solids = topologySolidsFor(state);
+  const pad = PATH_CLEARANCE_PAD;
+  const step = Math.max(16, Math.floor(state.map.cellSize / 4));
+  let best = null;
+  let bestDist = Infinity;
+  const lanes = [unit.lane === 1 ? 1 : 0, 0, 1];
+  for (const lane of lanes) {
+    for (let i = -24; i <= 24; i += 1) {
+      const px = unit.x + i * step;
+      const py = laneYAt(state.map, lane, px);
+      if (pointBlockedBySolids(px, py, solids, pad)) continue;
+      if (!pointOnLaneBand(state.map, px, py)) continue;
+      if (!isLaneReachable(state, px, py)) continue;
+      const dist = Math.hypot(px - unit.x, py - unit.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { x: px, y: py };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * True when a world point has WC3-style clearance vs all ground solids.
+ * @param {ReturnType<typeof createGame>} state
+ * @param {object} unit
+ * @param {number} x
+ * @param {number} y
+ * @param {number} [pad]
+ */
+export function pointHasPathClearance(state, unit, x, y, pad = PATH_CLEARANCE_PAD) {
+  return !pointBlockedBySolids(x, y, groundSolidsFor(state, unit), pad);
+}
+
+/**
+ * True when the open segment has clearance against every solid.
+ * @param {ReturnType<typeof createGame>} state
+ * @param {object} unit
+ * @param {number} ax
+ * @param {number} ay
+ * @param {number} bx
+ * @param {number} by
+ * @param {number} [pad]
+ */
+function segmentHasPathClearance(state, unit, ax, ay, bx, by, pad = PATH_CLEARANCE_PAD) {
+  for (const solid of groundSolidsFor(state, unit)) {
+    if (segmentHitsSolid(ax, ay, bx, by, solid, pad)) return false;
+  }
+  return true;
+}
+
+/** Distance from point to an expanded solid AABB (0 if inside). */
+function distToSolidAabb(x, y, solid, pad) {
+  const L = solid.cx - solid.hw - pad;
+  const R = solid.cx + solid.hw + pad;
+  const T = solid.cy - solid.hh - pad;
+  const B = solid.cy + solid.hh + pad;
+  const dx = x < L ? L - x : x > R ? x - R : 0;
+  const dy = y < T ? T - y : y > B ? y - B : 0;
+  if (dx === 0 && dy === 0) return 0;
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * True when a waypoint sits in a pinch / squeeze next to some other solid
+ * (classic dual-tower gap: corner is "outside" both pads but unusable).
+ */
+function pointInSolidPinch(state, unit, x, y, exceptSolid, pad = PATH_CLEARANCE_PAD) {
+  // Margin > pad: SE/SW rim / dual-tower gap mouths often sit just outside the
+  // neighbor pad yet remain an impassable squeeze.
+  const near = pad * 3;
+  for (const solid of groundSolidsFor(state, unit)) {
+    if (solid === exceptSolid) continue;
+    // Same identity when solids are rebuilt each call — match by center.
+    if (
+      exceptSolid &&
+      Math.abs(solid.cx - exceptSolid.cx) < 0.5 &&
+      Math.abs(solid.cy - exceptSolid.cy) < 0.5
+    ) {
+      continue;
+    }
+    if (distToSolidAabb(x, y, solid, pad) < near) return true;
+  }
+  return false;
+}
+
+/**
+ * World point just outside a building's footprint on walkable ground.
+ * Samples free space (roads included) — not the build-cell grid, so a house
+ * beside the road does not spawn trainees into the pocket across the lane.
+ */
+/**
+ * Resolve march lane for the next unit from this building.
+ * Equidistant mid buildings alternate 0/1 on every unit; others stay fixed.
+ * @param {{ lane?: number|null, laneFlexible?: boolean, spawnLaneFlip?: number }} building
+ * @returns {0|1}
+ */
+export function nextProductionLane(building) {
+  if (building?.laneFlexible) {
+    const lane = building.spawnLaneFlip === 1 ? 1 : 0;
+    building.spawnLaneFlip = 1 - lane;
+    return lane;
+  }
+  return Number.isFinite(building?.lane) ? /** @type {0|1} */ (building.lane) : 0;
+}
+
+export function productionSpawnPos(state, building, slot = 0, laneOverride = null) {
+  const half = buildingFootprintHalf(state.map, building.footprint);
+  const fieldDir = building.side === "player" ? 1 : -1;
+  const pad = UNIT_RADIUS + 2;
+  const lane =
+    laneOverride === 0 || laneOverride === 1
+      ? laneOverride
+      : Number.isFinite(building.lane)
+        ? building.lane
+        : 0;
+  const laneY = laneYAt(state.map, lane, building.x);
+  const solids = spawnBlockingSolids(state);
+  const reachSet = buildLaneReachabilitySet(state, {
+    solids,
+    origin: { x: building.x, y: building.y },
+    maxRadius: state.map.cellSize * 14,
+  });
+  const margin = pad + 4;
+
+  /** @type {{ x: number, y: number, score: number }[]} */
+  const candidates = [];
+  const consider = (x, y) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    if (
+      x < margin ||
+      y < margin ||
+      x > state.map.width - margin ||
+      y > state.map.height - margin
+    ) {
+      return;
+    }
+    if (pointBlockedBySolids(x, y, solids, pad)) return;
+    // Reject sealed courtyards (own-building pockets with no path to a road).
+    if (!isLaneReachable(state, x, y, { solids, reachSet })) return;
+    const dx = x - building.x;
+    const dy = y - building.y;
+    const dist = Math.hypot(dx, dy);
+    // Prefer the near rim, field-facing side, and the unit's march lane (road).
+    const fieldPenalty = dx * fieldDir >= -12 ? 0 : 90;
+    const lanePenalty = Math.abs(y - laneY) * 0.45;
+    candidates.push({ x, y, score: dist + fieldPenalty + lanePenalty });
+  };
+
+  const ringStep = Math.max(20, state.map.cellSize * 0.18);
+  for (let ring = 0; ring < 10; ring += 1) {
+    const dist = half + pad + 6 + ring * ringStep;
+    const spokes = 16;
+    for (let k = 0; k < spokes; k += 1) {
+      const ang = ((k + (ring % 2) * 0.5) / spokes) * Math.PI * 2;
+      consider(building.x + Math.cos(ang) * dist, building.y + Math.sin(ang) * dist);
+    }
+    // Cardinal / lane-biased samples — road is walkable even without build cells.
+    consider(building.x + fieldDir * dist, building.y);
+    consider(building.x - fieldDir * dist, building.y);
+    consider(building.x, building.y - dist);
+    consider(building.x, building.y + dist);
+    const toLane = laneY - building.y;
+    if (Math.abs(toLane) > 4) {
+      const sign = Math.sign(toLane);
+      consider(building.x, building.y + sign * dist);
+      consider(building.x + fieldDir * dist * 0.7, building.y + sign * dist * 0.7);
+      // Point on the lane centerline at field-facing offset when in range.
+      if (dist >= Math.abs(toLane)) {
+        const remain = Math.sqrt(dist * dist - toLane * toLane);
+        consider(building.x + fieldDir * remain, laneY);
+        consider(building.x, laneY);
+      }
+    }
+  }
+
+  if (!candidates.length) {
+    // Prefer a reachable lane mouth over dumping into a sealed courtyard.
+    const laneFallback = {
+      x: building.x + fieldDir * (half + pad + 8),
+      y: laneY,
+    };
+    if (isLaneReachable(state, laneFallback.x, laneFallback.y, { solids, reachSet })) {
+      return laneFallback;
+    }
+    return {
+      x: building.x + fieldDir * (half + pad + 8),
+      y: building.y,
+    };
+  }
+
+  candidates.sort((a, b) => a.score - b.score || a.y - b.y || a.x - b.x);
+  /** @type {{ x: number, y: number, score: number }[]} */
+  const unique = [];
+  for (const c of candidates) {
+    if (unique.some((u) => Math.hypot(u.x - c.x, u.y - c.y) < 14)) continue;
+    unique.push(c);
+    if (unique.length >= 12) break;
+  }
+  // Spread multi-unit / Call-to-Arms spawns along the shortlist.
+  const pick = unique[Math.abs(slot) % Math.min(4, unique.length)];
+  return { x: pick.x, y: pick.y };
+}
+
 function spawnUnit(state, building, def) {
   const spawnIds = productionSpawnUnitIds(def);
   if (!spawnIds.length) return;
 
   const visual = { buildingId: def.id, mark: def.hotkey ?? "?", trained: true };
   let trainedAny = false;
+  let spawnSlot = 0;
   for (const unitTypeId of spawnIds) {
+    const lane = nextProductionLane(building);
+    const pos = productionSpawnPos(state, building, spawnSlot++, lane);
     const unit = createUnitAt(
       state,
       unitTypeId,
       building.side,
-      building.lane,
-      building.x,
-      building.y,
+      lane,
+      pos.x,
+      pos.y,
       visual,
     );
     if (unit) {
@@ -688,21 +1273,37 @@ function spawnUnit(state, building, def) {
   for (const ability of shrineAbilities.slice(0, stackLimit)) {
     if (state.rng() >= (Number(ability.extraSpawnChance) || 0)) continue;
     for (const unitTypeId of spawnIds) {
+      const lane = nextProductionLane(building);
+      const pos = productionSpawnPos(state, building, spawnSlot++, lane);
       createUnitAt(
         state,
         unitTypeId,
         building.side,
-        building.lane,
-        building.x,
-        building.y,
+        lane,
+        pos.x,
+        pos.y,
         visual,
       );
     }
   }
 }
 
-/** Soft body radius — units try to keep ~2× this apart. */
+/**
+ * Pathing / solid pad radius (walls, forests, buildings). Kept modest so
+ * adjacent forest tiles do not form an inescapable padded seam.
+ */
 export const UNIT_RADIUS = 11;
+/**
+ * Soft body vs other units — units try to keep ~2× this apart.
+ * Tracks the drawn icon (~7 × UNIT_SCALE ≈ 42 wu in render.js) so oversized
+ * sprites do not stack on a tiny pathing radius.
+ */
+export const UNIT_SEPARATION_RADIUS = 28;
+/** WC3-style clearance: corridors narrower than this are not pathable. */
+export const PATH_CLEARANCE_PAD = UNIT_RADIUS + 1;
+/** Chase/march stall window before forcing a gate/lane repath. */
+const PATH_STALL_TICKS = 18;
+const PATH_STALL_MOVE_EPS = 1.25;
 
 function steerSide(id) {
   let h = 0;
@@ -750,8 +1351,10 @@ export function flowSteerGoal(state, unit) {
 }
 
 /**
- * Ground units leaving their own base must skirt the keep on the lane's side,
- * never cut across the far face (north units go above, south units go below).
+ * Ground units still west/east of their own keep face.
+ * Roads clear the keep in Y, so join the lane centerline (including behind the
+ * castle) and march forward — do not hug the keep's outer walls. Only eject
+ * along the lane-side face when the body is actually overlapping the keep.
  */
 export function ownCastleBypassGoal(state, unit) {
   const map = state.map;
@@ -765,35 +1368,25 @@ export function ownCastleBypassGoal(state, unit) {
     unit.side === "player" ? unit.x < clearX : unit.x > clearX;
   if (!stillBehind) return null;
 
-  const castleMidY = castle.y + castle.h / 2;
-  // Path hugs the keep face that faces this unit's road.
-  const bypassY =
-    laneY <= castleMidY ? castle.y - pad : castle.y + castle.h + pad;
   const inCastleY =
     unit.y > castle.y - pad && unit.y < castle.y + castle.h + pad;
   const inCastleX =
     unit.x >= castle.x - pad && unit.x <= castle.x + castle.w + pad;
+  const look = (70 / 40) * map.cellSize;
+  const slotY = laneY + laneSlotOffset(unit, map.laneHalf);
 
-  // Still body-blocked by the keep — slide along the correct face first.
-  if (inCastleY && (inCastleX || stillBehind)) {
-    if (Math.abs(unit.y - bypassY) > 8) {
-      const holdX =
-        unit.side === "player"
-          ? Math.min(unit.x + dir * 6, castle.x - pad)
-          : Math.max(unit.x + dir * 6, castle.x + castle.w + pad);
-      return { x: inCastleX ? unit.x : holdX, y: bypassY };
+  // Body stuck on the keep — slide out to the lane-side face, then to the road.
+  if (inCastleX && inCastleY) {
+    const castleMidY = castle.y + castle.h / 2;
+    const faceY =
+      laneY <= castleMidY ? castle.y - pad : castle.y + castle.h + pad;
+    if (Math.abs(unit.y - faceY) > 8) {
+      return { x: unit.x, y: faceY };
     }
   }
 
-  // Clear vertically on the lane side — push past the keep, then onto the road.
-  const pastX = clearX + dir * 24;
-  if (Math.abs(unit.y - laneY) > map.laneHalf * 0.9) {
-    return { x: pastX, y: bypassY };
-  }
-  return {
-    x: pastX,
-    y: laneY + laneSlotOffset(unit, map.laneHalf),
-  };
+  // Free space behind/beside the keep: pull onto the road and advance along it.
+  return { x: unit.x + dir * look, y: slotY };
 }
 
 /** When near a wall that still blocks the path, snap onto the road gate first. */
@@ -911,6 +1504,248 @@ function sameMotionLayer(state, a, b) {
   return isAirUnit(state, a) === isAirUnit(state, b);
 }
 
+/** True when the open segment (ax,ay)→(bx,by) clips an expanded solid AABB. */
+function segmentHitsSolid(ax, ay, bx, by, solid, pad) {
+  const L = solid.cx - solid.hw - pad;
+  const R = solid.cx + solid.hw + pad;
+  const T = solid.cy - solid.hh - pad;
+  const B = solid.cy + solid.hh + pad;
+  const inside = (x, y) => x > L && x < R && y > T && y < B;
+  if (inside(ax, ay) || inside(bx, by)) return true;
+  const dx = bx - ax;
+  const dy = by - ay;
+  let t0 = 0;
+  let t1 = 1;
+  const clip = (p, q) => {
+    if (p === 0) return q >= 0;
+    const t = q / p;
+    if (p < 0) {
+      if (t > t1) return false;
+      if (t > t0) t0 = t;
+    } else {
+      if (t < t0) return false;
+      if (t < t1) t1 = t;
+    }
+    return true;
+  };
+  return (
+    clip(-dx, ax - L) &&
+    clip(dx, R - ax) &&
+    clip(-dy, ay - T) &&
+    clip(dy, B - ay) &&
+    t0 < t1
+  );
+}
+
+/**
+ * Corner / gate waypoint around a solid that blocks the straight chase line.
+ * Prefers the unit's lane face for keeps; walls redirect to the road gate.
+ * Corners without WC3-style clearance (pinch between solids) are rejected.
+ */
+function bypassWaypointForSolid(state, unit, solid, goalX, goalY) {
+  const pad = UNIT_RADIUS + 8;
+  const bevel = 28;
+  const L = solid.cx - solid.hw - pad;
+  const R = solid.cx + solid.hw + pad;
+  const T = solid.cy - solid.hh - pad;
+  const B = solid.cy + solid.hh + pad;
+  const laneY = laneYAt(state.map, unit.lane, unit.x);
+
+  if (solid.isWall) {
+    if (Math.abs(unit.y - laneY) > state.map.laneHalf * 0.85) {
+      const mouthX = unit.x <= solid.cx ? L : R;
+      return { x: mouthX, y: laneY };
+    }
+  }
+
+  const solidKey = `${solid.cx.toFixed(0)},${solid.cy.toFixed(0)}`;
+
+  // Beveled outer corners first (clear of both faces), then face slides / lane.
+  // Same-Y slides along a face often clip the pad and force the long wrong way.
+  const candidates = [
+    { x: L - bevel, y: T - bevel },
+    { x: R + bevel, y: T - bevel },
+    { x: L - bevel, y: B + bevel },
+    { x: R + bevel, y: B + bevel },
+    { x: unit.x, y: T - bevel },
+    { x: unit.x, y: B + bevel },
+    { x: L - bevel, y: unit.y },
+    { x: R + bevel, y: unit.y },
+    { x: L - bevel, y: laneY },
+    { x: R + bevel, y: laneY },
+    { x: L, y: T },
+    { x: R, y: T },
+    { x: L, y: B },
+    { x: R, y: B },
+  ];
+  const preferTop = laneY < solid.cy;
+  const curGoalDist = Math.hypot(goalX - unit.x, goalY - unit.y);
+  let best = null;
+  let bestScore = Infinity;
+  for (const corner of candidates) {
+    const hop = Math.hypot(corner.x - unit.x, corner.y - unit.y);
+    // Already standing on this slide — pick the next corner toward the goal.
+    if (hop < UNIT_RADIUS * 2) continue;
+    // Inflated obstacles: skip points inside another solid's pad (pinch).
+    if (!pointHasPathClearance(state, unit, corner.x, corner.y, PATH_CLEARANCE_PAD)) {
+      continue;
+    }
+    // Also reject "outside but squeezed" corners between two solids.
+    if (pointInSolidPinch(state, unit, corner.x, corner.y, solid, PATH_CLEARANCE_PAD)) {
+      continue;
+    }
+    // Reachable without clipping any solid (including this one).
+    if (
+      !segmentHasPathClearance(
+        state,
+        unit,
+        unit.x,
+        unit.y,
+        corner.x,
+        corner.y,
+        PATH_CLEARANCE_PAD,
+      )
+    ) {
+      continue;
+    }
+    const viaGoal = Math.hypot(goalX - corner.x, goalY - corner.y);
+    let score = hop + viaGoal;
+    // Prefer true outer / beveled exits over rim corners.
+    if (Math.abs(corner.x - solid.cx) > solid.hw + pad + 8) score -= 100;
+    if (Math.abs(corner.y - solid.cy) > solid.hh + pad + 8) score -= 80;
+    // Demand progress toward the chase goal so side-slides don't become sticky.
+    if (viaGoal >= curGoalDist - 8) score += 220;
+    // Soft bias toward the lane-facing keep face, but not if the goal is
+    // clearly on the opposite vertical side (chase around the short way).
+    if (solid.isCastle || solid.isForest) {
+      if (preferTop && corner.y > solid.cy) score += 64;
+      if (!preferTop && corner.y < solid.cy) score += 64;
+    }
+    // Strong wrong-side penalties — weak ones let SE units skate south forever.
+    // (Do not hard-reject all regressions: dual-tower pinches need a side hop.)
+    const wrongY =
+      (goalY < solid.cy && corner.y > solid.cy) ||
+      (goalY > solid.cy && corner.y < solid.cy);
+    const wrongX =
+      (goalX < solid.cx && corner.x > solid.cx) ||
+      (goalX > solid.cx && corner.x < solid.cx);
+    if (wrongY) score += 320;
+    if (wrongX) score += 320;
+    if (wrongX && wrongY) score += 200;
+    if (score < bestScore) {
+      bestScore = score;
+      best = corner;
+    }
+  }
+  if (best) {
+    // Commit only beveled exits — face slides must be free to retarget (pinches).
+    const beveled =
+      (best.x <= L - 8 || best.x >= R + 8) &&
+      (best.y <= T - 8 || best.y >= B + 8);
+    if (beveled) {
+      unit.pathBypass = { key: solidKey, x: best.x, y: best.y, ttl: 28 };
+    }
+    return best;
+  }
+
+  // No clear corner — pull onto the lane / gate band (WC3: go around, don't squeeze).
+  const march = unit.side === "player" ? 1 : -1;
+  const along = solid.cx + march * (solid.hw + pad + 8);
+  if (pointHasPathClearance(state, unit, along, laneY)) {
+    return { x: along, y: laneY };
+  }
+  const sideX = unit.x < solid.cx ? L - bevel : R + bevel;
+  const sideY = goalY < solid.cy ? T - bevel : B + bevel;
+  if (pointHasPathClearance(state, unit, sideX, sideY)) {
+    unit.pathBypass = { key: solidKey, x: sideX, y: sideY, ttl: 28 };
+    return { x: sideX, y: sideY };
+  }
+  if (pointHasPathClearance(state, unit, sideX, unit.y)) {
+    return { x: sideX, y: unit.y };
+  }
+  if (pointHasPathClearance(state, unit, sideX, laneY)) {
+    return { x: sideX, y: laneY };
+  }
+  return { x: sideX, y: laneY };
+}
+
+/**
+ * Detour chase/march goals around keeps, forests, and wall slabs that the
+ * straight line would ram into (opposite sides of a castle, mid-wall, etc.).
+ */
+export function routeGoalAroundSolids(state, unit, goalX, goalY) {
+  let gx = goalX;
+  let gy = goalY;
+  const pad = UNIT_RADIUS + 6;
+  const solids = groundSolidsFor(state, unit);
+  const directBlocked = () => {
+    for (const solid of solids) {
+      if (
+        solid.isWall &&
+        Math.abs(unit.y - laneYAt(state.map, unit.lane, unit.x)) <=
+          state.map.laneHalf
+      ) {
+        continue;
+      }
+      if (segmentHitsSolid(unit.x, unit.y, goalX, goalY, solid, pad)) return true;
+    }
+    return false;
+  };
+
+  // Stick to one bypass waypoint across blocker swaps (dual-tower thrash).
+  const commit = unit.pathBypass;
+  if (
+    commit &&
+    (commit.ttl ?? 0) > 0 &&
+    Number.isFinite(commit.x) &&
+    Number.isFinite(commit.y) &&
+    directBlocked()
+  ) {
+    commit.ttl -= 1;
+    const hop = Math.hypot(commit.x - unit.x, commit.y - unit.y);
+    if (commit.prevHop != null && hop > commit.prevHop + 10) {
+      unit.pathBypass = null;
+    } else if (hop >= UNIT_RADIUS * 1.5) {
+      commit.prevHop = hop;
+      return { x: commit.x, y: commit.y };
+    }
+  }
+
+  for (let iter = 0; iter < 4; iter += 1) {
+    let blocker = null;
+    let blockerDist = Infinity;
+    for (const solid of solids) {
+      // Gate band crossings are handled by routeGoalThroughGates; still detour
+      // when the line clips a wall slab off the road (mid-pocket wall, etc.).
+      if (
+        solid.isWall &&
+        Math.abs(unit.y - laneYAt(state.map, unit.lane, unit.x)) <=
+          state.map.laneHalf
+      ) {
+        continue;
+      }
+      if (!segmentHitsSolid(unit.x, unit.y, gx, gy, solid, pad)) continue;
+      const d = Math.hypot(solid.cx - unit.x, solid.cy - unit.y);
+      if (d < blockerDist) {
+        blockerDist = d;
+        blocker = solid;
+      }
+    }
+    if (!blocker) break;
+    const waypoint = bypassWaypointForSolid(state, unit, blocker, gx, gy);
+    if (!waypoint) break;
+    if (
+      Math.hypot(waypoint.x - gx, waypoint.y - gy) < 4 &&
+      Math.hypot(waypoint.x - unit.x, waypoint.y - unit.y) < 4
+    ) {
+      break;
+    }
+    gx = waypoint.x;
+    gy = waypoint.y;
+  }
+  return { x: gx, y: gy };
+}
+
 /**
  * Ground units must cross base walls only through lane-corridor gates.
  * Redirect the goal to the nearest gate mouth, then through the opening.
@@ -968,12 +1803,197 @@ export function routeGoalThroughGates(state, unit, goalX, goalY) {
   return { x: goalX, y: goalY };
 }
 
+function collectStandingObstacles(state, unit) {
+  const out = [];
+  for (const u of state.units) {
+    if (u.hp <= 0 || u.id === unit.id) continue;
+    if (!sameMotionLayer(state, unit, u)) continue;
+    if (!isSeparationLocked(state, u)) continue;
+    out.push({ x: u.x, y: u.y, id: u.id });
+  }
+  return out;
+}
+
+function chaseIgnoreStandingIds(unit) {
+  const ignore = new Set();
+  if (unit.target?.type === "unit" && unit.target.id != null) {
+    ignore.add(String(unit.target.id));
+  }
+  return ignore;
+}
+
+function chaseLineBlocked(state, unit, goalX, goalY) {
+  return segmentBlocked(unit.x, unit.y, goalX, goalY, {
+    solids: groundSolidsFor(state, unit),
+    pad: PATH_CLEARANCE_PAD,
+    standing: collectStandingObstacles(state, unit),
+    standingRadius: UNIT_SEPARATION_RADIUS,
+    ignoreStandingIds: chaseIgnoreStandingIds(unit),
+  });
+}
+
+/**
+ * Maintain / refresh local A* navPath for blocked chase. Mutates unit.
+ * @returns {{ steerX: number, steerY: number } | null} waypoint to follow, or null
+ */
+function updateChaseNavPath(state, unit, goalX, goalY, dt) {
+  const goalKey = `${goalX.toFixed(0)},${goalY.toFixed(0)}`;
+
+  const runSearch = () => {
+    const found = findLocalPath({
+      startX: unit.x,
+      startY: unit.y,
+      goalX,
+      goalY,
+      mapWidth: state.map.width,
+      mapHeight: state.map.height,
+      cellSize: state.map.cellSize,
+      solids: groundSolidsFor(state, unit),
+      pad: PATH_CLEARANCE_PAD,
+      standing: collectStandingObstacles(state, unit),
+      standingRadius: UNIT_SEPARATION_RADIUS,
+      ignoreStandingIds: chaseIgnoreStandingIds(unit),
+    });
+    if (found?.points?.length) {
+      unit.navPath = {
+        points: found.points,
+        goalKey,
+        nextIndex: 0,
+        repathIn: NAV_REPATH_INTERVAL,
+        failWait: 0,
+      };
+      return true;
+    }
+    return false;
+  };
+
+  const blacklistAndClear = () => {
+    const tid = unit.target?.type === "unit" ? unit.target.id : null;
+    if (tid != null) {
+      if (!unit.targetBlacklist) unit.targetBlacklist = {};
+      unit.targetBlacklist[String(tid)] = NAV_BLACKLIST_TTL;
+    }
+    unit.target = null;
+    unit.navPath = null;
+    unit.pathPhase = "march";
+  };
+
+  const steerFromNav = () => {
+    const nav = unit.navPath;
+    if (!nav?.points?.length) return null;
+    const steer = navPathSteerPoint(nav, unit.x, unit.y, UNIT_RADIUS * 2);
+    if (!steer) {
+      unit.navPath = null;
+      return null;
+    }
+    return { steerX: steer.x, steerY: steer.y };
+  };
+
+  if (!chaseLineBlocked(state, unit, goalX, goalY)) {
+    unit.navPath = null;
+    return null;
+  }
+
+  let nav = unit.navPath;
+
+  // Waiting after a full-radius search failure.
+  if (nav && nav.goalKey === goalKey && (nav.failWait ?? 0) > 0) {
+    nav.failWait -= dt;
+    if (runSearch()) return steerFromNav();
+    if (nav.failWait <= 0) {
+      blacklistAndClear();
+      return null;
+    }
+    return null;
+  }
+
+  const edgeBlocked = () => {
+    const n = unit.navPath;
+    if (!n?.points?.length) return true;
+    const next = n.points[n.nextIndex];
+    if (!next) return true;
+    return segmentBlocked(unit.x, unit.y, next.x, next.y, {
+      solids: groundSolidsFor(state, unit),
+      pad: PATH_CLEARANCE_PAD,
+      standing: collectStandingObstacles(state, unit),
+      standingRadius: UNIT_SEPARATION_RADIUS,
+      ignoreStandingIds: chaseIgnoreStandingIds(unit),
+    });
+  };
+
+  let needRepath =
+    !nav ||
+    nav.goalKey !== goalKey ||
+    !nav.points?.length ||
+    (nav.repathIn ?? 0) <= 0 ||
+    edgeBlocked();
+
+  if (!needRepath) {
+    nav.repathIn = (nav.repathIn ?? NAV_REPATH_INTERVAL) - dt;
+    return steerFromNav();
+  }
+
+  if (runSearch()) return steerFromNav();
+
+  unit.navPath = {
+    points: [],
+    goalKey,
+    nextIndex: 0,
+    repathIn: 0,
+    failWait: NAV_FAIL_WAIT,
+  };
+  return null;
+}
+
 /**
  * Move toward a goal with local sidestep when another unit blocks the way.
  * Avoidance is layer-aware (air ignores ground and vice versa).
  */
 export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
+  let skipSolidDetour = false;
+  let usingNavPath = false;
   if (!stats.isAir) {
+    // Own-building courtyard: teleport to the nearest open lane mouth.
+    // Skip while already on a road band — armies marching there never need this.
+    if (!pointOnLaneBand(state.map, unit.x, unit.y)) {
+      const pocketCd = unit.pocketEjectCd ?? 0;
+      if (pocketCd <= 0) {
+        unit.pocketEjectCd = 12;
+        if (isTrappedInOwnBuildingPocket(state, unit)) {
+          const eject = findOwnPocketEjectPoint(state, unit);
+          if (eject) {
+            unit.x = eject.x;
+            unit.y = eject.y;
+            unit.pathStall = 0;
+            state.unitIndex?.update(unit);
+            return;
+          }
+        }
+      } else {
+        unit.pocketEjectCd = pocketCd - 1;
+      }
+    }
+    // Stall recovery: slide laterally to clear space, don't re-enter the pinch.
+    if ((unit.pathStall ?? 0) >= PATH_STALL_TICKS) {
+      const laneY = laneYAt(state.map, unit.lane, unit.x);
+      const march = unit.side === "player" ? 1 : -1;
+      const cs = state.map.cellSize;
+      const escapes = [
+        { x: unit.x - cs * 2, y: unit.y },
+        { x: unit.x + cs * 2, y: unit.y },
+        { x: unit.x - cs * 2, y: laneY },
+        { x: unit.x + cs * 2, y: laneY },
+        { x: unit.x + march * cs * 1.5, y: laneY },
+      ];
+      const escape =
+        escapes.find((p) =>
+          pointHasPathClearance(state, unit, p.x, p.y, PATH_CLEARANCE_PAD),
+        ) ?? escapes[escapes.length - 1];
+      goalX = escape.x;
+      goalY = escape.y;
+      unit.pathStall = 0;
+      skipSolidDetour = true;
+    }
     const around = ownCastleBypassGoal(state, unit);
     if (around) {
       const castle =
@@ -982,18 +2002,129 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
         unit.side === "player"
           ? castle.x + castle.w + UNIT_RADIUS
           : castle.x - UNIT_RADIUS;
-      // Only divert when the goal still lies past the keep (not local fights / retreat).
       const goalPastKeep =
         unit.side === "player" ? goalX >= clearX : goalX <= clearX;
-      if (goalPastKeep) {
+      // Also divert when the chase line itself clips the keep (melee on
+      // opposite faces used to ignore bypass because goalX was not "past").
+      const pad = UNIT_RADIUS + 6;
+      const keepSolid = {
+        cx: castle.x + castle.w / 2,
+        cy: castle.y + castle.h / 2,
+        hw: castle.w / 2,
+        hh: castle.h / 2,
+      };
+      const chaseHitsKeep = segmentHitsSolid(
+        unit.x,
+        unit.y,
+        goalX,
+        goalY,
+        keepSolid,
+        pad,
+      );
+      if (goalPastKeep || chaseHitsKeep) {
         goalX = around.x;
         goalY = around.y;
       }
     }
-    const routed = routeGoalThroughGates(state, unit, goalX, goalY);
-    goalX = routed.x;
-    goalY = routed.y;
+    const gated = routeGoalThroughGates(state, unit, goalX, goalY);
+    goalX = gated.x;
+    goalY = gated.y;
+    // Chase with a focused target: local A* when the straight line is blocked.
+    const useNav =
+      unit.target &&
+      (unit.pathPhase === "chase" || unit.pathPhase === "attack");
+    if (useNav && !skipSolidDetour) {
+      const steered = updateChaseNavPath(state, unit, goalX, goalY, dt);
+      if (steered) {
+        goalX = steered.steerX;
+        goalY = steered.steerY;
+        usingNavPath = true;
+        skipSolidDetour = true;
+        unit.pathBypass = null;
+      } else if (unit.navPath && (unit.navPath.failWait ?? 0) > 0) {
+        // Waiting for a path to open — do not grind into spines.
+        state.unitIndex?.update(unit);
+        return;
+      }
+    }
+    if (!skipSolidDetour) {
+      const detoured = routeGoalAroundSolids(state, unit, goalX, goalY);
+      goalX = detoured.x;
+      goalY = detoured.y;
+    }
   }
+  // Body ahead: commit a side/forward waypoint so rear ranks slip past instead
+  // of grinding into the spine (same pathBypass slot as solid detours).
+  // Skip when following an A* nav path — that already chose the flank.
+  if (!stats.isAir && !usingNavPath) {
+    const bodyLook = UNIT_SEPARATION_RADIUS * 3.4;
+    let bodyBlock = null;
+    let bestAhead = -Infinity;
+    const chaseX = goalX;
+    const chaseY = goalY;
+    const gdx = chaseX - unit.x;
+    const gdy = chaseY - unit.y;
+    const gLen = Math.hypot(gdx, gdy) || 1;
+    const gvx = gdx / gLen;
+    const gvy = gdy / gLen;
+    for (const other of nearbyUnits(state, unit.x, unit.y, bodyLook)) {
+      if (other.id === unit.id || other.hp <= 0) continue;
+      if (!sameMotionLayer(state, unit, other)) continue;
+      // Fellow marchers: soft sidestep / escort pacing only. Hard body bypass
+      // is for anchored allies (fighting/stunned) and enemy bodies.
+      if (other.side === unit.side && !isSeparationLocked(state, other)) continue;
+      const ox = other.x - unit.x;
+      const oy = other.y - unit.y;
+      const od = Math.hypot(ox, oy);
+      if (od > bodyLook || od < 0.05) continue;
+      const ahead = ox * gvx + oy * gvy;
+      if (ahead < UNIT_RADIUS * 0.2) continue;
+      const sideDist = Math.abs(ox * -gvy + oy * gvx);
+      if (sideDist > UNIT_SEPARATION_RADIUS * 1.35) continue;
+      // Front-most body in the chase cone (anchored fighters win ties).
+      const rank = ahead + (isSeparationLocked(state, other) ? 8 : 0);
+      if (rank > bestAhead) {
+        bestAhead = rank;
+        bodyBlock = other;
+      }
+    }
+    if (bodyBlock) {
+      const commit = unit.pathBypass;
+      const bodyKey = `u:${bodyBlock.id}`;
+      const hopTo = (c) => Math.hypot(c.x - unit.x, c.y - unit.y);
+      if (
+        commit &&
+        commit.key === bodyKey &&
+        (commit.ttl ?? 0) > 0 &&
+        hopTo(commit) >= UNIT_RADIUS * 1.5
+      ) {
+        commit.ttl -= 1;
+        if (commit.prevHop != null && hopTo(commit) > commit.prevHop + 8) {
+          // Not closing — drop and pick a fresh side (mirror).
+          unit.pathBypass = null;
+        } else {
+          commit.prevHop = hopTo(commit);
+          goalX = commit.x;
+          goalY = commit.y;
+        }
+      }
+      if (!unit.pathBypass || unit.pathBypass.key !== bodyKey) {
+        const wp = bypassWaypointForUnit(state, unit, bodyBlock, chaseX, chaseY);
+        if (wp) {
+          unit.pathBypass = {
+            key: bodyKey,
+            x: wp.x,
+            y: wp.y,
+            ttl: 26,
+            prevHop: hopTo(wp),
+          };
+          goalX = wp.x;
+          goalY = wp.y;
+        }
+      }
+    }
+  }
+
   let dx = goalX - unit.x;
   let dy = goalY - unit.y;
   let dist = Math.hypot(dx, dy);
@@ -1023,8 +2154,9 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
     }
   }
 
-  // Ground units sidestep enemy buildings / castles (own buildings are not solids).
-  if (!stats.isAir) {
+  // Ground units sidestep buildings / castles only when we do not already have
+  // a solid-detour waypoint — stacking sidestep on bypass causes corner chatter.
+  if (!stats.isAir && !unit.pathBypass) {
     for (const solid of groundSolidsFor(state, unit)) {
       // Walls: gate routing. Forests: resolveUnitOutOfSolids only — "sidestepping"
       // a long midforest strip pushes lane-0 units south (into the trees) and
@@ -1045,45 +2177,245 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
     }
   }
 
-  if (block) {
-    const laneY = laneYAt(state.map, unit.lane, unit.x);
-    const side =
-      blockIsSolid && block.cy != null
-        ? laneY < block.cy
-          ? -1
-          : 1
-        : steerSide(unit.id);
-    const px = -vy * side;
-    const py = vx * side;
-    // Keep most forward momentum — hard sidestep stalls dense lane crowds.
-    vx = vx * 0.55 + px * 0.45;
-    vy = vy * 0.55 + py * 0.45;
-    const vl = Math.hypot(vx, vy) || 1;
-    vx /= vl;
-    vy /= vl;
+  // Local A* already chose the corridor — do not layer spine sidestep on top.
+  if (block && !usingNavPath) {
+    const blockY = blockIsSolid ? block.cy : block.y;
+    const blockX = blockIsSolid ? block.cx : block.x;
+    let side;
+    const hardBody =
+      !blockIsSolid &&
+      (isSeparationLocked(state, block) || block.side !== unit.side);
+    if (blockIsSolid && blockX != null && blockY != null) {
+      // Slide on the outside of the AABB: pick the perpendicular that increases
+      // separation from the solid center (goal/lane signs used to push INTO the
+      // face, causing corner chatter).
+      const awayX = unit.x - blockX;
+      const awayY = unit.y - blockY;
+      const awayDot = -vy * awayX + vx * awayY;
+      side = awayDot >= 0 ? 1 : -1;
+    } else if (hardBody && blockX != null && blockY != null) {
+      // Anchored/enemy: open away from the body, and away from nearby buildings.
+      const awayX = unit.x - blockX;
+      const awayY = unit.y - blockY;
+      const awayDot = -vy * awayX + vx * awayY;
+      side = awayDot >= 0 ? 1 : -1;
+      const probeDist = (s) => {
+        const nx = unit.x + (-vy * s) * look;
+        const ny = unit.y + (vx * s) * look;
+        let nearest = Infinity;
+        for (const solid of groundSolidsFor(state, unit)) {
+          if (solid.isWall || solid.isForest) continue;
+          nearest = Math.min(nearest, distToSolidAabb(nx, ny, solid, 0));
+        }
+        return nearest;
+      };
+      if (probeDist(side) + 12 < probeDist(-side)) side = -side;
+    } else if (blockY != null) {
+      const laneY = laneYAt(state.map, unit.lane, unit.x);
+      side = laneY < blockY ? -1 : 1;
+    } else {
+      side = steerSide(unit.id);
+    }
+    // Anchored/enemy bodies: almost pure lateral. Fellow marchers keep column
+    // forward so support casters do not skate past their escort.
+    const fwd = blockIsSolid ? 0.55 : hardBody ? 0.14 : 0.28;
+    const sideW = 1 - fwd;
+    const probe = (s) => {
+      const px = -vy * s;
+      const py = vx * s;
+      const nx = unit.x + (vx * fwd + px * sideW) * look;
+      const ny = unit.y + (vy * fwd + py * sideW) * look;
+      if (!stats.isAir && !pointHasPathClearance(state, unit, nx, ny, PATH_CLEARANCE_PAD)) {
+        return false;
+      }
+      return !unitOverlapsOthersAt(state, unit, nx, ny);
+    };
+    if (!probe(side) && probe(-side)) side = -side;
+    else if (!probe(side) && !probe(-side)) {
+      // Both laterals blocked. If we already committed a body/solid bypass,
+      // keep walking to it; otherwise wait behind anchored/enemy bodies
+      // (do not grind into the spine). Soft-stack with fellow marchers.
+      side = 0;
+      if (
+        !blockIsSolid &&
+        !unit.pathBypass &&
+        (isSeparationLocked(state, block) || block.side !== unit.side)
+      ) {
+        unit.pathStall = (unit.pathStall ?? 0) + 2;
+        state.unitIndex?.update(unit);
+        return;
+      }
+    }
+    if (side !== 0) {
+      const px = -vy * side;
+      const py = vx * side;
+      vx = vx * fwd + px * sideW;
+      vy = vy * fwd + py * sideW;
+      const vl = Math.hypot(vx, vy) || 1;
+      vx /= vl;
+      vy /= vl;
+    }
   }
 
+  const prevX = unit.x;
+  const prevY = unit.y;
   const step = stats.moveSpeed * dt;
+  const solidsNow = !stats.isAir ? groundSolidsFor(state, unit) : null;
+  const prevClear =
+    !solidsNow ||
+    !pointBlockedBySolids(prevX, prevY, solidsNow, PATH_CLEARANCE_PAD);
   unit.x += vx * step;
   unit.y += vy * step;
-  if (!stats.isAir) resolveUnitOutOfSolids(state, unit);
+  if (!stats.isAir) {
+    resolveUnitOutOfSolids(state, unit);
+    // Do not tunnel into / through AABBs: if we left free space and still
+    // overlap after resolve, try axis slides then stay put.
+    if (prevClear) {
+      const stillBlocked = () =>
+        pointBlockedBySolids(
+          unit.x,
+          unit.y,
+          groundSolidsFor(state, unit),
+          PATH_CLEARANCE_PAD,
+        );
+      if (stillBlocked()) {
+        unit.x = prevX + vx * step;
+        unit.y = prevY;
+        resolveUnitOutOfSolids(state, unit);
+        if (stillBlocked()) {
+          unit.x = prevX;
+          unit.y = prevY + vy * step;
+          resolveUnitOutOfSolids(state, unit);
+          if (stillBlocked()) {
+            unit.x = prevX;
+            unit.y = prevY;
+          }
+        }
+      }
+    }
+  }
+  // Living units are hard obstacles: only the mover yields (WC3-style body).
+  // Cap per-frame push to moveSpeed*dt so yields never look like teleports.
+  resolveUnitOutOfUnits(state, unit, stats.moveSpeed * dt);
+  if (!stats.isAir) {
+    const moved = Math.hypot(unit.x - prevX, unit.y - prevY);
+    if (moved < PATH_STALL_MOVE_EPS && dist > stats.moveSpeed * dt * 2) {
+      unit.pathStall = (unit.pathStall ?? 0) + 1;
+    } else {
+      unit.pathStall = 0;
+    }
+  }
   state.unitIndex?.update(unit);
 }
 
+/** Collision radius between two ground/air bodies (soft-separation diameter). */
+function unitBodyRadius() {
+  return UNIT_SEPARATION_RADIUS;
+}
+
+function unitOverlapsOthersAt(state, unit, x, y) {
+  const minDist = unitBodyRadius() * 2;
+  for (const other of nearbyUnits(state, x, y, minDist)) {
+    if (other.id === unit.id || other.hp <= 0) continue;
+    if (!sameMotionLayer(state, unit, other)) continue;
+    if (Math.hypot(other.x - x, other.y - y) < minDist - 0.5) return true;
+  }
+  return false;
+}
+
+/**
+ * Push `unit` out of overlapping same-layer bodies. Never moves the others —
+ * the stepper yields so a stopped fighter is not bowled down the lane.
+ * @param {number} [maxPush] cap displacement this call (≈ moveSpeed*dt)
+ */
+export function resolveUnitOutOfUnits(state, unit, maxPush = Infinity) {
+  if (unit.hp <= 0) return;
+  // Rooted / zero-speed fixtures stay pinned (splash & bounce tests).
+  if (isSeparationLocked(state, unit)) return;
+  const minDist = unitBodyRadius() * 2;
+  let budget = Number.isFinite(maxPush) ? Math.max(0, maxPush) : Infinity;
+  for (let n = 0; n < 3; n += 1) {
+    if (budget <= 0) break;
+    let moved = false;
+    for (const other of nearbyUnits(state, unit.x, unit.y, minDist)) {
+      if (budget <= 0) break;
+      if (other.id === unit.id || other.hp <= 0) continue;
+      if (!sameMotionLayer(state, unit, other)) continue;
+      let dx = unit.x - other.x;
+      let dy = unit.y - other.y;
+      let d = Math.hypot(dx, dy);
+      if (d >= minDist) continue;
+      if (d < 0.05) {
+        dx = steerSide(unit.id);
+        dy = 1;
+        d = Math.hypot(dx, dy);
+      }
+      let push = minDist - d;
+      if (Number.isFinite(budget)) {
+        push = Math.min(push, budget);
+        budget -= push;
+      }
+      const ux = dx / d;
+      const uy = dy / d;
+      if (isSeparationLocked(state, other) && !unit.navPath) {
+        // Anchored body (no A* path): soft lateral yield. With navPath the
+        // unit already steers around — keep yield radial and speed-capped.
+        let lx = -uy;
+        let ly = ux;
+        const commit = unit.pathBypass;
+        if (commit && Number.isFinite(commit.x)) {
+          const bx = commit.x - unit.x;
+          const by = commit.y - unit.y;
+          if (lx * bx + ly * by < 0) {
+            lx = -lx;
+            ly = -ly;
+          }
+        } else if (ly * dy + lx * dx < 0) {
+          lx = -lx;
+          ly = -ly;
+        }
+        unit.x += ux * push * 0.22 + lx * push * 0.78;
+        unit.y += uy * push * 0.22 + ly * push * 0.78;
+      } else {
+        unit.x += ux * push;
+        unit.y += uy * push;
+      }
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  state.unitIndex?.update(unit);
+}
+
+
 /**
  * Pathing solids for a unit:
- * - enemy buildings (raiders cannot walk through the foe's base)
+ * - enemy buildings (full 2×2 footprint)
+ * - own non-production buildings (towers, supports, …) — also full 2×2
  * - both castles (walls)
- * Friendly production buildings are intentionally omitted — colliding with them
- * near the keep creates corner traps and units never reach the road.
+ *
+ * Own producers stay walk-through so trainees can leave a crowded keep; they
+ * already spawn beside the footprint ({@link productionSpawnPos}).
  */
 function groundSolidsFor(state, unit) {
-  const half = state.map.cellSize * 0.48;
   const solids = [];
-  const enemySide = unit.side === "player" ? "ai" : "player";
-  for (const b of state[enemySide].buildings) {
-    if (b.hp <= 0) continue;
-    solids.push({ cx: b.x, cy: b.y, hw: half, hh: half });
+  for (const side of ["player", "ai"]) {
+    for (const b of state[side].buildings) {
+      if (b.hp <= 0) continue;
+      if (side === unit.side) {
+        const def = state[side].buildingsById?.[b.defId];
+        if (isProductionDefinition(def)) continue;
+      }
+      // Match the drawn icon box (footprint×cell − inset), not a 1-cell stub.
+      const half = buildingFootprintHalf(state.map, b.footprint) - 4;
+      solids.push({
+        cx: b.x,
+        cy: b.y,
+        hw: half,
+        hh: half,
+        isBuilding: true,
+      });
+    }
   }
   for (const side of ["player", "ai"]) {
     const c = side === "player" ? state.map.playerCastle : state.map.aiCastle;
@@ -1120,8 +2452,10 @@ function groundSolidsFor(state, unit) {
 /** Push a ground unit fully outside enemy-building / castle AABBs. */
 export function resolveUnitOutOfSolids(state, unit) {
   if (isAirUnit(state, unit)) return;
+  const solids = groundSolidsFor(state, unit);
   for (let n = 0; n < 4; n++) {
-    for (const s of groundSolidsFor(state, unit)) {
+    let moved = false;
+    for (const s of solids) {
       const hPad = UNIT_RADIUS + 1;
       const vPad = s.isForest ? 0 : hPad;
       const left = s.cx - s.hw - hPad;
@@ -1159,37 +2493,155 @@ export function resolveUnitOutOfSolids(state, unit) {
           // If horizontal eject pushed us backward into the base, prefer forward exit.
           if (march > 0 && unit.x < s.cx) unit.x = right;
           if (march < 0 && unit.x > s.cx) unit.x = left;
+          moved = true;
           continue;
         }
         if (dl < dr) unit.x = left;
         else unit.x = right;
+        moved = true;
         continue;
       }
-      // Own/enemy keep: eject toward the unit's lane face, not a random short axis.
+      // Own/enemy keep: prefer the lane-facing face when it lands in free space.
       if (s.isCastle) {
         const laneY = laneYAt(state.map, unit.lane, unit.x);
         const preferTop = laneY < s.cy;
         const yDist = preferTop ? dTop : dBot;
         const xDist = Math.min(dl, dr);
         if (yDist <= xDist + 8) {
-          unit.y = preferTop ? top : bottom;
-          continue;
+          const ny = preferTop ? top : bottom;
+          if (!pointBlockedBySolids(unit.x, ny, solids, hPad)) {
+            unit.y = ny;
+            moved = true;
+            continue;
+          }
         }
       }
-      const m = Math.min(dl, dr, dTop, dBot);
-      if (m === dl) unit.x = left;
-      else if (m === dr) unit.x = right;
-      else if (m === dTop) unit.y = top;
-      else unit.y = bottom;
+      // Prefer nearest same-side face/corner. Never eject across the solid
+      // center (that tunnels through dual-tower pinches onto the far side).
+      // Soft-penalize landings that still overlap a neighbor — better than
+      // popping out of a sealed courtyard.
+      const xDist = Math.min(dl, dr);
+      const yDist = Math.min(dTop, dBot);
+      const inCorner = xDist < pad * 1.35 && yDist < pad * 1.35;
+      const sideX = unit.x - s.cx;
+      const sideY = unit.y - s.cy;
+      const candidates = [
+        { x: left, y: unit.y },
+        { x: right, y: unit.y },
+        { x: unit.x, y: top },
+        { x: unit.x, y: bottom },
+        { x: left, y: top },
+        { x: right, y: top },
+        { x: left, y: bottom },
+        { x: right, y: bottom },
+      ];
+      let best = null;
+      let bestScore = Infinity;
+      for (const c of candidates) {
+        const manh = Math.abs(c.x - unit.x) + Math.abs(c.y - unit.y);
+        if (manh < 1e-6) continue;
+        let score = manh;
+        if (c.x !== unit.x && sideX * (c.x - s.cx) < 0) score += 1e7;
+        if (c.y !== unit.y && sideY * (c.y - s.cy) < 0) score += 1e7;
+        if (pointBlockedBySolids(c.x, c.y, solids, hPad)) score += 200;
+        const diag = c.x !== unit.x && c.y !== unit.y;
+        if (diag) {
+          // Same-side diagonal at a true corner kills AABB X/Y chatter.
+          score += inCorner && score < 1e7 ? -8 : 2;
+        }
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      if (best) {
+        unit.x = best.x;
+        unit.y = best.y;
+        moved = true;
+      }
     }
+    if (!moved) break;
   }
   state.unitIndex?.update(unit);
 }
 
-/** Push overlapping units apart within the same motion layer. */
+/** True when a unit should not be shoved by soft body separation. */
+function isSeparationLocked(state, unit) {
+  if (isStunned(unit)) return true;
+  // Holding weapon range / explicit anchor — crowds must go around, not bowl.
+  if (unit.heldPosition) return true;
+  if (unit.target && unit.pathPhase === "attack") return true;
+  // Explicit 0 (tests / rooted fixtures). Status slows use moveSpeedFactor instead.
+  if (unit.moveSpeed != null && Number(unit.moveSpeed) === 0) return true;
+  if (unit.moveSpeed == null && Number(unitStats(state, unit)?.moveSpeed) === 0) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Local waypoint around a blocking unit body (ally or enemy). Samples narrow
+ * laterals (building↔forest corridors) and longer forward slips past the body.
+ */
+function bypassWaypointForUnit(state, unit, blocker, goalX, goalY) {
+  const dx = goalX - unit.x;
+  const dy = goalY - unit.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const fx = dx / len;
+  const fy = dy / len;
+  const px = -fy;
+  const py = fx;
+  const forward = UNIT_SEPARATION_RADIUS * 2 + 12;
+  const laterals = [
+    UNIT_SEPARATION_RADIUS * 0.55,
+    UNIT_SEPARATION_RADIUS * 0.95,
+    UNIT_SEPARATION_RADIUS * 1.35,
+    UNIT_SEPARATION_RADIUS * 1.9,
+  ];
+  const candidates = [
+    { x: blocker.x + fx * forward, y: blocker.y + fy * forward },
+    { x: blocker.x + fx * forward * 1.45, y: blocker.y + fy * forward * 1.45 },
+  ];
+  for (const lat of laterals) {
+    for (const side of [1, -1]) {
+      for (const along of [0.15, 0.65, 1.15, 1.6]) {
+        candidates.push({
+          x: blocker.x + fx * forward * along + px * lat * side,
+          y: blocker.y + fy * forward * along + py * lat * side,
+        });
+      }
+    }
+  }
+  const curGoalDist = Math.hypot(goalX - unit.x, goalY - unit.y);
+  let best = null;
+  let bestScore = Infinity;
+  for (const c of candidates) {
+    const hop = Math.hypot(c.x - unit.x, c.y - unit.y);
+    if (hop < UNIT_RADIUS * 2) continue;
+    if (!pointHasPathClearance(state, unit, c.x, c.y, PATH_CLEARANCE_PAD)) continue;
+    if (unitOverlapsOthersAt(state, unit, c.x, c.y)) continue;
+    const via = Math.hypot(goalX - c.x, goalY - c.y);
+    let score = hop * 0.65 + via;
+    if (via >= curGoalDist - 4) score += 90;
+    // Prefer progress past the blocker along the chase axis.
+    const past = (c.x - blocker.x) * fx + (c.y - blocker.y) * fy;
+    if (past < UNIT_SEPARATION_RADIUS * 0.5) score += 70;
+    else score -= Math.min(40, past * 0.25);
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  return best;
+}
+
+/**
+ * De-overlap same-layer units without bowling the front rank down the lane.
+ * Lateral (Y) split is shared; along-march (X) displacement hits only the rear body.
+ */
 export function separateUnits(state) {
   const units = state.units.filter((u) => u.hp > 0);
-  const minDist = UNIT_RADIUS * 2 + 3;
+  const minDist = UNIT_SEPARATION_RADIUS * 2 + 3;
   for (let iter = 0; iter < 3; iter++) {
     const index = createUnitSpatialIndex(units);
     for (const a of units) {
@@ -1205,27 +2657,18 @@ export function separateUnits(state) {
           dy = steerSide(b.id) || 1;
           d = Math.hypot(dx, dy);
         }
-        const aStunned = isStunned(a);
-        const bStunned = isStunned(b);
-        if (aStunned && bStunned) continue;
-        // Prefer lateral separation so march progress is not fully cancelled.
-        const marchDir = a.side === "player" ? 1 : -1;
-        let sepX = dx;
-        let sepY = dy;
-        const along = sepX * marchDir;
-        sepX -= marchDir * along * 0.4;
-        const sepLen = Math.hypot(sepX, sepY);
-        if (sepLen > 0.01) {
-          sepX = (sepX / sepLen) * d;
-          sepY = (sepY / sepLen) * d;
-        }
-        const push = ((minDist - d) / Math.max(d, 0.05)) * 0.5;
-        const pushA = aStunned ? 0 : bStunned ? 1 : 0.5;
-        const pushB = bStunned ? 0 : aStunned ? 1 : 0.5;
-        a.x -= sepX * push * pushA;
-        a.y -= sepY * push * pushA;
-        b.x += sepX * push * pushB;
-        b.y += sepY * push * pushB;
+        const aLocked = isSeparationLocked(state, a);
+        const bLocked = isSeparationLocked(state, b);
+        if (aLocked && bLocked) continue;
+        const uy = Math.abs(dy) > 0.05 ? dy / d : steerSide(a.id);
+        const overlap = minDist - d;
+        const pushA = aLocked ? 0 : bLocked ? 1 : 0.5;
+        const pushB = bLocked ? 0 : aLocked ? 1 : 0.5;
+        // Lateral only — along-lane shove is forbidden (hard bodies). Movers
+        // yield in resolveUnitOutOfUnits instead of bowling the front rank.
+        const ySep = (Math.abs(uy) > 0.05 ? uy : steerSide(a.id)) * overlap;
+        a.y -= ySep * pushA;
+        b.y += ySep * pushB;
         index.update(a);
         index.update(b);
       }
@@ -1727,11 +3170,15 @@ export function combatRangeScale(_mapWidth) {
 }
 
 /**
- * Minimum acquisition / vision radius on the unit's own lane. CFDE pockets
- * extend 1248 wu beyond the 160-wu lane half-width, so 1408 reaches the road
- * center from the far pocket edge.
+ * Minimum acquisition / vision radius on the unit's own lane.
+ *
+ * ~7 cells (900): enough to spot foes on the same road / near-gate pocket,
+ * but below the 1152-wu lane gap so base cross-lane aggro (where
+ * {@link canNoticeUnit} allows full sight) does not constantly yank units
+ * between the two roads. Do NOT bump this toward map-edge pocket depth
+ * (~2736 / former 2896) — that made every unit aggro across a quarter map.
  */
-export const MIN_SIGHT = 1408;
+export const MIN_SIGHT = 900;
 
 /** Extra vision beyond weapon range so units chase into attack distance. */
 export const SIGHT_BEYOND_RANGE = 48;
@@ -1780,11 +3227,16 @@ export function scaledAuraRadius(raw) {
 /**
  * Vision / acquisition range — notice enemies and path toward them.
  * Always ≥ weapon range; never used to apply damage by itself.
+ * Authored `stats.sight` (e.g. castle garrison) raises the floor above
+ * {@link MIN_SIGHT} without changing every unit's acquisition.
  */
 export function effectiveSight(stats, mapWidth) {
+  const authored = Number(stats?.sight);
+  const floor =
+    Number.isFinite(authored) && authored > 0 ? authored : MIN_SIGHT;
   return Math.max(
     effectiveRange(stats, mapWidth) + SIGHT_BEYOND_RANGE,
-    MIN_SIGHT,
+    floor,
   );
 }
 
@@ -1840,7 +3292,7 @@ function resolveTargetPos(state, target, fromUnit) {
     const b = state[target.side].buildings.find((x) => x.id === target.id && x.hp > 0);
     if (!b) return null;
     // Aim at the nearest wall point — melee must hit from outside the solid footprint.
-    const half = state.map.cellSize * 0.42;
+    const half = buildingFootprintHalf(state.map, b.footprint) * 0.84;
     return {
       x: Math.max(b.x - half, Math.min(b.x + half, fromUnit.x)),
       y: Math.max(b.y - half, Math.min(b.y + half, fromUnit.y)),
@@ -1974,6 +3426,20 @@ export function usesProjectile(stats) {
  * Priority: enemy units → towers/buildings → castle.
  * Road marching is handled separately when this returns null.
  */
+function isUnitTargetBlacklisted(unit, targetId) {
+  const remaining = unit.targetBlacklist?.[String(targetId)];
+  return Number(remaining) > 0;
+}
+
+function tickTargetBlacklist(unit, dt) {
+  const bl = unit.targetBlacklist;
+  if (!bl) return;
+  for (const id of Object.keys(bl)) {
+    bl[id] -= dt;
+    if (bl[id] <= 0) delete bl[id];
+  }
+}
+
 export function pickTarget(state, unit, stats) {
   const taunt = unit.statuses?.taunt;
   if (taunt && (Number(taunt.remaining) || 0) > 0 && taunt.targetId) {
@@ -1989,6 +3455,7 @@ export function pickTarget(state, unit, stats) {
   const unitCandidates = [];
   for (const u of nearbyUnits(state, unit.x, unit.y, sight)) {
     if (u.side === unit.side || u.hp <= 0) continue;
+    if (isUnitTargetBlacklisted(unit, u.id)) continue;
     const candidateStats = combatTargetStats(state, u);
     // WC3 Avul: invulnerable units are not valid attack targets.
     if (isInvulnerable(candidateStats)) continue;
@@ -7025,7 +8492,7 @@ function destroyBuilding(state, building, attackerSide = null) {
       spawnBountyFx(state, building.x, building.y - 14, bounty, attackerSide);
     }
   }
-  state.occupied[building.side].delete(cellKey(building.cell));
+  freeBuildingFootprint(state, building.side, building.cell);
   state[building.side].buildings = state[building.side].buildings.filter(
     (b) => b.id !== building.id,
   );
@@ -7086,7 +8553,16 @@ export function shouldMissHighGround(state, from, stats, aim, target) {
   return fromLevel < toLevel;
 }
 
-function fireAttack(state, from, side, stats, target, aim) {
+/**
+ * Optional fire tweaks (castle garrison): longer corner→target paths need a
+ * modest speed bump plus home guidance so the shared 128-wu hit window still
+ * connects while the raider is marching.
+ *
+ * @param {object} [opts]
+ * @param {number} [opts.speed]
+ * @param {string} [opts.guidance]
+ */
+function fireAttack(state, from, side, stats, target, aim, opts = {}) {
   const victimSide = victimSideFromTarget(state, target);
   if (victimSide) pushAttackReveal(state, from, side, victimSide);
 
@@ -7159,12 +8635,17 @@ function fireAttack(state, from, side, stats, target, aim) {
           hasDistanceFalloff: false,
         }
       : null);
+  const speed =
+    Number.isFinite(Number(opts.speed)) && Number(opts.speed) > 0
+      ? Number(opts.speed)
+      : profile.speed;
   createProjectile(state, from, aim, side, {
     ...profile,
+    speed,
     profileId: profile.profileId,
     kind: profile.kind ?? stats.attackType,
     visual: profile.visual,
-    guidance: profile.guidance,
+    guidance: opts.guidance ?? profile.guidance,
     impact: profile.impact,
     payload: {
       stats: atk,
@@ -8303,7 +9784,8 @@ function tickFx(state, dt) {
     fx.life -= dt;
     if (fx.life <= 0) continue;
     if (fx.type === "bounty") {
-      fx.y -= 22 * dt;
+      // Keep pace with WORLD_MARKER_SCALE bounty text (~6× legacy).
+      fx.y -= 132 * dt;
       next.push(fx);
       continue;
     }
@@ -8865,7 +10347,12 @@ export function tick(state, dt) {
     }
     const stats = effectiveUnitStats(state, unit);
     unit.attackTimer = Math.max(0, unit.attackTimer - clamped);
-    if (isStunned(unit)) continue;
+    tickTargetBlacklist(unit, clamped);
+    unit.heldPosition = false;
+    if (isStunned(unit)) {
+      unit.heldPosition = true;
+      continue;
+    }
     const retreat = unit.statuses?.chamber_retreat;
     if (retreat && retreat.remaining > 0) {
       unit.target = null;
@@ -8928,6 +10415,9 @@ export function tick(state, dt) {
       }
       const d = distanceToTarget(state, unit, target, pos);
       if (d <= attackRange) {
+        // Anchored while swinging / holding range — separation must not shove us.
+        unit.heldPosition = true;
+        unit.pathPhase = "attack";
         if (unit.attackTimer <= 0) {
           const suicide = suicideAbility(stats);
           if (suicide) {
@@ -8953,6 +10443,7 @@ export function tick(state, dt) {
         }
       } else {
         // In sight but out of weapon range → walk toward the target.
+        unit.pathPhase = "chase";
         moveUnitToward(state, unit, stats, pos.x, pos.y, clamped);
       }
     } else {
@@ -9037,7 +10528,13 @@ function tickCastleDefenders(state, side, dt) {
     const muzzle = castleTurretPos(state, side, defender.slot);
     const aim = { x: targetUnit.x, y: targetUnit.y };
     const target = { type: "unit", id: targetUnit.id };
-    fireAttack(state, muzzle, side, def, target, aim);
+    const profile = projectileProfile(def, worldScale(state.map?.width));
+    fireAttack(state, muzzle, side, def, target, aim, {
+      // Track the living target: frozen point-aim from a corner muzzle drifts
+      // past PROJECTILE_HIT_RADIUS before impact even at stock pierce speeds.
+      guidance: "home",
+      speed: profile.speed * CASTLE_TURRET_MISSILE_SPEED_MULT,
+    });
     defender.attackTimer = def.attackCooldown;
   }
 }

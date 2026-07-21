@@ -595,7 +595,10 @@ test("Energy Tower's Energy Burst (chain lightning) procs and deals bonus damage
     statuses: { stun: 99 },
   });
 
-  tick(state, 0.05);
+  for (let i = 0; i < 40; i += 1) {
+    tick(state, 0.05);
+    if (chained.hp < chained.maxHp) break;
+  }
 
   assert.ok(
     chained.hp < chained.maxHp,

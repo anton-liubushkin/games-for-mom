@@ -122,11 +122,12 @@ test("dense friendly crowd keeps advancing instead of deadlock thrashing", () =>
 
 test("freshly spawned unit engages enemy in sight instead of walking past", () => {
   const g = fresh();
-  tryPlaceBuilding(g, "player", "barracks", {
+  const placed = tryPlaceBuilding(g, "player", "barracks", {
     col: 2,
-    row: g.map.northRows - 1,
+    row: g.map.northRows - 2,
   });
-  const b = g.player.buildings[0];
+  assert.equal(placed.ok, true);
+  const b = placed.building;
   b.spawnTimer = 0;
   tick(g, 0.05);
   const ally = g.units.find((x) => x.side === "player");

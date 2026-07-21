@@ -8,6 +8,7 @@ import {
   COMBAT_RANGE_SCALE,
   CROSS_LANE_ACQUIRE,
   MIN_SIGHT,
+  PROJECTILE_SPEED_WU,
   createGame,
   effectiveRange,
   moveSpeedScale,
@@ -39,13 +40,17 @@ test("combat and transit distances are 1:1 with authored CF wu", () => {
 
 test("combat floors are expressed in CF world units", () => {
   const map = createMap();
+  // ~7 cells: same-lane pocket vision without yanking across the 1152-wu lane gap.
+  assert.equal(MIN_SIGHT, 900);
+  assert.ok(MIN_SIGHT < map.laneYs[1] - map.laneYs[0]);
+  assert.equal(CROSS_LANE_ACQUIRE, 400);
+  assert.ok(CROSS_LANE_ACQUIRE < map.laneYs[1] - map.laneYs[0]);
+  // Full-height pockets are deeper than acquisition — march AI covers the rest.
   const maxPocketDepth = Math.max(
     map.laneYs[0] - map.laneHalf - map.pockets[0].y0,
     map.pockets[1].y1 - (map.laneYs[1] + map.laneHalf),
   );
-  assert.equal(MIN_SIGHT, map.laneHalf + maxPocketDepth);
-  assert.equal(CROSS_LANE_ACQUIRE, 400);
-  assert.ok(CROSS_LANE_ACQUIRE < map.laneYs[1] - map.laneYs[0]);
+  assert.ok(maxPocketDepth > MIN_SIGHT);
   assert.equal(effectiveRange({ range: 0 }), 80);
 });
 
@@ -69,7 +74,8 @@ test("projectile speeds and splash use authored CF world units", () => {
   const map = createMap();
   const scale = worldScale(map.width);
   const pierce = projectileProfile({ attackType: "pierce" }, scale);
-  assert.ok(Math.abs(pierce.speed - 5110 * scale) < 1e-6);
+  assert.ok(Math.abs(pierce.speed - PROJECTILE_SPEED_WU.pierce * scale) < 1e-6);
+  assert.equal(PROJECTILE_SPEED_WU.pierce, 1900);
 
   const mortar = human.units.find((u) => u.id === "mortar");
   const splash = splashAbility(mortar, COMBAT_RANGE_SCALE);

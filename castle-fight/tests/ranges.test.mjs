@@ -32,11 +32,11 @@ test("ranged attack distances preserve live CFDE Human values", () => {
   const footman = unitRange("footman");
 
   assert.ok(artillery > mortar, "Artillery outranges Mortar");
-  assert.ok(mortar > watch, "Mortar outranges Watch Tower");
-  assert.ok(watch > marksman, "Watch Tower outranges Marksman");
-  assert.ok(marksman > castleArcher, "Marksman outranges castle archer");
-  assert.ok(castleArcher > castleMage, "castle archer outranges castle mage");
-  assert.ok(castleMage > sniper, "castle mage outranges Sniper");
+  assert.ok(mortar > castleArcher, "Mortar outranges castle archer");
+  assert.ok(castleArcher > watch, "castle archer reaches past Watch Tower into the keep");
+  assert.ok(watch > castleMage, "Watch Tower outranges castle mage");
+  assert.ok(castleMage > marksman, "castle mage outranges Marksman");
+  assert.ok(marksman > sniper, "Marksman outranges Sniper");
   assert.ok(sniper > gryphon, "Sniper outranges Gryphon Rider");
   assert.ok(gryphon > warlock, "Gryphon Rider outranges Warlock");
   assert.ok(warlock > footman, "Warlock outranges Footman");

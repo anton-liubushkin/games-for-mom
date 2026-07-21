@@ -338,8 +338,9 @@ test("Bouncing Attack (Glaive Thrower) chains to additional enemies at reduced d
   const state = fresh();
   const y = state.map.laneYs[0];
   addUnit(state, "e002", "player", 500, y);
+  // Space beyond unit hard-collision so separation does not reshuffle bounce order.
   const foes = [0, 1, 2, 3].map((i) =>
-    addUnit(state, "footman", "ai", 540 + i * 15, y, {
+    addUnit(state, "footman", "ai", 540 + i * 64, y, {
       id: `foe${i}`,
       hp: 100000,
       maxHp: 100000,

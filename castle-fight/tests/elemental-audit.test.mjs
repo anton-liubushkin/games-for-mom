@@ -336,7 +336,8 @@ test("Elemental Guard Tower's Avalanche adds bonus damage and a stun on proc", (
     { hp: 10000, maxHp: 10000 },
   );
 
-  tick(state, 2);
+  // tick() clamps dt to 0.05s; wait out the chaos bolt's travel time.
+  for (let i = 0; i < 40; i += 1) tick(state, 0.05);
 
   assert.ok(target.hp < target.maxHp, "Elemental Guard Tower must attack");
   assert.ok(

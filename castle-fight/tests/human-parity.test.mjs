@@ -495,12 +495,12 @@ test("Tiny Multishot Tower fires three projectiles at distinct targets", () => {
 test("Heroic Shrine Call to Arms can spawn an extra non-legendary unit", () => {
   const state = fresh(() => 0.0); // always proc 16% chance
   assert.ok(
-    tryPlaceBuilding(state, "player", "heroic_shrine", { col: 1, row: 1 })
+    tryPlaceBuilding(state, "player", "heroic_shrine", { col: 0, row: 2 })
       ?.building,
   );
   const barracks = tryPlaceBuilding(state, "player", "barracks", {
     col: 2,
-    row: 1,
+    row: 2,
   })?.building;
   assert.ok(barracks);
   barracks.spawnTimer = 0;

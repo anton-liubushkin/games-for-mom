@@ -8,9 +8,13 @@ import {
   tick,
   tryRecruitCastleDefender,
   effectiveRange,
+  effectiveSight,
   castleMaxDefenders,
   castleTurretPos,
   distToCastle,
+  CASTLE_TURRET_MISSILE_SPEED_MULT,
+  PROJECTILE_SPEED_WU,
+  PROJECTILE_HIT_RADIUS,
 } from "../js/engine/game.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,6 +40,21 @@ test("castle starts with one free archer", () => {
   assert.equal(g.player.castleDefenders[0].typeId, "archer");
 });
 
+test("garrison range and sight cover most of the deep-keep approach", () => {
+  const g = fresh();
+  const archer = castleDefense.types.archer;
+  const range = effectiveRange(archer, g.map.width);
+  const sight = effectiveSight(archer, g.map.width);
+  assert.equal(range, 975);
+  assert.equal(sight, 1350);
+  assert.ok(sight >= range);
+  // Outer wall is farther than weapon range; turrets should still see well
+  // past attack distance so fog matches the keep pocket they protect.
+  const toOuter =
+    g.map.baseOuterXs.player - (g.map.playerCastle.x + g.map.playerCastle.w);
+  assert.ok(range > toOuter * 0.5, "range reaches past halfway to the outer wall");
+});
+
 test("castle shoots enemies on the nearby lane and spawns a projectile", () => {
   const g = fresh();
   const c = g.map.playerCastle;
@@ -58,12 +77,25 @@ test("castle shoots enemies on the nearby lane and spawns a projectile", () => {
     pathPhase: "march",
   });
 
+  // Pin the raider so the first tick only fires (no march drift).
+  const raid0 = g.units.find((u) => u.id === "raid");
+  raid0.attackTimer = 99;
+  raid0.pathPhase = "hold";
   tick(g, 0.05);
   assert.ok(g.projectiles.length >= 1);
-  assert.equal(g.projectiles[0].side, "player");
-  assert.equal(g.projectiles[0].tx, x);
-  assert.equal(g.projectiles[0].ty, y);
-  assert.equal(g.units.find((u) => u.id === "raid").hp, 320, "damage waits for impact");
+  const bolt = g.projectiles[0];
+  const raid = g.units.find((u) => u.id === "raid");
+  assert.equal(bolt.side, "player");
+  // Home guidance tracks the living target each tick.
+  assert.equal(bolt.tx, raid.x);
+  assert.equal(bolt.ty, raid.y);
+  assert.equal(bolt.guidance, "home");
+  assert.ok(
+    bolt.speed >= PROJECTILE_SPEED_WU.pierce * CASTLE_TURRET_MISSILE_SPEED_MULT - 1,
+    "garrison bolts fly faster than stock pierce AA",
+  );
+  assert.equal(PROJECTILE_HIT_RADIUS, 128);
+  assert.equal(raid.hp, 320, "damage waits for impact");
 
   for (let i = 0; i < 40 && g.projectiles.length; i++) {
     const raid = g.units.find((u) => u.id === "raid");
@@ -75,6 +107,44 @@ test("castle shoots enemies on the nearby lane and spawns a projectile", () => {
     tick(g, 0.05);
   }
   assert.ok(g.units.find((u) => u.id === "raid").hp < 320);
+});
+
+test("castle garrison hits a marching raider (home aim + faster bolt)", () => {
+  const g = fresh();
+  const c = g.map.playerCastle;
+  const range = effectiveRange(castleDefense.types.archer, g.map.width);
+  let x = c.x + c.w + range * 0.85;
+  const y = g.map.laneYs[0];
+  assert.ok(distToCastle(g, "player", x, y) <= range);
+
+  g.units.push({
+    id: "raid",
+    defId: "footman",
+    side: "ai",
+    lane: 0,
+    x,
+    y,
+    hp: 500,
+    maxHp: 500,
+    attackTimer: 99,
+    target: null,
+    pathPhase: "march",
+  });
+  for (const d of g.player.castleDefenders) d.attackTimer = 0;
+
+  const hpBefore = 500;
+  // March toward the castle while the bolt is in the air.
+  for (let i = 0; i < 50; i++) {
+    const raid = g.units.find((u) => u.id === "raid");
+    if (!raid || raid.hp < hpBefore) break;
+    raid.x = Math.max(c.x + c.w + 40, raid.x - 14);
+    raid.y = y;
+    raid.attackTimer = 99;
+    tick(g, 0.05);
+  }
+  const raid = g.units.find((u) => u.id === "raid");
+  assert.ok(raid, "raider still alive or present");
+  assert.ok(raid.hp < hpBefore, "homing garrison shot connects while marching");
 });
 
 test("castle defenders cannot reach long-range mortar beyond garrison range", () => {

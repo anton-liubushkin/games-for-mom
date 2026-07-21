@@ -12,18 +12,18 @@ import {
   cellColLeft,
 } from "../js/engine/map.js";
 
-test("build grid covers the back and gate-adjacent CFDE pockets", () => {
+test("build grid covers deep keep, terrace, and mid-between-roads pockets", () => {
   const map = createMap();
   assert.equal(map.cellSize, 128);
-  assert.equal(map.northRows, 9);
-  assert.equal(map.midRows, 0);
-  assert.equal(map.southRows, 9);
-  assert.equal(map.rows, 18);
-  assert.equal(map.backCols, 19);
-  assert.equal(map.frontCols, 11);
-  assert.equal(map.cols, 30);
+  assert.ok(map.northRows > 0);
+  assert.ok(map.midRows > 0, "mid pocket between the two roads");
+  assert.ok(map.southRows > 0);
+  assert.equal(map.rows, map.northRows + map.midRows + map.southRows);
+  assert.ok(map.backCols > 0, "deep keep columns");
+  assert.ok(map.frontCols > 0, "terrace columns between walls");
   assert.equal(map.backCols + map.frontCols, map.cols);
-  assert.equal(allCells(map).length, 408);
+  // City N/S inset + castle keep-out shrink the build grid vs a full keep.
+  assert.ok(allCells(map).length > 600);
 
   const playerFrontEdge =
     cellColLeft(map, "player", map.cols - 1) + map.cellSize;

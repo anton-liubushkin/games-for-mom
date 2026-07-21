@@ -1,5 +1,5 @@
 import {
-  freeCells,
+  freeBuildingAnchors,
   tryPlaceBuilding,
   tryRecruitCastleDefender,
   castleMaxDefenders,
@@ -88,6 +88,24 @@ function verticalEdgeFactor(map, row) {
 }
 
 /**
+ * 0 at the terrace/deep seam, 1 at the deepest rear cells (behind the castle /
+ * map edge). Front-pocket cells return 0.
+ *
+ * On the expanded CFDE grid, backCols alone is not enough — without this,
+ * every deep cell tied and sort-by-row parked producers on the shallow north
+ * strip beside the roads instead of the rear corners.
+ */
+function keepDepthFactor(map, side, cell) {
+  if (isFrontCell(map, side, cell)) return 0;
+  if (map.backCols <= 1) return 1;
+  if (side === "ai") {
+    const i = cell.col - map.frontCols;
+    return Math.min(1, Math.max(0, i / (map.backCols - 1)));
+  }
+  return Math.min(1, Math.max(0, 1 - cell.col / (map.backCols - 1)));
+}
+
+/**
  * Score a free cell for a building type.
  * Towers: front wall + vertical center. Producers/expensive: back corners.
  *
@@ -101,6 +119,7 @@ export function scorePlacementCell(state, side, definition, cell) {
   const front = isFrontCell(map, side, cell);
   const wall = wallProximity(map, side, cell);
   const edge = verticalEdgeFactor(map, cell.row);
+  const depth = keepDepthFactor(map, side, cell);
   const cost = (Number(definition.gold) || 0) + (Number(definition.lumber) || 0);
   const hideDeep =
     isProducer(definition) ||
@@ -116,6 +135,7 @@ export function scorePlacementCell(state, side, definition, cell) {
     } else {
       score -= 30;
       score -= edge * 8;
+      score -= depth * 6;
     }
     return score;
   }
@@ -128,8 +148,9 @@ export function scorePlacementCell(state, side, definition, cell) {
   } else {
     score += 22;
     score += edge * 14;
+    score += depth * 20;
   }
-  if (hideDeep && !front) score += 6 + edge * 4;
+  if (hideDeep && !front) score += 6 + edge * 4 + depth * 8;
   if (hideDeep && front) score -= 8;
   return score;
 }
@@ -154,17 +175,23 @@ export function pickPlacementCell(
     const lane = laneForCell(state.map, cell);
     if (lane === preferredLane) score += laneBias < 0.3 ? 10 : 4;
     score += roll() * 3;
-    return { cell, score };
+    return { cell, score, jitter: roll() };
   });
   scored.sort(
     (a, b) =>
       b.score - a.score ||
-      a.cell.row - b.cell.row ||
-      a.cell.col - b.cell.col,
+      // Sticky jitter — sorted row/col always collapsed onto the north pocket
+      // on the tall CFDE grid when many rear corners tied.
+      a.jitter - b.jitter,
   );
-  // Small jitter among the best few so bases do not clone perfectly.
-  const topK = Math.min(4, scored.length);
-  return scored[Math.floor(roll() * topK)].cell;
+  // Widen the jitter pool: depth+edge create a larger band of near-best rear
+  // corners (N and S) than the old top-4 north-only slice.
+  const best = scored[0].score;
+  const nearBest = scored.filter((entry) => entry.score >= best - 4);
+  const pool = nearBest.length
+    ? nearBest
+    : scored.slice(0, Math.min(8, scored.length));
+  return pool[Math.floor(roll() * pool.length)].cell;
 }
 
 /** Living unit-producing structures on a side. */
@@ -234,7 +261,7 @@ export function aiShouldUpgradeNow(state, personality, side = "ai") {
  */
 export function decideBuild(state, side, personality, rng = state.rng) {
   const team = state[side];
-  const cells = freeCells(state, side);
+  const cells = freeBuildingAnchors(state, side);
   if (!cells.length) return null;
 
   const enemyArmor = summarizeEnemy(state, side);

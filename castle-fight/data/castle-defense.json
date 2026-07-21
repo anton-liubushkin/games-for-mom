@@ -8,7 +8,8 @@
       "damage": 34,
       "attackType": "pierce",
       "attackCooldown": 1.05,
-      "range": 650,
+      "range": 975,
+      "sight": 1350,
       "canAttackAir": true,
       "canAttackGround": true,
       "icon": "assets/icons/btnarcher.webp"
@@ -20,11 +21,12 @@
       "damage": 44,
       "attackType": "magic",
       "attackCooldown": 1.25,
-      "range": 600,
+      "range": 900,
+      "sight": 1350,
       "canAttackAir": true,
       "canAttackGround": true,
       "icon": "assets/icons/btnsorceress.webp"
     }
   },
-  "notes": "Ranges follow WC3 Human relative order (pre-scale). Garrison sits below Watch Tower and well below mortar/artillery so siege can pressure castles from outside return fire."
+  "notes": "Range/sight ~1.5× pre-CFDE garrison so turrets cover most of the deep-keep approach. Still well below mortar/artillery so siege can pressure castles from outside return fire. Watch Tower stays the dedicated long AA building."
 }

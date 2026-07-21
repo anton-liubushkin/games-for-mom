@@ -51,7 +51,9 @@ function fresh(rng = () => 0.99) {
   return state;
 }
 
-function place(state, side, defId, col, row = 0) {
+function place(state, side, defId, slotCol, slotRow = 0) {
+  const col = slotCol * 2;
+  const row = slotRow * 2;
   const result = tryPlaceBuilding(state, side, defId, { col, row });
   assert.equal(result.ok, true, `${side} ${defId} placement`);
   return result.building;

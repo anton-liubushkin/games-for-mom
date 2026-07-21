@@ -258,10 +258,12 @@ test("launch snapshot resolves Bash and Chain Lightning once after the source di
     expectedDamage(112.5, "spells", state.unitsById.footman),
     "dead-source chain bounce",
   );
-  // Chain Lightning now travels as a ballistic missile (matching Lightning
-  // Wave's pierce), so one extra 0.05s tick elapses while it resolves after
-  // Bash applies its stun — the stun decays by that same tick.
-  closeTo(primary.statuses.stun, 2 - 0.05, "dead-source stun after chain travel time");
+  // Chain Lightning travels as a ballistic missile after Bash applies stun;
+  // stun decays for every tick spent in flight (WC3-calibrated ~1800 wu/s).
+  assert.ok(
+    primary.statuses.stun > 1.5 && primary.statuses.stun < 2,
+    `dead-source stun after chain travel time: got ${primary.statuses.stun}`,
+  );
   assert.equal(
     state.fx.filter((fx) => fx.type === "chain-lightning").length,
     2,

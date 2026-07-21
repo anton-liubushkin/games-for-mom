@@ -1,6 +1,9 @@
 /**
  * Fog-of-war: base strip + building/unit vision circles + reveal flashes.
  * Combat targeting uses the same visibility via `vision-query` binding.
+ *
+ * Overlay is rasterized on a downscaled buffer (not full 1:1 world pixels) so
+ * CFDE-sized maps stay cheap; soft radial punches replace a full-map blur.
  */
 import {
   baseVisionRect,
@@ -28,8 +31,17 @@ export const TOWER_SIGHT_BONUS_PX = 50;
  */
 const MAX_TOWER_SIGHT_RANGE_WU = 5000;
 
-/** Soft edge of the fog mask (canvas blur when compositing). */
+/**
+ * Soft edge width of vision punches in world units (radial gradient, not
+ * canvas filter blur — full-map blur at CFDE resolution tanks FPS).
+ */
 export const FOG_EDGE_BLUR_PX = 28;
+
+/**
+ * Longest edge of the fog raster buffer. World 12800×7168 → ~1280×717.
+ * Soft edges still look fine when the buffer is upscaled under the camera.
+ */
+export const FOG_BUFFER_MAX_EDGE = 1280;
 
 export function buildingSightRadius(definition) {
   const tower = definition?.tower;
@@ -102,23 +114,29 @@ export function collectVisionSources(state, side = "player") {
   return sources;
 }
 
-/** Enemy elevated base strip — blocked from low-ground vision (WC3 ledge). */
-function isEnemyHighGroundPoint(map, side, x, y) {
-  if (cliffLevelAt(map, x, y) !== 1) return false;
-  const enemy = side === "player" ? "ai" : "player";
-  return isInsideBaseVision(map, enemy, x, y);
+/**
+ * Enemy deep-keep strip (cliff 2) behind the outer city wall.
+ * Terrace vision punches must not leak into this ledge.
+ */
+function enemyDeepKeepRect(map, enemySide) {
+  const wall = map.baseWallThickness ?? 14;
+  if (enemySide === "ai") {
+    const left = (map.baseOuterXs?.ai ?? map.baseFrontXs.ai) - wall;
+    return { x: left, y: 0, w: map.width - left, h: map.height };
+  }
+  const right = (map.baseOuterXs?.player ?? map.baseFrontXs.player) + wall;
+  return { x: 0, y: 0, w: right, h: map.height };
 }
 
 function sourceCanSeePoint(map, side, source, x, y) {
   if (Math.hypot(x - source.x, y - source.y) > source.r) return false;
-  // Air and high-ground sources look over ledges; low-ground cannot peek onto
-  // the enemy plateau.
-  if (
-    !source.air &&
-    (Number(source.cliff) || 0) === 0 &&
-    isEnemyHighGroundPoint(map, side, x, y)
-  ) {
-    return false;
+  // WC3 ledge: ground vision never looks uphill. Own-base strip is revealed
+  // earlier in {@link isWorldVisible}. Three tiers: midfield 0 → terrace 1
+  // (inner wall) → deep keep 2 (outer wall).
+  if (!source.air) {
+    const targetCliff = cliffLevelAt(map, x, y) || 0;
+    const sourceCliff = Number(source.cliff) || 0;
+    if (targetCliff > sourceCliff) return false;
   }
   return true;
 }
@@ -214,20 +232,47 @@ export function punchVisionMask(ctx, state, side = "player", sources) {
   const list = sources ?? collectVisionSources(state, side);
   const enemy = side === "player" ? "ai" : "player";
   const enemyBase = baseVisionRect(map, enemy);
+  const enemyDeep = enemyDeepKeepRect(map, enemy);
 
+  const deepOrAir = [];
+  const terrace = [];
+  const lowGround = [];
   for (const source of list) {
-    const seesOverLedge = source.air || (Number(source.cliff) || 0) >= 1;
-    if (seesOverLedge) {
+    const cliff = Number(source.cliff) || 0;
+    if (source.air || cliff >= 2) deepOrAir.push(source);
+    else if (cliff >= 1) terrace.push(source);
+    else lowGround.push(source);
+  }
+
+  // Deep keep / air: look over both city ledges.
+  for (const source of deepOrAir) {
+    punchSoftCircle(ctx, source.x, source.y, source.r + pad);
+  }
+
+  // Terrace: can see midfield + terrace, but not over the outer-wall ledge
+  // into the enemy deep keep.
+  if (terrace.length > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, map.width, map.height);
+    ctx.rect(enemyDeep.x, enemyDeep.y, enemyDeep.w, enemyDeep.h);
+    ctx.clip("evenodd");
+    for (const source of terrace) {
       punchSoftCircle(ctx, source.x, source.y, source.r + pad);
-      continue;
     }
-    // Low-ground vision cannot clear fog on the enemy plateau.
+    ctx.restore();
+  }
+
+  // Midfield: cannot peek onto any enemy elevated strip (terrace + deep).
+  if (lowGround.length > 0) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, map.width, map.height);
     ctx.rect(enemyBase.x, enemyBase.y, enemyBase.w, enemyBase.h);
     ctx.clip("evenodd");
-    punchSoftCircle(ctx, source.x, source.y, source.r + pad);
+    for (const source of lowGround) {
+      punchSoftCircle(ctx, source.x, source.y, source.r + pad);
+    }
     ctx.restore();
   }
 
@@ -240,9 +285,8 @@ export function punchVisionMask(ctx, state, side = "player", sources) {
   }
 }
 
-/** Fog + blurred copy — destination-out must never touch the game canvas. */
+/** Downscaled fog raster — destination-out must never touch the game canvas. */
 let fogLayer = null;
-let fogBlurLayer = null;
 
 function ensureCanvasLayer(existing, width, height) {
   const w = Math.max(1, Math.ceil(width));
@@ -259,38 +303,43 @@ function ensureCanvasLayer(existing, width, height) {
   return existing;
 }
 
+function fogBufferScale(mapWidth, mapHeight) {
+  const longest = Math.max(mapWidth, mapHeight, 1);
+  return Math.min(1, FOG_BUFFER_MAX_EDGE / longest);
+}
+
 /**
  * Dark overlay with vision cutouts. Assumes ctx is already in world space.
  *
- * Blur is applied on a world-pixel layer (not under the camera transform),
- * otherwise scale crushes the feather and the base fence looks knife-sharp.
+ * Rasterizes onto a downscaled buffer (world coords via a scale transform),
+ * then stretches it to map size. Soft edges come from radial gradients — no
+ * full-resolution canvas filter blur.
  */
 export function drawFogOverlay(ctx, state, side = "player", sources) {
   const map = state.map;
   const list = sources ?? collectVisionSources(state, side);
-  fogLayer = ensureCanvasLayer(fogLayer, map.width, map.height);
-  fogBlurLayer = ensureCanvasLayer(fogBlurLayer, map.width, map.height);
+  const scale = fogBufferScale(map.width, map.height);
+  const fw = Math.max(1, Math.ceil(map.width * scale));
+  const fh = Math.max(1, Math.ceil(map.height * scale));
 
+  fogLayer = ensureCanvasLayer(fogLayer, fw, fh);
   const layerCtx = fogLayer.getContext("2d");
   layerCtx.setTransform(1, 0, 0, 1, 0, 0);
-  layerCtx.filter = "none";
   layerCtx.globalCompositeOperation = "source-over";
-  layerCtx.clearRect(0, 0, fogLayer.width, fogLayer.height);
+  layerCtx.filter = "none";
+  layerCtx.clearRect(0, 0, fw, fh);
+
+  // Draw in world units onto the small buffer.
+  layerCtx.setTransform(scale, 0, 0, scale, 0, 0);
   layerCtx.fillStyle = "rgba(4, 8, 6, 0.78)";
   layerCtx.fillRect(0, 0, map.width, map.height);
   layerCtx.globalCompositeOperation = "destination-out";
   punchVisionMask(layerCtx, state, side, list);
   layerCtx.globalCompositeOperation = "source-over";
+  layerCtx.setTransform(1, 0, 0, 1, 0, 0);
 
-  const blurCtx = fogBlurLayer.getContext("2d");
-  blurCtx.setTransform(1, 0, 0, 1, 0, 0);
-  blurCtx.globalCompositeOperation = "source-over";
-  blurCtx.clearRect(0, 0, fogBlurLayer.width, fogBlurLayer.height);
-  blurCtx.filter = `blur(${FOG_EDGE_BLUR_PX}px)`;
-  blurCtx.drawImage(fogLayer, 0, 0);
-  blurCtx.filter = "none";
-
-  ctx.drawImage(fogBlurLayer, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(fogLayer, 0, 0, map.width, map.height);
 }
 
 // Combat targeting in game.js reads visibility through this binding.

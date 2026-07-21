@@ -111,17 +111,21 @@ test("Greater Frost Launcher's Greater Frost Bolt freezes and damages everything
     moveSpeed: 0,
   };
   const launcher = addBuilding(state, "h03L", "player", 500, 500, { mana: 18, maxMana: 18 });
+  // footprint:1 — stub towers are not grid-placed; keep solids small so a unit
+  // can sit in the scaled ~100-wu bolt AoE without being ejected every tick.
   const primaryTower = addBuilding(state, "tiny_watch_tower", "ai", 900, 500, {
     id: "primaryTower",
     hp: 100000,
     maxHp: 100000,
+    footprint: 1,
   });
   const nearbyTower = addBuilding(state, "tiny_watch_tower", "ai", 910, 500, {
     id: "nearbyTower",
     hp: 100000,
     maxHp: 100000,
+    footprint: 1,
   });
-  const nearbyUnitFoe = addUnit(state, "footman", "ai", 895, 500, {
+  const nearbyUnitFoe = addUnit(state, "footman", "ai", 820, 500, {
     id: "nearbyUnitFoe",
     hp: 100000,
     maxHp: 100000,
@@ -130,10 +134,13 @@ test("Greater Frost Launcher's Greater Frost Bolt freezes and damages everything
     id: "farAwayTower",
     hp: 100000,
     maxHp: 100000,
+    footprint: 1,
   });
 
   tick(state, 0.1);
   for (let i = 0; i < 80 && state.projectiles?.length; i += 1) {
+    nearbyUnitFoe.x = 820;
+    nearbyUnitFoe.y = 500;
     tick(state, 0.05);
   }
 
@@ -176,13 +183,15 @@ test("Greater Frost Bolt still applies AoE at impact point when the primary stru
     id: "primaryTower",
     hp: 100000,
     maxHp: 100000,
+    footprint: 1,
   });
   const nearbyTower = addBuilding(state, "tiny_watch_tower", "ai", 910, 500, {
     id: "nearbyTower",
     hp: 100000,
     maxHp: 100000,
+    footprint: 1,
   });
-  const nearbyUnitFoe = addUnit(state, "footman", "ai", 895, 500, {
+  const nearbyUnitFoe = addUnit(state, "footman", "ai", 820, 500, {
     id: "nearbyUnitFoe",
     hp: 100000,
     maxHp: 100000,
@@ -193,6 +202,8 @@ test("Greater Frost Bolt still applies AoE at impact point when the primary stru
   primaryTower.hp = 0;
 
   for (let i = 0; i < 80 && state.projectiles?.length; i += 1) {
+    nearbyUnitFoe.x = 820;
+    nearbyUnitFoe.y = 500;
     tick(state, 0.05);
   }
 

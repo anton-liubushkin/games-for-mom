@@ -147,7 +147,7 @@ test("duplicate barracks keep the same gold price (no CFDE surcharge)", () => {
     startLumber: 10_000,
   });
   const a = tryPlaceBuilding(game, "player", "barracks", { col: 2, row: 0 });
-  const b = tryPlaceBuilding(game, "player", "barracks", { col: 3, row: 0 });
+  const b = tryPlaceBuilding(game, "player", "barracks", { col: 4, row: 0 });
   assert.equal(a.ok, true);
   assert.equal(b.ok, true);
   assert.equal(game.buildingsById.barracks.gold, 100);

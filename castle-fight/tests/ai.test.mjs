@@ -81,7 +81,7 @@ test("spammer expands while banker sometimes saves for legendaries", () => {
       startLumber: 0,
     });
     tryPlaceBuilding(gb, "ai", "barracks", { col: 0, row: 0 });
-    tryPlaceBuilding(gb, "ai", "barracks", { col: 1, row: 0 });
+    tryPlaceBuilding(gb, "ai", "barracks", { col: 2, row: 0 });
     gb.ai.eco.gold = 250;
     const db = decideBuild(gb, "ai", bank, () => i / 24);
     if (!db) bankNulls += 1;
@@ -197,9 +197,9 @@ test("spammer backs off unaffordable upgrades and retries when flush", () => {
     col: 0,
     row: 0,
   }).building;
-  tryPlaceBuilding(g, "ai", "barracks", { col: 1, row: 0 });
+  tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 0 });
   tryPlaceBuilding(g, "ai", "barracks", { col: 2, row: 0 });
-  tryPlaceBuilding(g, "ai", "barracks", { col: 3, row: 0 });
+  tryPlaceBuilding(g, "ai", "barracks", { col: 4, row: 0 });
   g.ai.eco.gold = 0;
   const spammer = pickPersonality(personalities, () => 0, {
     forceId: "spammer",
@@ -290,8 +290,8 @@ test("aiShouldUpgradeNow requires a producer base and gold reserve", () => {
   tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 0 });
   assert.equal(aiShouldUpgradeNow(g, balanced), false);
 
-  tryPlaceBuilding(g, "ai", "barracks", { col: 1, row: 0 });
-  tryPlaceBuilding(g, "ai", "sniper_nest", { col: 2, row: 0 });
+  tryPlaceBuilding(g, "ai", "barracks", { col: 2, row: 0 });
+  tryPlaceBuilding(g, "ai", "sniper_nest", { col: 4, row: 0 });
   g.ai.eco.gold = 500;
   assert.equal(aiShouldUpgradeNow(g, balanced), true);
 });
@@ -318,6 +318,26 @@ test("AI producers prefer back corners over the front wall", () => {
   );
 });
 
+test("AI producers prefer deep rear corners over shallow roadside back cells", () => {
+  const g = createGame({ human, combatTable, castleDefense });
+  const barracks = g.buildingsById.barracks;
+  // Just into the deep ring, north of the road — the old "park on the edge
+  // beside the lane" habit after the map grew.
+  const shallowNorth = { col: g.map.frontCols, row: 0 };
+  const deepNorth = { col: g.map.cols - 1, row: 0 };
+  const deepSouth = { col: g.map.cols - 1, row: g.map.rows - 1 };
+  assert.ok(
+    scorePlacementCell(g, "ai", barracks, deepNorth) >
+      scorePlacementCell(g, "ai", barracks, shallowNorth),
+    "deeper behind the castle should beat the shallow deep-ring edge",
+  );
+  assert.ok(
+    scorePlacementCell(g, "ai", barracks, deepSouth) >
+      scorePlacementCell(g, "ai", barracks, shallowNorth),
+    "south rear corner should also beat shallow north",
+  );
+});
+
 test("sky saves for the race's air producer after one income building", () => {
   const sky = pickPersonality(personalities, () => 0, { forceId: "sky" });
   const g = createGame({
@@ -329,7 +349,7 @@ test("sky saves for the race's air producer after one income building", () => {
   });
   const airBuilding = human.buildings.find((b) => isAirProducer(g, b));
   assert.ok(airBuilding, "roster must expose an air producer");
-  tryPlaceBuilding(g, "ai", "barracks", { col: g.map.cols - 1, row: 0 });
+  tryPlaceBuilding(g, "ai", "barracks", { col: g.map.cols - 2, row: 0 });
   g.ai.eco.gold = Math.max(0, airBuilding.gold - 50);
   assert.equal(
     decideBuild(g, "ai", sky, () => 0.1),
@@ -446,12 +466,12 @@ test("tunnel upgrades its line instead of mirroring spammer tiny-tower spam", ()
       human,
       combatTable,
       castleDefense,
-      startGold: 350,
-      startLumber: 500,
+      startGold: 450,
+      startLumber: 600,
       rng,
     });
     let aiAcc = 0;
-    for (let t = 0; t < 240; t += 0.05) {
+    for (let t = 0; t < 320; t += 0.05) {
       tick(g, 0.05);
       aiAcc += 0.05;
       if (aiAcc >= 1.4) {
@@ -506,8 +526,8 @@ test("decideBuild places towers forward and producers rearward for AI", () => {
       startLumber: 1000,
     });
     // Unlock tower placement (AI refuses towers before 2 producers).
-    tryPlaceBuilding(g, "ai", "barracks", { col: g.map.cols - 1, row: 0 });
-    tryPlaceBuilding(g, "ai", "barracks", { col: g.map.cols - 1, row: 1 });
+    tryPlaceBuilding(g, "ai", "barracks", { col: g.map.cols - 2, row: 0 });
+    tryPlaceBuilding(g, "ai", "barracks", { col: g.map.cols - 2, row: 2 });
     g.ai.eco.gold = 1000;
     g.ai.eco.lumber = 1000;
     g.ai.roster = {

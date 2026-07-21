@@ -141,7 +141,7 @@ test("City of Decay deals global DPS and does not stack across two buildings", (
     true,
   );
   assert.equal(
-    tryPlaceBuilding(state, "player", "h01Q", { col: 1, row: 0 }).ok,
+    tryPlaceBuilding(state, "player", "h01Q", { col: 2, row: 0 }).ok,
     true,
   );
   const near = addUnit(state, "footman", "ai", 800, y, {

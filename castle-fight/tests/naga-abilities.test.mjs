@@ -237,7 +237,7 @@ test("Coral Statue Restore Area regenerates nearby allied unit HP (stacks)", () 
     maxHp: 325,
   });
   tryPlaceBuilding(two, "player", "h00G", { col: 0, row: 0 });
-  tryPlaceBuilding(two, "player", "h00G", { col: 1, row: 0 });
+  tryPlaceBuilding(two, "player", "h00G", { col: 2, row: 0 });
   const statues = two.player.buildings.filter((b) => b.defId === "h00G");
   ally2.x = statues[0].x;
   ally2.y = statues[0].y;

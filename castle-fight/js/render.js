@@ -5,6 +5,7 @@ import {
   laneYAt,
 } from "./engine/map.js";
 import {
+  BUILDING_FOOTPRINT_CELLS,
   buildingWorkProgress,
   castleTurretPositions,
   effectiveUnitStats,
@@ -18,6 +19,44 @@ import {
   drawFogOverlay,
   isPointVisibleToPlayer,
 } from "./fog.js";
+
+/** Exact CFDE terrain underlay baked from war3map.w3e + doodads (see scripts/bake-cfde-terrain.py). */
+const TERRAIN_BG_URL = "assets/map/cfde-terrain-exact.png";
+/** @type {HTMLImageElement | null} */
+let terrainBackground = null;
+let terrainBackgroundFailed = false;
+
+/**
+ * Preload the static CFDE terrain background. When ready, {@link render}
+ * stretches it to world size instead of redrawing procedural terrain.
+ */
+export function preloadTerrainBackground(url = TERRAIN_BG_URL) {
+  if (terrainBackground || terrainBackgroundFailed) {
+    return Promise.resolve(Boolean(terrainBackground));
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      terrainBackground = img;
+      resolve(true);
+    };
+    img.onerror = () => {
+      terrainBackgroundFailed = true;
+      resolve(false);
+    };
+    img.src = url;
+  });
+}
+
+export function terrainBackgroundReady() {
+  return terrainBackground != null;
+}
+
+function drawTerrainBackground(ctx, map) {
+  if (!terrainBackground) return false;
+  ctx.drawImage(terrainBackground, 0, 0, map.width, map.height);
+  return true;
+}
 
 /**
  * Per-building shade inside the faction palette.
@@ -44,9 +83,28 @@ const BUILDING_SHADE = {
   tiny_multishot_tower: 6,
 };
 
-const UNIT_SCALE = 1.5;
+/** Visual size vs legacy compact-map icons (CFDE 1:1 world needs larger sprites). */
+const UNIT_SCALE = 6;
 /** Ability summons / revives / mines — ~1.5× smaller than building-trained units. */
 const SUMMON_SCALE = UNIT_SCALE / 1.5;
+/** Projectile / FX draw multiplier on top of authored missile radii. */
+const PROJECTILE_DRAW_SCALE = 3.5;
+/**
+ * World markers that used fixed pixel sizes (corpses, bounty text, castle
+ * turrets, floating miss, etc.) — same multiplier as unit icons.
+ */
+const WORLD_MARKER_SCALE = UNIT_SCALE;
+/** Extra size for procedural forest crowns and grabable doodad trees. */
+const TREE_DRAW_SCALE = 3;
+/** HP / mana / cooldown strip heights for units and buildings. */
+const STATUS_BAR_HP_H = 8;
+const STATUS_BAR_SECONDARY_H = 8;
+const STATUS_BAR_GAP = 2;
+/** Extra lift so HP/mana/CD bars sit clearer above the icon. */
+const STATUS_BAR_LIFT = 16;
+/** Castle HP bar — keep modest; the keep footprint is already huge. */
+const CASTLE_BAR_H = 10;
+const CASTLE_BAR_OFFSET = 16;
 const LEGACY_RENDER_CELL_SIZE = 40;
 
 export function terrainRenderMetrics(map) {
@@ -62,8 +120,8 @@ export function terrainRenderMetrics(map) {
     roadEdgeWidth: 8 * scale,
     roadCenterWidth: 2 * scale,
     forestRowSpacing: 27 * scale,
-    crownRadiusX: 14 * scale,
-    crownRadiusY: 10 * scale,
+    crownRadiusX: 14 * scale * TREE_DRAW_SCALE,
+    crownRadiusY: 10 * scale * TREE_DRAW_SCALE,
   };
 }
 
@@ -296,49 +354,63 @@ function drawGrass(ctx, map) {
     }
   }
 
-  // Elevated base plateaus read slightly brighter than midfield.
-  const playerFront = baseFrontX(map, "player");
-  const aiFront = baseFrontX(map, "ai");
-  ctx.fillStyle = "rgba(110, 140, 70, 0.16)";
-  ctx.fillRect(0, 0, playerFront, map.height);
-  ctx.fillRect(aiFront, 0, map.width - aiFront, map.height);
+  // Deep keep (cliff 2) brighter; terrace (cliff 1) mid; midfield darker.
+  const playerInner = baseFrontX(map, "player");
+  const aiInner = baseFrontX(map, "ai");
+  const playerOuter = map.baseOuterXs?.player ?? playerInner;
+  const aiOuter = map.baseOuterXs?.ai ?? aiInner;
+  ctx.fillStyle = "rgba(120, 150, 75, 0.20)";
+  ctx.fillRect(0, 0, playerOuter, map.height);
+  ctx.fillRect(aiOuter, 0, map.width - aiOuter, map.height);
+  ctx.fillStyle = "rgba(110, 140, 70, 0.14)";
+  ctx.fillRect(playerOuter, 0, playerInner - playerOuter, map.height);
+  ctx.fillRect(aiInner, 0, aiOuter - aiInner, map.height);
   ctx.fillStyle = "rgba(20, 28, 16, 0.10)";
-  ctx.fillRect(playerFront, 0, aiFront - playerFront, map.height);
+  ctx.fillRect(playerInner, 0, aiInner - playerInner, map.height);
 }
 
-/** WC3-style cliff lip at each base entrance (visual only). */
+/** WC3-style cliff lips at outer + inner city walls (visual only). */
 function drawCliffLedges(ctx, map) {
-  const playerFront = baseFrontX(map, "player");
-  const aiFront = baseFrontX(map, "ai");
+  const playerInner = baseFrontX(map, "player");
+  const aiInner = baseFrontX(map, "ai");
+  const playerOuter = map.baseOuterXs?.player ?? playerInner;
+  const aiOuter = map.baseOuterXs?.ai ?? aiInner;
   const scale = terrainRenderMetrics(map).roadJitter;
-
-  const playerGrad = ctx.createLinearGradient(
-    playerFront - 4 * scale,
-    0,
-    playerFront + 22 * scale,
-    0,
-  );
-  playerGrad.addColorStop(0, "rgba(24, 32, 18, 0)");
-  playerGrad.addColorStop(0.4, "rgba(16, 22, 12, 0.62)");
-  playerGrad.addColorStop(1, "rgba(10, 14, 8, 0)");
-  ctx.fillStyle = playerGrad;
-  ctx.fillRect(playerFront - 4 * scale, 0, 26 * scale, map.height);
-  ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
-  ctx.fillRect(playerFront - 1.5 * scale, 0, 3 * scale, map.height);
-
-  const aiGrad = ctx.createLinearGradient(
-    aiFront - 22 * scale,
-    0,
-    aiFront + 4 * scale,
-    0,
-  );
-  aiGrad.addColorStop(0, "rgba(10, 14, 8, 0)");
-  aiGrad.addColorStop(0.6, "rgba(16, 22, 12, 0.62)");
-  aiGrad.addColorStop(1, "rgba(24, 32, 18, 0)");
-  ctx.fillStyle = aiGrad;
-  ctx.fillRect(aiFront - 22 * scale, 0, 26 * scale, map.height);
-  ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
-  ctx.fillRect(aiFront - 1.5 * scale, 0, 3 * scale, map.height);
+  const lips = [
+    { x: playerOuter, dir: 1 },
+    { x: playerInner, dir: 1 },
+    { x: aiInner, dir: -1 },
+    { x: aiOuter, dir: -1 },
+  ];
+  for (const lip of lips) {
+    if (lip.dir > 0) {
+      const grad = ctx.createLinearGradient(
+        lip.x - 4 * scale,
+        0,
+        lip.x + 22 * scale,
+        0,
+      );
+      grad.addColorStop(0, "rgba(24, 32, 18, 0)");
+      grad.addColorStop(0.4, "rgba(16, 22, 12, 0.62)");
+      grad.addColorStop(1, "rgba(10, 14, 8, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(lip.x - 4 * scale, 0, 26 * scale, map.height);
+    } else {
+      const grad = ctx.createLinearGradient(
+        lip.x - 22 * scale,
+        0,
+        lip.x + 4 * scale,
+        0,
+      );
+      grad.addColorStop(0, "rgba(10, 14, 8, 0)");
+      grad.addColorStop(0.6, "rgba(16, 22, 12, 0.62)");
+      grad.addColorStop(1, "rgba(24, 32, 18, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(lip.x - 22 * scale, 0, 26 * scale, map.height);
+    }
+    ctx.fillStyle = "rgba(52, 42, 28, 0.75)";
+    ctx.fillRect(lip.x - 1.5 * scale, 0, 3 * scale, map.height);
+  }
 }
 
 function traceRoad(ctx, map, lane, metrics) {
@@ -437,21 +509,22 @@ function drawForest(ctx, map) {
 }
 
 function drawGrabTrees(ctx, map) {
+  const s = TREE_DRAW_SCALE;
   for (const [index, tree] of (map.trees ?? []).entries()) {
     if (tree.alive === false) continue;
     const hash = terrainHash(index, Math.round(tree.x), 109);
-    const crownX = tree.x + ((hash >>> 4) % 3) - 1;
-    const crownY = tree.y - 6;
+    const crownX = tree.x + (((hash >>> 4) % 3) - 1) * s;
+    const crownY = tree.y - 6 * s;
 
     ctx.fillStyle = "#4b321d";
-    ctx.fillRect(tree.x - 2, tree.y - 3, 4, 11);
+    ctx.fillRect(tree.x - 2 * s, tree.y - 3 * s, 4 * s, 11 * s);
 
     ctx.beginPath();
-    ctx.ellipse(crownX, crownY, 10, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(crownX, crownY, 10 * s, 8 * s, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#163014";
     ctx.fill();
     ctx.beginPath();
-    ctx.ellipse(crownX - 1, crownY - 2, 7, 5, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(crownX - 1 * s, crownY - 2 * s, 7 * s, 5 * s, -0.15, 0, Math.PI * 2);
     ctx.fillStyle = "#2b5724";
     ctx.fill();
   }
@@ -489,16 +562,23 @@ export function render(ctx, state, ui = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  drawGrass(ctx, map);
-  drawDirtRoads(ctx, map);
-  drawForest(ctx, map);
-  drawGrabTrees(ctx, map);
-  drawCliffLedges(ctx, map);
+  // Painted underlay keeps roads/forest/walls in place; fall back to procedural.
+  // Cliff lips stay procedural-only — the baked CFDE plate already shows tiers.
+  const usePainted =
+    ui.paintedTerrain !== false && drawTerrainBackground(ctx, map);
+  if (!usePainted) {
+    drawGrass(ctx, map);
+    drawDirtRoads(ctx, map);
+    drawForest(ctx, map);
+    drawGrabTrees(ctx, map);
+    drawCliffLedges(ctx, map);
+    drawBaseWalls(ctx, map);
+  }
 
   drawCastle(ctx, state, map.playerCastle, state.player, "#5a8f6b");
   // Enemy keep is a map landmark; buildings/units still respect FoW.
   drawCastle(ctx, state, map.aiCastle, state.ai, "#a85a5a");
-  drawBaseWalls(ctx, map);
+  // When using the painted map, walls are already in the art — skip redraw.
 
   if (state.selectedBuildingId) {
     drawGrid(ctx, state, "player", ui.ghostCell, ui.ghostValid);
@@ -554,32 +634,35 @@ export function render(ctx, state, ui = {}) {
 
 function drawCastle(ctx, state, rect, sideState, color) {
   // Big fortified keep — same language as watch towers (block + corner discs).
+  const s = WORLD_MARKER_SCALE;
   ctx.fillStyle = color;
   ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
   ctx.fillStyle = "rgba(0,0,0,0.18)";
-  ctx.fillRect(rect.x + 6, rect.y + 6, rect.w - 12, rect.h - 12);
+  ctx.fillRect(rect.x + 6 * s, rect.y + 6 * s, rect.w - 12 * s, rect.h - 12 * s);
   ctx.strokeStyle = "#111";
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.5 * s;
   ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
   ctx.lineWidth = 1;
 
   const ratio = Math.max(0, sideState.castleHp / sideState.castleMaxHp);
+  const barY = rect.y - CASTLE_BAR_OFFSET;
   ctx.fillStyle = "#222";
-  ctx.fillRect(rect.x, rect.y - 14, rect.w, 8);
+  ctx.fillRect(rect.x, barY, rect.w, CASTLE_BAR_H);
   ctx.fillStyle = ratio > 0.35 ? "#7dcea0" : "#e74c3c";
-  ctx.fillRect(rect.x, rect.y - 14, rect.w * ratio, 8);
+  ctx.fillRect(rect.x, barY, rect.w * ratio, CASTLE_BAR_H);
 
   drawCastleTurrets(ctx, state, rect, sideState);
 }
 
 function drawEmptyDisc(ctx, x, y, r) {
+  const s = WORLD_MARKER_SCALE;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.fill();
   ctx.strokeStyle = "rgba(240,230,200,0.45)";
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([3, 2]);
+  ctx.lineWidth = 1.5 * s;
+  ctx.setLineDash([3 * s, 2 * s]);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
@@ -589,6 +672,8 @@ function drawCastleTurrets(ctx, state, rect, sideState) {
   const slots = castleTurretPositions(rect, 4);
   const bySlot = new Map((sideState.castleDefenders ?? []).map((d) => [d.slot ?? 0, d]));
   const side = sideState.side === "ai" ? "ai" : "player";
+  const r = 9 * WORLD_MARKER_SCALE;
+  const outlineWidth = 2 * WORLD_MARKER_SCALE;
 
   for (let i = 0; i < slots.length; i++) {
     const p = slots[i];
@@ -597,12 +682,12 @@ function drawCastleTurrets(ctx, state, rect, sideState) {
       const kind = def.typeId === "mage" ? "mage" : "archer";
       const typeDef = state.castleDefense?.types?.[def.typeId];
       const img = getIconImage(typeDef?.icon);
-      drawIconCircle(ctx, img, p.x, p.y, 9, factionAccent(side, kind), {
+      drawIconCircle(ctx, img, p.x, p.y, r, factionAccent(side, kind), {
         outline: factionOutline(side),
-        outlineWidth: 2,
+        outlineWidth,
       });
     } else {
-      drawEmptyDisc(ctx, p.x, p.y, 9);
+      drawEmptyDisc(ctx, p.x, p.y, r);
     }
   }
 }
@@ -624,8 +709,9 @@ function drawGrid(ctx, state, side, ghostCell, ghostValid) {
   if (ghostCell) {
     const tl = cellTopLeft(map, side, ghostCell);
     if (!tl) return;
+    const span = map.cellSize * BUILDING_FOOTPRINT_CELLS;
     ctx.fillStyle = ghostValid ? "rgba(120, 200, 120, 0.45)" : "rgba(220, 80, 80, 0.45)";
-    ctx.fillRect(tl.x + 2, tl.y + 2, map.cellSize - 4, map.cellSize - 4);
+    ctx.fillRect(tl.x + 2, tl.y + 2, span - 4, span - 4);
   }
 }
 
@@ -634,39 +720,49 @@ function drawBuilding(ctx, state, b) {
     state[b.side]?.buildingsById?.[b.defId] ?? state.buildingsById[b.defId];
   if (!def) return;
   const color = factionColor(b.side, def.id);
-  const s = state.map.cellSize - 10;
+  const footprint = Number(b.footprint) || BUILDING_FOOTPRINT_CELLS;
+  const s = footprint * state.map.cellSize - 14;
   drawBuildingAreaEffects(ctx, state, b);
   const img = getIconImage(def.icon);
-  drawIconSquare(ctx, img, b.x, b.y, s, color);
-  // Soft faction rim so player/AI sides stay distinct under identical icons.
+  // Default icon inset is 8% per side — on a 2×2 badge that reads as a fat
+  // faction-colored mat around a small icon. Keep a thin pad only.
+  drawIconSquare(ctx, img, b.x, b.y, s, color, {
+    inset: Math.max(2, 0.02 * s),
+    lineWidth: Math.max(1.5, 0.012 * s),
+  });
+  // Bright faction rim (player green / AI red) — keep thin vs badge size.
   ctx.strokeStyle = factionOutline(b.side);
-  ctx.lineWidth = 2;
+  ctx.lineWidth = Math.max(2, 0.015 * s);
   ctx.strokeRect(b.x - s / 2 + 1, b.y - s / 2 + 1, s - 2, s - 2);
   ctx.lineWidth = 1;
   drawBuildingStatusMarkers(ctx, b, s);
+  if (b.productionOn === false && def.spawnUnitId) {
+    // ~1×1 cell (half of a 2×2 badge), centered on the icon.
+    drawBuildingPausedOverlay(ctx, b.x, b.y, state.map.cellSize);
+  }
 
   const ratio = Math.max(0, b.hp / b.maxHp);
   const barW = s;
-  const hpY = b.y - s / 2 - 10;
+  const hpY = b.y - s / 2 - 10 - STATUS_BAR_LIFT;
   ctx.fillStyle = "#222";
-  ctx.fillRect(b.x - barW / 2, hpY, barW, 4);
+  ctx.fillRect(b.x - barW / 2, hpY, barW, STATUS_BAR_HP_H);
   ctx.fillStyle = ratio > 0.35 ? "#9fe870" : "#e74c3c";
-  ctx.fillRect(b.x - barW / 2, hpY, barW * ratio, 4);
+  ctx.fillRect(b.x - barW / 2, hpY, barW * ratio, STATUS_BAR_HP_H);
 
-  let nextBarY = hpY + 5;
+  let nextBarY = hpY + STATUS_BAR_HP_H + STATUS_BAR_GAP;
   const mana = manaBarRatio(b);
   if (mana != null) {
     ctx.fillStyle = "rgba(20, 20, 20, 0.7)";
-    ctx.fillRect(b.x - barW / 2, nextBarY, barW, 2);
+    ctx.fillRect(b.x - barW / 2, nextBarY, barW, STATUS_BAR_SECONDARY_H);
     ctx.fillStyle = "#4f8fe8";
-    ctx.fillRect(b.x - barW / 2, nextBarY, barW * mana, 2);
-    nextBarY += 3;
+    ctx.fillRect(b.x - barW / 2, nextBarY, barW * mana, STATUS_BAR_SECONDARY_H);
+    nextBarY += STATUS_BAR_SECONDARY_H + STATUS_BAR_GAP;
   }
 
   const work = buildingWorkProgress(state, b);
   if (work != null) {
     ctx.fillStyle = "rgba(20, 20, 20, 0.55)";
-    ctx.fillRect(b.x - barW / 2, nextBarY, barW, 2);
+    ctx.fillRect(b.x - barW / 2, nextBarY, barW, STATUS_BAR_SECONDARY_H);
     const paused = b.productionOn === false && def.spawnUnitId;
     ctx.fillStyle = paused
       ? "rgba(245, 183, 75, 0.9)"
@@ -675,15 +771,27 @@ function drawBuilding(ctx, state, b) {
       b.x - barW / 2,
       nextBarY,
       barW * Math.max(0, Math.min(1, work)),
-      2,
+      STATUS_BAR_SECONDARY_H,
     );
-    if (paused) {
-      ctx.fillStyle = "#f5b74b";
-      ctx.font = "bold 9px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Ⅱ", b.x, nextBarY + 11);
-    }
   }
+}
+
+/** Large pause glyph over a stopped producer — ~one build cell, centered. */
+function drawBuildingPausedOverlay(ctx, cx, cy, cellSize) {
+  const size = cellSize;
+  ctx.save();
+  ctx.fillStyle = "rgba(10, 10, 12, 0.55)";
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.46, 0, Math.PI * 2);
+  ctx.fill();
+
+  const barW = size * 0.16;
+  const barH = size * 0.52;
+  const gap = size * 0.14;
+  ctx.fillStyle = "rgba(245, 183, 75, 0.96)";
+  ctx.fillRect(cx - gap / 2 - barW, cy - barH / 2, barW, barH);
+  ctx.fillRect(cx + gap / 2, cy - barH / 2, barW, barH);
+  ctx.restore();
 }
 
 function unitVisual(state, u) {
@@ -737,41 +845,45 @@ function drawUnit(ctx, state, u) {
 
   drawUnitAreaEffects(ctx, state, u, drawX, drawY);
   drawUnitBuffRings(ctx, state, u, r, drawX, drawY);
+  // Faction rim must track UNIT_SCALE — a fixed 2.5px stroke vanishes on
+  // ~40wu discs after the CFDE icon upsizing (turrets already use marker scale).
   drawIconCircle(ctx, img, drawX, drawY, r, color, {
     outline,
-    outlineWidth: 2.5,
+    outlineWidth: 2.5 * scale,
+    lineWidth: 1.2 * scale,
+    clipPad: Math.max(1, 1.25 * scale),
   });
 
   const ratio = u.hp / u.maxHp;
   const barW = 20 * scale;
-  const hpY = drawY - r - 8;
+  const hpY = drawY - r - 8 - STATUS_BAR_LIFT;
   ctx.fillStyle = "#222";
-  ctx.fillRect(drawX - barW / 2, hpY, barW, 4);
+  ctx.fillRect(drawX - barW / 2, hpY, barW, STATUS_BAR_HP_H);
   ctx.fillStyle = "#9fe870";
-  ctx.fillRect(drawX - barW / 2, hpY, barW * ratio, 4);
+  ctx.fillRect(drawX - barW / 2, hpY, barW * ratio, STATUS_BAR_HP_H);
 
-  let nextBarY = hpY + 5;
+  let nextBarY = hpY + STATUS_BAR_HP_H + STATUS_BAR_GAP;
   const mana = manaBarRatio(u);
   if (mana != null) {
     ctx.fillStyle = "#222";
-    ctx.fillRect(drawX - barW / 2, nextBarY, barW, 2);
+    ctx.fillRect(drawX - barW / 2, nextBarY, barW, STATUS_BAR_SECONDARY_H);
     ctx.fillStyle = "#4f8fe8";
-    ctx.fillRect(drawX - barW / 2, nextBarY, barW * mana, 2);
-    nextBarY += 3;
+    ctx.fillRect(drawX - barW / 2, nextBarY, barW * mana, STATUS_BAR_SECONDARY_H);
+    nextBarY += STATUS_BAR_SECONDARY_H + STATUS_BAR_GAP;
   }
 
   // Gray cooldown strips — same look as building work/spell bars.
   for (const bar of activeSpellCooldownBars(u, st)) {
     ctx.fillStyle = "rgba(20, 20, 20, 0.55)";
-    ctx.fillRect(drawX - barW / 2, nextBarY, barW, 2);
+    ctx.fillRect(drawX - barW / 2, nextBarY, barW, STATUS_BAR_SECONDARY_H);
     ctx.fillStyle = "rgba(230, 230, 220, 0.75)";
     ctx.fillRect(
       drawX - barW / 2,
       nextBarY,
       barW * Math.max(0, Math.min(1, bar.progress)),
-      2,
+      STATUS_BAR_SECONDARY_H,
     );
-    nextBarY += 3;
+    nextBarY += STATUS_BAR_SECONDARY_H + STATUS_BAR_GAP;
   }
 
   if (stunIndicatorVisible(u)) drawStunIndicator(ctx, drawX, drawY, r);
@@ -834,16 +946,17 @@ function drawUnitStatusMarkers(ctx, unit, x, y, bodyR) {
     debuff: "#f08080",
     taunt: "#f5b74b",
   };
+  const s = WORLD_MARKER_SCALE;
   const markers = unitStatusMarkers(unit);
   for (const [index, marker] of markers.entries()) {
-    const markerX = x - ((markers.length - 1) * 4.5) + index * 9;
-    const markerY = y - bodyR - 15;
+    const markerX = x - ((markers.length - 1) * 4.5 * s) + index * 9 * s;
+    const markerY = y - bodyR - 15 * s;
     ctx.beginPath();
-    ctx.arc(markerX, markerY, 2.75, 0, Math.PI * 2);
+    ctx.arc(markerX, markerY, 2.75 * s, 0, Math.PI * 2);
     ctx.fillStyle = colors[marker];
     ctx.fill();
     ctx.strokeStyle = "rgba(20, 25, 20, 0.8)";
-    ctx.lineWidth = 1;
+    ctx.lineWidth = s;
     ctx.stroke();
   }
 }
@@ -863,17 +976,18 @@ function drawBuildingStatusMarkers(ctx, building, size) {
 }
 
 function drawStunIndicator(ctx, x, y, bodyR) {
-  const indicatorY = y - bodyR - 14;
+  const s = WORLD_MARKER_SCALE;
+  const indicatorY = y - bodyR - 14 * s;
   ctx.strokeStyle = "#ffd84d";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2 * s;
   ctx.beginPath();
-  ctx.arc(x, indicatorY, 7, Math.PI * 0.15, Math.PI * 1.85);
+  ctx.arc(x, indicatorY, 7 * s, Math.PI * 0.15, Math.PI * 1.85);
   ctx.stroke();
   ctx.fillStyle = "#fff1a8";
-  ctx.font = "bold 9px sans-serif";
+  ctx.font = `bold ${9 * s}px sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("✦", x + 6, indicatorY - 4);
+  ctx.fillText("✦", x + 6 * s, indicatorY - 4 * s);
   ctx.textBaseline = "alphabetic";
   ctx.lineWidth = 1;
 }
@@ -904,16 +1018,17 @@ function strokeBuffRing(ctx, x, y, r, color, width, dashed = false) {
 }
 
 function drawCorpse(ctx, corpse) {
+  const s = WORLD_MARKER_SCALE;
   ctx.strokeStyle =
     corpse.side === "player"
       ? "rgba(150, 190, 135, 0.65)"
       : "rgba(195, 125, 115, 0.65)";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2 * s;
   ctx.beginPath();
-  ctx.moveTo(corpse.x - 6, corpse.y - 4);
-  ctx.lineTo(corpse.x + 6, corpse.y + 4);
-  ctx.moveTo(corpse.x + 6, corpse.y - 4);
-  ctx.lineTo(corpse.x - 6, corpse.y + 4);
+  ctx.moveTo(corpse.x - 6 * s, corpse.y - 4 * s);
+  ctx.lineTo(corpse.x + 6 * s, corpse.y + 4 * s);
+  ctx.moveTo(corpse.x + 6 * s, corpse.y - 4 * s);
+  ctx.lineTo(corpse.x - 6 * s, corpse.y + 4 * s);
   ctx.stroke();
   ctx.lineWidth = 1;
 }
@@ -922,27 +1037,27 @@ const LANDMINE_ICON = "assets/icons/btngoblinlandmine.webp";
 
 /** Proximity mine left by Mech's Mine Layer — small ground disc + icon. */
 function drawMine(ctx, mine) {
-  // Same ~1.5× shrink as ability summons relative to trained unit icons.
-  const r = 7 * (SUMMON_SCALE / UNIT_SCALE);
+  // Same visual scale family as ability summons.
+  const r = 7 * SUMMON_SCALE;
   const accent = mine.side === "player" ? "#6fae4a" : "#c45a3a";
   ctx.beginPath();
-  ctx.arc(mine.x, mine.y, r + 1.5, 0, Math.PI * 2);
+  ctx.arc(mine.x, mine.y, r + 1.5 * WORLD_MARKER_SCALE, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.fill();
   const img = getIconImage(LANDMINE_ICON);
   drawIconCircle(ctx, img, mine.x, mine.y, r, accent, {
     outline: "#1a1a1a",
-    outlineWidth: 1.75,
+    outlineWidth: 1.75 * WORLD_MARKER_SCALE,
   });
   // Subtle arming ring so mines stay readable on the lane.
   ctx.beginPath();
-  ctx.arc(mine.x, mine.y, r + 2.5, 0, Math.PI * 2);
+  ctx.arc(mine.x, mine.y, r + 2.5 * WORLD_MARKER_SCALE, 0, Math.PI * 2);
   ctx.strokeStyle =
     mine.side === "player"
       ? "rgba(160, 220, 90, 0.55)"
       : "rgba(255, 140, 80, 0.55)";
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 2]);
+  ctx.lineWidth = WORLD_MARKER_SCALE;
+  ctx.setLineDash([2 * WORLD_MARKER_SCALE, 2 * WORLD_MARKER_SCALE]);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.lineWidth = 1;
@@ -1163,13 +1278,14 @@ export function drawFx(ctx, fx) {
   }
   if (fx.type === "miss") {
     const alpha = Math.max(0, fx.life / fx.maxLife);
-    const rise = (1 - alpha) * 14;
+    const s = WORLD_MARKER_SCALE;
+    const rise = (1 - alpha) * 14 * s;
     ctx.save();
     ctx.globalAlpha = alpha * 0.95;
     ctx.fillStyle = "#f0e6d0";
     ctx.strokeStyle = "rgba(20, 16, 10, 0.55)";
-    ctx.lineWidth = 2.5;
-    ctx.font = "bold 12px Georgia, serif";
+    ctx.lineWidth = 2.5 * s;
+    ctx.font = `bold ${12 * s}px Georgia, serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.strokeText("miss", fx.x, fx.y - rise);
@@ -1218,7 +1334,8 @@ export function drawFx(ctx, fx) {
   if (fx.type === "bounty") {
     const alpha = Math.max(0, fx.life / fx.maxLife);
     const amount = Number(fx.amount) || 0;
-    ctx.font = "bold 10px system-ui, sans-serif";
+    const s = WORLD_MARKER_SCALE;
+    ctx.font = `bold ${10 * s}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.fillStyle =
       fx.side === "player"
@@ -1429,7 +1546,7 @@ export function drawProjectileTrail(ctx, p) {
     ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
     ctx.lineTo(trail[i].x, trail[i].y);
     ctx.strokeStyle = `rgba(${color}, ${(0.06 + 0.26 * t).toFixed(3)})`;
-    ctx.lineWidth = 1.2 + 2 * t;
+    ctx.lineWidth = (1.2 + 2 * t) * PROJECTILE_DRAW_SCALE;
     ctx.stroke();
   }
   ctx.lineWidth = 1;
@@ -1437,7 +1554,7 @@ export function drawProjectileTrail(ctx, p) {
 
 export function drawProjectile(ctx, p) {
   const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
-  const scale = projectileFlightScale(p);
+  const scale = projectileFlightScale(p) * PROJECTILE_DRAW_SCALE;
   const family = resolveProjectileFamily(p);
 
   drawProjectileTrail(ctx, p);

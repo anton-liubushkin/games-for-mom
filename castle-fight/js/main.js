@@ -5,6 +5,8 @@ import {
   tryPlace,
   tick,
   snapCell,
+  canPlaceBuildingFootprint,
+  placementAnchorFromWorld,
   pointerInBuildZone,
   hitTestCastle,
   openCastlePanel,
@@ -18,7 +20,7 @@ import {
 } from "./engine/game.js";
 import { pickPersonality, aiTryBuild } from "./engine/ai.js";
 import { canAfford } from "./engine/economy.js";
-import { render } from "./render.js";
+import { preloadTerrainBackground, render } from "./render.js";
 import { applyStaticI18n, createUi } from "./ui.js";
 import { collectRosterIcons, preloadIcons } from "./icons.js";
 import { buildingTooltipHtml } from "./tooltips.js";
@@ -130,9 +132,12 @@ async function boot() {
     icon: entry.icon ?? racesById[entry.raceId]?.buildings?.[0]?.icon,
   }));
   ui.renderRaceGrid(raceCards);
-  await preloadIcons([
-    ...raceCards.map((r) => r.icon),
-    ...collectRosterIcons(castleDefense),
+  await Promise.all([
+    preloadIcons([
+      ...raceCards.map((r) => r.icon),
+      ...collectRosterIcons(castleDefense),
+    ]),
+    preloadTerrainBackground(),
   ]);
   ui.show("start");
   bindInput();
@@ -300,15 +305,17 @@ function bindInput() {
     const { x, y } = canvasCoords(ev);
 
     if (state.selectedBuildingId) {
-      const cell = snapCell(state, "player", x, y);
-      ghostCell = cell;
-      if (!cell) {
+      const anchor = placementAnchorFromWorld(state, "player", x, y);
+      ghostCell = anchor;
+      if (!anchor) {
+        // Still show a red ghost on the hovered cell when no 2×2 fits.
+        ghostCell = snapCell(state, "player", x, y);
         ghostValid = false;
       } else {
-        const key = `${cell.col},${cell.row}`;
         const def = state.buildingsById[state.selectedBuildingId];
         ghostValid =
-          !state.occupied.player.has(key) && canAfford(state.player.eco, def);
+          canPlaceBuildingFootprint(state, "player", anchor) &&
+          canAfford(state.player.eco, def);
       }
       ui.hideTooltip();
       return;
@@ -394,7 +401,7 @@ function bindInput() {
       return;
     }
 
-    const cell = snapCell(state, "player", x, y);
+    const cell = placementAnchorFromWorld(state, "player", x, y);
     if (!cell) return;
     const res = tryPlace(state, cell);
     if (res.ok) ui.updateHud(state);

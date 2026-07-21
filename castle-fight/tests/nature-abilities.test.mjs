@@ -172,9 +172,15 @@ test("Corrosive Breath stacks a permanent armor reduction on every hit, capped a
     id: "victim",
     hp: 1000000,
     maxHp: 1000000,
+    // Pin the victim so slower WC3-calibrated missiles keep landing.
+    moveSpeed: 0,
   });
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
 
-  for (let i = 0; i < 120; i += 1) tick(state, 0.1);
+  for (let i = 0; i < 400; i += 1) tick(state, 0.05);
 
   assert.ok(victim.statuses?.corrosive_breath, "victim must carry the corrosive_breath status");
   assert.equal(

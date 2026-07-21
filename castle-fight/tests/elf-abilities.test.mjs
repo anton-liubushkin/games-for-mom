@@ -73,7 +73,8 @@ function addUnit(state, defId, side, x, y, overrides = {}) {
   return unit;
 }
 
-function place(state, side, defId, col = 0) {
+function place(state, side, defId, slot = 0) {
+  const col = slot * 2;
   const result = tryPlaceBuilding(state, side, defId, { col, row: 0 });
   assert.equal(result.ok, true, `${defId} place`);
   return result.building;

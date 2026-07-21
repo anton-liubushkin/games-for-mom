@@ -61,17 +61,81 @@ function addUnit(state, defId, side, x, y, overrides = {}) {
   return unit;
 }
 
-test("cliffLevelAt is 1 on both base strips and 0 in midfield", () => {
+test("cliffLevelAt is 2/1 on keep/terrace and 0 in midfield", () => {
   const map = createMap();
   const x0 = baseFrontX(map, "player");
   const x1 = baseFrontX(map, "ai");
-  assert.equal(cliffLevelAt(map, x0 - 10, map.height / 2), 1);
+  const outer0 = map.baseOuterXs.player;
+  const outer1 = map.baseOuterXs.ai;
+  assert.ok(outer0 < x0);
+  assert.ok(outer1 > x1);
+  // Deep keep behind outer wall.
+  assert.equal(cliffLevelAt(map, outer0 - 10, map.height / 2), 2);
+  assert.equal(cliffLevelAt(map, outer1 + 10, map.height / 2), 2);
+  // Terrace between walls.
+  assert.equal(cliffLevelAt(map, (outer0 + x0) / 2, map.height / 2), 1);
+  assert.equal(cliffLevelAt(map, (x1 + outer1) / 2, map.height / 2), 1);
   assert.equal(cliffLevelAt(map, x0, map.height / 2), 1);
   assert.equal(cliffLevelAt(map, x1, map.height / 2), 1);
-  assert.equal(cliffLevelAt(map, x1 + 10, map.height / 2), 1);
+  // Midfield inside inner gates.
   assert.equal(cliffLevelAt(map, (x0 + x1) / 2, map.height / 2), 0);
   assert.equal(HIGH_GROUND_MISS_CHANCE, 0.25);
   assert.equal(GAME_MISS, 0.25);
+});
+
+test("ranged attacks from terrace uphill into deep keep can cliff-miss", () => {
+  const state = fresh(() => 0);
+  const map = state.map;
+  const outer1 = map.baseOuterXs.ai;
+  const x1 = baseFrontX(map, "ai");
+  const midY = map.laneYs[0];
+  const terraceX = (x1 + outer1) / 2;
+  assert.equal(cliffLevelAt(map, terraceX, midY), 1);
+  assert.equal(cliffLevelAt(map, outer1 + 80, midY), 2);
+
+  const archer = addUnit(state, "marksman", "player", terraceX, midY, {
+    id: "terrace_aa",
+  });
+  const deepFoe = addUnit(state, "footman", "ai", outer1 + 80, midY, {
+    id: "deep_foe",
+    hp: 10_000,
+    maxHp: 10_000,
+  });
+  const before = state.projectiles?.length ?? 0;
+  fireAttackForTest(state, archer, { type: "unit", id: deepFoe.id });
+  assert.equal(
+    state.projectiles?.length ?? 0,
+    before,
+    "terrace → deep keep is uphill and must cliff-miss when rng forces miss",
+  );
+});
+
+test("terrace vision cannot peek over the outer wall into enemy deep keep", () => {
+  const state = fresh();
+  const map = state.map;
+  const outer1 = map.baseOuterXs.ai;
+  const x1 = baseFrontX(map, "ai");
+  const midY = map.height / 2;
+  const terraceX = (x1 + outer1) / 2;
+  const deepX = outer1 + 120;
+
+  const scout = addUnit(state, "footman", "player", terraceX, midY, {
+    id: "terrace_scout",
+  });
+  scout.inlineDefinition = {
+    ...state.unitsById.footman,
+    sight: 9999,
+  };
+  assert.equal(cliffLevelAt(map, terraceX, midY), 1);
+  assert.equal(cliffLevelAt(map, deepX, midY), 2);
+  assert.equal(
+    isWorldVisible(state, deepX, midY, "player"),
+    false,
+    "outer-wall ledge blocks terrace → enemy deep keep",
+  );
+
+  // Same-height enemy terrace remains visible when in sight.
+  assert.equal(isWorldVisible(state, terraceX + 10, midY, "player"), true);
 });
 
 test("ranged attacks uphill miss at high-ground chance; downhill does not", () => {

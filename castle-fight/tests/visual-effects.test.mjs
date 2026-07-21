@@ -25,8 +25,8 @@ test("terrain render metrics scale from legacy cells to CF world units", () => {
     roadEdgeWidth: 25.6,
     roadCenterWidth: 6.4,
     forestRowSpacing: 86.4,
-    crownRadiusX: 44.8,
-    crownRadiusY: 32,
+    crownRadiusX: 134.4,
+    crownRadiusY: 96,
   };
   for (const [key, value] of Object.entries(expected)) {
     assert.ok(Math.abs(metrics[key] - value) < 1e-9, key);

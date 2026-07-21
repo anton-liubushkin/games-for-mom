@@ -1,11 +1,14 @@
 /**
- * Match viewport camera: fit-scale zoom [1..2] + free 2D pan.
+ * Match viewport camera: fit-scale zoom [1..5] + free 2D pan.
+ * Zoom 1 = whole map fitted; default starts at 4 so players can zoom in/out.
  * Bottom (and optional top) chrome insets shrink the fit/safe view and allow
  * vertical overscroll by the bottom inset so the map can clear the dock.
  */
 
 export const MIN_ZOOM = 1;
-export const MAX_ZOOM = 2;
+export const MAX_ZOOM = 5;
+/** Load zoom — below max so players can still zoom in further. */
+export const DEFAULT_ZOOM = 4;
 
 export function createCamera() {
   return {
@@ -13,7 +16,7 @@ export function createCamera() {
     viewH: 1,
     mapW: 1,
     mapH: 1,
-    zoom: MIN_ZOOM,
+    zoom: DEFAULT_ZOOM,
     cx: 0.5,
     cy: 0.5,
     insetTop: 0,

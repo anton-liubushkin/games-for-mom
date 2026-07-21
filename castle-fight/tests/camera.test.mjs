@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  DEFAULT_ZOOM,
   MAX_ZOOM,
   MIN_ZOOM,
   cameraScale,
@@ -27,8 +28,17 @@ function setup(overrides = {}) {
 }
 
 describe("camera fit and zoom", () => {
+  it("defaults to zoom 4 with room to zoom in to max 5", () => {
+    const camera = setup();
+    assert.equal(DEFAULT_ZOOM, 4);
+    assert.equal(MAX_ZOOM, 5);
+    assert.equal(camera.zoom, DEFAULT_ZOOM);
+    assert.ok(DEFAULT_ZOOM < MAX_ZOOM);
+  });
+
   it("zoom 1 fits the map (base scale)", () => {
     const camera = setup();
+    zoomCamera(camera, MIN_ZOOM);
     assert.equal(camera.zoom, MIN_ZOOM);
     assert.equal(cameraScale(camera), 0.5);
     assert.equal(camera.cx, 800);
@@ -43,21 +53,23 @@ describe("camera fit and zoom", () => {
       mapW: 12800,
       mapH: 7168,
     });
+    zoomCamera(camera, MIN_ZOOM);
     assert.ok(cameraScale(camera) < 0.2);
     assert.equal(cameraScale(camera), 0.1);
   });
 
-  it("clamps zoom to [1, 2]", () => {
+  it("clamps zoom to [1, 5]", () => {
     const camera = setup();
     zoomCamera(camera, 0.5);
     assert.equal(camera.zoom, MIN_ZOOM);
     zoomCamera(camera, 9);
     assert.equal(camera.zoom, MAX_ZOOM);
-    assert.equal(cameraScale(camera), 1);
+    assert.equal(cameraScale(camera), 2.5);
   });
 
   it("zooms toward an anchor point", () => {
     const camera = setup();
+    zoomCamera(camera, MIN_ZOOM);
     const anchor = { x: 600, y: 100 };
     const before = screenToWorld(camera, anchor.x, anchor.y);
     zoomCamera(camera, 2, anchor.x, anchor.y);
@@ -81,6 +93,7 @@ describe("camera pan", () => {
 
   it("at zoom 1 cannot pan away from center when map is fitted", () => {
     const camera = setup();
+    zoomCamera(camera, MIN_ZOOM);
     panCameraByScreen(camera, 400, 200);
     assert.equal(camera.cx, 800);
     assert.equal(camera.cy, 400);
@@ -118,6 +131,7 @@ describe("camera pan", () => {
       insetTop: 40,
       insetBottom: 100,
     });
+    zoomCamera(camera, MIN_ZOOM);
     // Usable height 260 → scale min(0.5, 260/800) = 0.325
     assert.equal(cameraScale(camera), 0.325);
     const { ty } = cameraTransform(camera);

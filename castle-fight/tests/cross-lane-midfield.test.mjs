@@ -73,26 +73,17 @@ function midfieldX(map) {
 test("midfield ground units on opposite lanes do not acquire each other", () => {
   const state = fresh();
   const x = midfieldX(state.map);
-  const attacker = addUnit(
-    state,
-    "sniper",
-    "player",
-    x,
-    laneYAt(state.map, 0, x),
-    { lane: 0 },
-  );
-  const foe = addUnit(
-    state,
-    "o002",
-    "ai",
-    x,
-    laneYAt(state.map, 1, x),
-    { lane: 1 },
-  );
+  const y0 = laneYAt(state.map, 0, x);
+  // Sit inside MIN_SIGHT but beyond CROSS_LANE_ACQUIRE so only the midfield
+  // cross-lane cap (not raw sight) is what blocks acquisition.
+  const foeY = y0 + 700;
+  const attacker = addUnit(state, "sniper", "player", x, y0, { lane: 0 });
+  const foe = addUnit(state, "o002", "ai", x, foeY, { lane: 1 });
   const distance = Math.hypot(attacker.x - foe.x, attacker.y - foe.y);
   const sight = effectiveSight(state.unitsById.sniper, state.map.width);
 
-  assert.ok(distance <= sight, "fixture must prove sight alone crosses lanes");
+  assert.ok(distance <= sight, "fixture must prove sight alone reaches the foe");
+  assert.ok(distance > 400, "fixture must sit beyond midfield cross-lane cap");
   assert.equal(pickTarget(state, attacker, state.unitsById.sniper), null);
 });
 
@@ -100,18 +91,19 @@ test("base-pocket ground can still acquire a diagonal tower on the other lane", 
   const state = fresh();
   const placed = tryPlaceBuilding(state, "ai", "o000", {
     col: state.map.frontCols,
-    row: state.map.northRows,
+    row: state.map.northRows + state.map.midRows,
   });
   assert.equal(placed.ok, true);
   const tower = placed.building;
   assert.equal(tower.lane, 1);
 
+  // Stand close enough that MIN_SIGHT (900) still covers the diagonal.
   const attacker = addUnit(
     state,
     "sniper",
     "player",
-    tower.x - 80,
-    laneYAt(state.map, 0, tower.x - 80),
+    tower.x - 40,
+    tower.y - 500,
     { lane: 0 },
   );
   const sight = effectiveSight(state.unitsById.sniper, state.map.width);

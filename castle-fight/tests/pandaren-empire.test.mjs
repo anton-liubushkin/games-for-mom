@@ -246,9 +246,16 @@ test("Celestial Chi Tower (h07V) fires on targets beyond its minimum range", () 
   const farEnough = addUnit(state, "footman", "ai", 1100, 0, {
     hp: 1_000_000,
     maxHp: 1_000_000,
+    // Pin: tick() clamps to 0.05s and chaos bolts are ~1500 wu/s, so a
+    // marching footman used to walk out of the hit radius before impact.
+    moveSpeed: 0,
   });
+  state.ai.unitsById.footman = {
+    ...state.ai.unitsById.footman,
+    moveSpeed: 0,
+  };
 
-  tickMany(state, 30);
+  tickMany(state, 80);
 
   assert.ok(
     farEnough.hp < farEnough.maxHp,

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   COMBAT_RANGE_SCALE,
   PROJECTILE_HIT_RADIUS,
+  PROJECTILE_SPEED_WU,
   createGame,
   createProjectile,
   projectileProfile,
@@ -82,9 +83,17 @@ test("projectileProfile speeds still follow the caller scale", () => {
   const map = createMap();
   const scale = worldScale(map.width);
   const pierce = projectileProfile({ attackType: "pierce" }, scale);
-  assert.ok(Math.abs(pierce.speed - 5110 * scale) < 1e-6);
+  // WC3 Rifleman-class pierce (~1900 wu/s); Marksman (h05C) inherits this family.
+  assert.ok(Math.abs(pierce.speed - PROJECTILE_SPEED_WU.pierce * scale) < 1e-6);
+  assert.equal(PROJECTILE_SPEED_WU.pierce, 1900);
   assert.equal(pierce.profileId, "arrow");
   assert.equal(pierce.visual, "pierce");
+});
+
+test("siege profile does not invent a default splash radius on 1:1 maps", () => {
+  const siege = projectileProfile({ attackType: "siege" }, worldScale(createMap().width));
+  assert.equal(siege.splash, 0);
+  assert.equal(siege.profileId, "siege_rock");
 });
 
 test("unit_if_near misses when the target drifts past the hit radius", () => {
@@ -170,6 +179,8 @@ test("ground_blast siege still detonates when the intended unit is gone", () => 
   });
   const scale = worldScale(state.map.width);
   const profile = projectileProfile({ attackType: "siege" }, scale);
+  // Authored splash (Mortar-class); siege profile itself no longer invents one.
+  const splash = 80;
   createProjectile(
     state,
     { x: 500, y },
@@ -188,12 +199,12 @@ test("ground_blast siege still detonates when the intended unit is gone", () => 
         intended: { type: "unit", id: "already_dead" },
         sourceId: null,
         sourceSnapshot: null,
-        splash: profile.splash,
+        splash,
         splashZones: {
-          radius: profile.splash,
+          radius: splash,
           full: 0,
-          half: profile.splash,
-          quarter: profile.splash,
+          half: splash,
+          quarter: splash,
           mediumFactor: 1,
           smallFactor: 1,
           hasDistanceFalloff: false,

@@ -989,7 +989,7 @@
           "rawDescription": "Upon death, deals up to 100 damage to enemies in 225 range. Targets further away take less damage"
         }
       ],
-      "icon": "assets/icons/btninfernalmachine.webp",
+      "icon": "assets/icons/btninfernalcannon.webp",
       "bounty": 10,
       "manaRegen": 0
     },

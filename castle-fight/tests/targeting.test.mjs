@@ -108,7 +108,7 @@ test("artillery picks randomly among battlefield targets, not nearest focus-fire
   const arty = tryPlaceBuilding(g, "player", "artillery", { col: 7, row: 4 }).building;
   const tower = g.buildingsById.artillery.tower;
   tryPlaceBuilding(g, "ai", "barracks", { col: 0, row: 0 });
-  tryPlaceBuilding(g, "ai", "sniper_nest", { col: 1, row: 0 });
+  tryPlaceBuilding(g, "ai", "sniper_nest", { col: 2, row: 0 });
   const y = g.map.laneYs[0];
   // Many units — old flat pool would almost never pick buildings.
   for (let i = 0; i < 12; i++) {
@@ -171,7 +171,7 @@ test("building work progress fills toward next spawn or shot", () => {
   barracks.spawnTimer = 0;
   assert.ok(buildingWorkProgress(g, barracks) > 0.95);
 
-  const tower = tryPlaceBuilding(g, "player", "watch_tower", { col: 1, row: 0 }).building;
+  const tower = tryPlaceBuilding(g, "player", "watch_tower", { col: 2, row: 0 }).building;
   tower.attackTimer = g.buildingsById.watch_tower.tower.attackCooldown;
   assert.ok(buildingWorkProgress(g, tower) < 0.05);
   tower.attackTimer = 0;
@@ -248,15 +248,17 @@ test("units on distant opposite lanes do not pull across the midfield", () => {
   assert.equal(pickTarget(g, attacker, stats), null);
 });
 
-test("fresh upper-lane spawn acquires a cross-lane base raider", () => {
+test("fresh upper-lane spawn acquires a nearby cross-lane base raider", () => {
   const g = fresh();
   const castle = g.map.playerCastle;
   const cx = castle.x + castle.w / 2;
   const upperY = g.map.laneYs[0];
   const sight = effectiveSight(g.unitsById.sniper, g.map.width);
-  const raiderY = upperY + sight * 0.8;
+  // Cross-lane but inside MIN_SIGHT (900) — full opposite-road gap (1152) is
+  // intentionally out of acquisition so armies stop yanking between lanes.
+  const raiderY = upperY + 700;
 
-  // Raiders already in the home base on the lower road, chewing the keep.
+  // Raiders already in the home base, chewing the keep from the south side.
   g.units.push({
     id: "raider",
     defId: "footman",
@@ -271,19 +273,13 @@ test("fresh upper-lane spawn acquires a cross-lane base raider", () => {
     pathPhase: "march",
   });
 
-  // Pick the CFDE back-pocket column nearest the keep so the cross-lane raider
-  // is inside sight while remaining beyond the midfield cross-lane cap.
-  const barracks = tryPlaceBuilding(g, "player", "barracks", {
-    col: nearestColumn(g.map, "player", cx),
-    row: 0,
-  }).building;
-  assert.ok(barracks);
+  // Spawn on the upper road beside the keep — in base, same X band as the raider.
   const defender = {
     id: "spawn",
     defId: "sniper",
     side: "player",
     lane: 0,
-    x: barracks.x,
+    x: cx,
     y: upperY,
     hp: 260,
     maxHp: 260,
@@ -304,13 +300,15 @@ test("fresh upper-lane spawn acquires a cross-lane base raider", () => {
 
   const xBefore = defender.x;
   const hpBefore = g.units.find((u) => u.id === "raider").hp;
-  for (let i = 0; i < 100; i++) tick(g, 0.05);
+  for (let i = 0; i < 60; i++) tick(g, 0.05);
   const raider = g.units.find((u) => u.id === "raider");
   assert.ok(raider && raider.hp < hpBefore, "upper-lane spawn must fight base raiders");
+  // Stay engaged near the keep instead of ignoring the raid and marching out.
   assert.ok(
-    defender.x < xBefore + 120,
-    `spawn marched past the base fight (x ${defender.x})`,
+    defender.x < g.map.baseFrontXs.player,
+    `spawn marched out of the base (x ${defender.x})`,
   );
+  assert.ok(defender.x < xBefore + 400, `spawn drifted too far (x ${defender.x})`);
 });
 
 test("crusader on the road engages an enemy shoved just off the road", () => {
@@ -471,7 +469,7 @@ test("melee in a lane-edge build pocket acquires an enemy on the road", () => {
   const g = fresh();
   const placed = tryPlaceBuilding(g, "player", "barracks", {
     col: 0,
-    row: g.map.northRows - 1,
+    row: g.map.northRows - 2,
   });
   assert.equal(placed.ok, true);
   const b = placed.building;
@@ -514,9 +512,10 @@ test("melee in a lane-edge build pocket acquires an enemy on the road", () => {
 
 test("with no units in sight, attacker damages and can destroy a same-lane building", () => {
   const g = fresh();
-  const row = g.map.rows - 1;
-  tryPlaceBuilding(g, "ai", "barracks", { col: 1, row });
-  const building = g.ai.buildings[0];
+  const row = g.map.rows - 2;
+  const placed = tryPlaceBuilding(g, "ai", "barracks", { col: 0, row });
+  assert.equal(placed.ok, true);
+  const building = placed.building;
   building.hp = 40;
   building.maxHp = 40;
 
@@ -690,7 +689,7 @@ test("upper-lane melee acquires a nearby tower despite its lane assignment", () 
   const g = fresh();
   const placed = tryPlaceBuilding(g, "ai", "watch_tower", {
     col: g.map.frontCols,
-    row: g.map.northRows - 1,
+    row: g.map.northRows - 2,
   });
   assert.equal(placed.ok, true);
   const tower = placed.building;
@@ -730,7 +729,7 @@ test("upper-lane ranged acquires a nearby tower despite its lane assignment", ()
   const g = fresh();
   const placed = tryPlaceBuilding(g, "ai", "watch_tower", {
     col: g.map.frontCols,
-    row: g.map.northRows - 1,
+    row: g.map.northRows - 2,
   });
   assert.equal(placed.ok, true);
   const tower = placed.building;

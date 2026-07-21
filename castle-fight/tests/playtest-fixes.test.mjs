@@ -13,7 +13,9 @@ import {
   tryPlaceBuilding,
   tryUpgradeBuilding,
   moveUnitToward,
+  routeGoalAroundSolids,
   routeGoalThroughGates,
+  UNIT_RADIUS,
 } from "../js/engine/game.js";
 import { createSkillRuntime, towerSplashZones } from "../js/engine/skills.js";
 import { buildingPanelViewModel } from "../js/ui.js";
@@ -290,13 +292,13 @@ test("base walls still block off-road phasing while air flies over", () => {
   assert.ok(flyer.x < wallX, "air units fly over the base wall");
 });
 
-test("south-pocket spawn skirts own castle on the lane side", () => {
+test("south-pocket spawn joins the south road instead of hugging the keep", () => {
   // Lane 1 (south) from behind/inside the keep must not climb over the north face.
   const state = fresh();
   state.player.castleDefenders = [];
   const placed = tryPlaceBuilding(state, "player", "barracks", {
     col: 0,
-    row: state.map.northRows,
+    row: state.map.northRows + state.map.midRows,
   });
   assert.equal(placed.ok, true);
   assert.equal(placed.building.lane, 1);
@@ -305,20 +307,29 @@ test("south-pocket spawn skirts own castle on the lane side", () => {
   const unit = state.units.find((u) => u.side === "player");
   assert.ok(unit);
   const castle = state.map.playerCastle;
+  const laneY = state.map.laneYs[1];
   let wentAbove = false;
+  let onRoadBeforeClear = false;
   for (let i = 0; i < 400 && unit.x < castle.x + castle.w + 40; i += 1) {
     tick(state, 0.05);
     if (unit.y < castle.y - 2) wentAbove = true;
+    if (
+      unit.x < castle.x + castle.w &&
+      Math.abs(unit.y - laneY) <= state.map.laneHalf
+    ) {
+      onRoadBeforeClear = true;
+    }
   }
   assert.equal(wentAbove, false, "south-lane unit must not bypass above the keep");
-  assert.ok(unit.y > castle.y + castle.h - 8, "must pass below the keep");
+  assert.ok(onRoadBeforeClear, "must join the south road before clearing the keep");
+  assert.ok(unit.y > castle.y + castle.h - 8, "must stay on the south side");
   assert.ok(unit.x > castle.x + castle.w, "must clear the keep");
 });
 
-test("north mid-pocket spawn skirts own castle above the keep", () => {
+test("north mid-pocket spawn joins the north road instead of hugging the keep", () => {
   const state = fresh();
   state.player.castleDefenders = [];
-  const placed = tryPlaceBuilding(state, "player", "barracks", { col: 0, row: 6 });
+  const placed = tryPlaceBuilding(state, "player", "barracks", { col: 0, row: 10 });
   assert.equal(placed.ok, true);
   assert.equal(placed.building.lane, 0);
   placed.building.spawnTimer = 0;
@@ -326,13 +337,127 @@ test("north mid-pocket spawn skirts own castle above the keep", () => {
   const unit = state.units.find((u) => u.side === "player");
   assert.ok(unit);
   const castle = state.map.playerCastle;
+  const laneY = state.map.laneYs[0];
   let wentBelow = false;
+  let huggedKeepFace = false;
+  let onRoadBeforeClear = false;
   for (let i = 0; i < 400 && unit.x < castle.x + castle.w + 40; i += 1) {
     tick(state, 0.05);
     if (unit.y > castle.y + castle.h + 2) wentBelow = true;
+    // Old bug: march along the keep's north lip (~castle.y) instead of the road.
+    if (
+      unit.x > castle.x &&
+      unit.x < castle.x + castle.w &&
+      Math.abs(unit.y - castle.y) < 24
+    ) {
+      huggedKeepFace = true;
+    }
+    if (
+      unit.x < castle.x + castle.w &&
+      Math.abs(unit.y - laneY) <= state.map.laneHalf
+    ) {
+      onRoadBeforeClear = true;
+    }
   }
   assert.equal(wentBelow, false, "north-lane unit must not bypass below the keep");
-  assert.ok(unit.y < castle.y + 8, "must pass above the keep");
+  assert.equal(huggedKeepFace, false, "must not slide along the keep face");
+  assert.ok(onRoadBeforeClear, "must join the north road before clearing the keep");
+  assert.ok(unit.y < castle.y + 8, "must stay on the north side");
+});
+
+test("melee chase routes around a keep instead of ramming opposite faces", () => {
+  const state = fresh();
+  const c = state.map.playerCastle;
+  const pad = UNIT_RADIUS + 10;
+  // Player north of keep, AI south — classic opposite-face stalemate.
+  const north = {
+    id: "north",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: c.x + c.w / 2,
+    y: c.y - pad,
+    hp: 250,
+    maxHp: 250,
+    attackTimer: 0,
+    target: null,
+    pathPhase: "march",
+    ...createSkillRuntime(state.unitsById.footman),
+  };
+  const south = {
+    id: "south",
+    defId: "footman",
+    side: "ai",
+    lane: 1,
+    x: c.x + c.w / 2,
+    y: c.y + c.h + pad,
+    hp: 250,
+    maxHp: 250,
+    attackTimer: 0,
+    target: null,
+    pathPhase: "march",
+    ...createSkillRuntime(state.unitsById.footman),
+  };
+  state.units.push(north, south);
+  state.unitIndex = null;
+
+  const detour = routeGoalAroundSolids(state, north, south.x, south.y);
+  assert.ok(
+    detour.y < c.y || detour.x < c.x - 4 || detour.x > c.x + c.w + 4,
+    `detour must leave the keep slab, got ${detour.x},${detour.y}`,
+  );
+  assert.ok(
+    !(
+      detour.x > c.x + 8 &&
+      detour.x < c.x + c.w - 8 &&
+      detour.y > c.y + 8 &&
+      detour.y < c.y + c.h - 8
+    ),
+    "detour waypoint must not sit inside the keep",
+  );
+
+  for (let i = 0; i < 220; i += 1) {
+    const statsN = state.unitsById.footman;
+    const statsS = state.unitsById.footman;
+    moveUnitToward(state, north, { ...statsN, moveSpeed: 270, isAir: false }, south.x, south.y, 0.05);
+    moveUnitToward(state, south, { ...statsS, moveSpeed: 270, isAir: false }, north.x, north.y, 0.05);
+  }
+  const dist = Math.hypot(north.x - south.x, north.y - south.y);
+  assert.ok(
+    dist < c.h * 0.55,
+    `opposite-face melee should close around the keep, dist=${dist.toFixed(1)}`,
+  );
+  assert.ok(
+    north.y < c.y + 4 || north.x < c.x || north.x > c.x + c.w,
+    "north unit must not remain pressed into the keep face",
+  );
+});
+
+test("chase across midfield forest detours to a forest edge", () => {
+  const state = fresh();
+  const forest = state.map.forests[Math.floor(state.map.forests.length / 2)];
+  assert.ok(forest);
+  const unit = {
+    id: "forester",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: forest.x + forest.w / 2,
+    y: forest.y - 40,
+    hp: 250,
+    maxHp: 250,
+    ...createSkillRuntime(state.unitsById.footman),
+  };
+  state.units.push(unit);
+  const goalX = forest.x + forest.w / 2;
+  const goalY = forest.y + forest.h + 40;
+  const detour = routeGoalAroundSolids(state, unit, goalX, goalY);
+  assert.ok(
+    Math.abs(detour.x - goalX) > forest.w * 0.2 ||
+      detour.y < forest.y ||
+      detour.y > forest.y + forest.h,
+    `forest chase must not aim straight through trees (${detour.x},${detour.y})`,
+  );
 });
 
 test("units do not remain pinned inside their own gate band", () => {
@@ -368,4 +493,164 @@ test("units do not remain pinned inside their own gate band", () => {
       `unit ${u.id} stuck in gate at ${u.x.toFixed(1)},${u.y.toFixed(1)}`,
     );
   }
+});
+
+test("diagonal chase around a tower corner does not thrash along the wrong face", () => {
+  const state = fresh();
+  const half = state.map.cellSize - 4;
+  // Mid-pocket (between base wall bands) so gate routing does not yank to the road.
+  const bx = 3600;
+  const by = 2400;
+  state.player.buildings.push({
+    id: "corner-tower",
+    defId: "watch_tower",
+    side: "player",
+    footprint: 2,
+    x: bx,
+    y: by,
+    hp: 500,
+    maxHp: 500,
+    cell: { col: 0, row: 0 },
+    ...createSkillRuntime(state.player.buildingsById.watch_tower),
+  });
+  const unit = {
+    id: "diag-chaser",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: bx + half + UNIT_RADIUS + 6,
+    y: by + half + UNIT_RADIUS + 6,
+    hp: 250,
+    maxHp: 250,
+    ...createSkillRuntime(state.unitsById.footman),
+  };
+  state.units.push(unit);
+  const goalX = bx - half - 40;
+  const goalY = by - half - 40;
+  const stats = { moveSpeed: 270, isAir: false };
+  const startY = unit.y;
+  let osc = 0;
+  let maxY = unit.y;
+  const hist = [];
+  for (let i = 0; i < 120; i += 1) {
+    moveUnitToward(state, unit, stats, goalX, goalY, 0.05);
+    hist.push([unit.x, unit.y]);
+    maxY = Math.max(maxY, unit.y);
+    if (i >= 8) {
+      const nearTower = Math.hypot(unit.x - bx, unit.y - by) < half + 90;
+      if (!nearTower) continue;
+      let path = 0;
+      for (let j = i - 7; j <= i; j += 1) {
+        path += Math.hypot(hist[j][0] - hist[j - 1][0], hist[j][1] - hist[j - 1][1]);
+      }
+      const net = Math.hypot(unit.x - hist[i - 8][0], unit.y - hist[i - 8][1]);
+      if (path > 45 && net < 14) osc += 1;
+    }
+  }
+  assert.ok(osc < 12, `corner thrash frames ${osc}/120`);
+  // Must not run far the wrong way down the east/south faces before turning.
+  assert.ok(
+    maxY < startY + half * 0.85,
+    `went the long wrong way south (maxY=${maxY.toFixed(0)}, start=${startY.toFixed(0)})`,
+  );
+  assert.ok(
+    unit.x < bx - half * 0.25 || unit.y < by - half * 0.25,
+    `must clear toward the NW goal (x=${unit.x.toFixed(0)}, y=${unit.y.toFixed(0)})`,
+  );
+});
+
+test("chase past adjacent solid towers does not aim into the impassable gap", () => {
+  const state = fresh();
+  const row = 2;
+  assert.equal(tryPlaceBuilding(state, "player", "watch_tower", { col: 26, row }).ok, true);
+  assert.equal(tryPlaceBuilding(state, "player", "watch_tower", { col: 28, row }).ok, true);
+  const [left, right] = state.player.buildings;
+  const half = state.map.cellSize - 4;
+  const gapL = left.x + half;
+  const gapR = right.x - half;
+  assert.ok(gapR - gapL < 2 * (UNIT_RADIUS + 1), "fixture gap must be narrower than clearance");
+
+  const unit = {
+    id: "gap-chaser",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: (left.x + right.x) / 2,
+    y: left.y + half + UNIT_RADIUS + 20,
+    hp: 250,
+    maxHp: 250,
+    ...createSkillRuntime(state.unitsById.footman),
+  };
+  state.units.push(unit);
+
+  const goalX = (left.x + right.x) / 2;
+  const goalY = left.y - half - 40;
+  const detour = routeGoalAroundSolids(state, unit, goalX, goalY);
+  assert.ok(
+    detour.x <= gapL - 2 || detour.x >= gapR + 2,
+    `detour (${detour.x},${detour.y}) must not sit in the ${gapL}–${gapR} pinch`,
+  );
+
+  const stats = { moveSpeed: 270, isAir: false };
+  let stuck = 0;
+  const startX = unit.x;
+  for (let i = 0; i < 120; i += 1) {
+    const px = unit.x;
+    const py = unit.y;
+    moveUnitToward(state, unit, stats, goalX, goalY, 0.05);
+    if (Math.hypot(unit.x - px, unit.y - py) < 0.8) stuck += 1;
+  }
+  assert.ok(stuck < 40, `unit stalled in pinch (${stuck}/120 frames)`);
+  assert.ok(
+    Math.abs(unit.x - startX) > half * 0.5 || unit.y < left.y - half,
+    `unit must go around the towers, not sit in the gap (x=${unit.x}, y=${unit.y})`,
+  );
+});
+
+test("diagonal chase near a tower and base wall does not pin inside the wall", () => {
+  const state = fresh();
+  assert.equal(
+    tryPlaceBuilding(state, "player", "watch_tower", { col: state.map.cols - 2, row: 0 }).ok,
+    true,
+  );
+  const tower = state.player.buildings[0];
+  const half = state.map.cellSize - 4;
+  const wallX = baseFrontX(state.map, "player");
+  const unit = {
+    id: "wall-pinch",
+    defId: "footman",
+    side: "player",
+    lane: 0,
+    x: tower.x + half + UNIT_RADIUS + 8,
+    y: tower.y + 10,
+    hp: 250,
+    maxHp: 250,
+    ...createSkillRuntime(state.unitsById.footman),
+  };
+  state.units.push(unit);
+
+  const goalX = tower.x - 40;
+  const goalY = tower.y - half - 50;
+  const stats = { moveSpeed: 270, isAir: false };
+  let pinned = 0;
+  for (let i = 0; i < 100; i += 1) {
+    moveUnitToward(state, unit, stats, goalX, goalY, 0.05);
+    for (const wall of state.map.baseWalls.filter((w) => w.side === "player")) {
+      const cx = wall.x + wall.w / 2;
+      const cy = wall.y + wall.h / 2;
+      const hw = wall.w / 2;
+      const hh = wall.h / 2;
+      const pad = UNIT_RADIUS + 1;
+      if (
+        unit.x > cx - hw - pad &&
+        unit.x < cx + hw + pad &&
+        unit.y > cy - hh - pad &&
+        unit.y < cy + hh + pad
+      ) {
+        pinned += 1;
+      }
+    }
+  }
+  assert.ok(pinned < 15, `pinned inside wall pad for ${pinned} frames`);
+  assert.ok(unit.x < wallX - 4, `unit must stay west of wall (x=${unit.x}, wall=${wallX})`);
 });

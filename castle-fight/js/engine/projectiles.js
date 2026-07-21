@@ -3,25 +3,37 @@
  * Traveling corridor waves (Carrion / Tsunami) stay in game.js as travelingWaves.
  */
 
-/** Hit radius: intended unit must still be this close to the frozen aim point. */
-export const PROJECTILE_HIT_RADIUS = 18;
+/**
+ * Hit radius: intended unit must still be this close to the frozen aim point.
+ *
+ * AA uses point guidance (aim frozen at fire). With WC3-calibrated missile
+ * speeds a pierce shot at 500–800 wu spends ~0.26–0.42s in flight — a 270
+ * wu/s marcher drifts ~70–115 wu, so the old 18-wu window missed constantly.
+ * One cell (128) covers that drift without turning every shot into a homing hit.
+ */
+export const PROJECTILE_HIT_RADIUS = 128;
 
 /**
- * Missile speeds in CF/WC3 world-units per second. Callers pass a scale
- * (usually worldScale for AA travel-time fidelity).
+ * Missile speeds in CF/WC3 world-units per second (1:1 map space).
+ *
+ * Calibrated to vanilla WC3 ballistics (Rifleman pierce ≈ 1900, Mortar ≈ 900).
+ * Older pre-geometry builds stored ~2.5×-inflated numbers and multiplied by the
+ * retired COMBAT_RANGE_SCALE 0.4; after the CFDE 1:1 map those raw values made
+ * AA shots finish in ~0.1s. CFDE extract `umis`/`missileSpeed` is mostly the
+ * junk default 175 and is intentionally not used for AA.
  */
 export const PROJECTILE_SPEED_WU = {
-  siege: 1800,
-  magic: 3830,
-  pierce: 5110,
-  normal: 9040,
-  lightning: 4500,
-  frost_orb: 3200,
-  spell_orb: 3830,
+  siege: 900,
+  magic: 1500,
+  pierce: 1900,
+  normal: 1500,
+  lightning: 1800,
+  frost_orb: 1300,
+  spell_orb: 1500,
 };
 
 /**
- * Logical missile profiles. `speedWu` is CF world-units/sec before scale.
+ * Logical missile profiles. `speedWu` is CF world-units/sec (optionally × scale).
  * `guidance`: point (frozen aim) | home (track living intended) | pierce_beam (spell chain).
  * `impact`: unit_if_near | ground_blast | spell_payload
  */
@@ -34,7 +46,10 @@ export const MISSILE_PROFILES = {
     kind: "siege",
     guidance: "point",
     impact: "ground_blast",
-    defaultSplashWu: 400,
+    // No invented splash: pre-1:1 this was 400×worldScale≈36 wu. With scale=1
+    // it became a 400 wu blast for every siege shot lacking splashAbility
+    // (Ballista, Dragon Turtle, Infernal*). Authored splash comes from data.
+    defaultSplashWu: 0,
   },
   magic_orb: {
     speedWu: PROJECTILE_SPEED_WU.magic,
@@ -124,10 +139,10 @@ export function getMissileProfile(profileId) {
 /**
  * Flight numbers for an attack-type shot (legacy adapter used by fireAttack).
  * @param {{ attackType?: string, splash?: number }} stats
- * @param {number} [scale] worldScale or COMBAT_RANGE_SCALE
+ * @param {number} [scale] usually worldScale (1 on the CFDE geometry map)
  */
-export function projectileProfile(stats, scale = 0.4) {
-  const s = Math.max(0.05, Number(scale) || 0.4);
+export function projectileProfile(stats, scale = 1) {
+  const s = Math.max(0.05, Number(scale) || 1);
   const profileId = profileFromAttackType(stats?.attackType ?? "normal");
   const base = getMissileProfile(profileId);
   const splashDefault =
@@ -160,7 +175,7 @@ export function createProjectile(state, from, toPos, side, opts = {}) {
   const profileId = opts.profileId ?? null;
   const profile = profileId ? getMissileProfile(profileId) : null;
   const dist = Math.hypot(toPos.x - from.x, toPos.y - from.y);
-  const speed = opts.speed ?? (profile ? profile.speedWu * 0.4 : 420);
+  const speed = opts.speed ?? (profile ? profile.speedWu : 420);
   const travelLife = speed > 0 ? dist / speed + 0.35 : 1.5;
   const life = Math.max(opts.life ?? profile?.life ?? 1.5, travelLife);
   const projectile = {

@@ -9,6 +9,7 @@ import {
   effectiveUnitStats,
   laneSlotOffset,
   tick,
+  UNIT_SEPARATION_RADIUS,
 } from "../js/engine/game.js";
 import { laneYAt } from "../js/engine/map.js";
 import { createSkillRuntime } from "../js/engine/skills.js";
@@ -160,9 +161,10 @@ test("marching Crusader (340) does not outrun trailing Marksmen (200) and keeps 
   // at the enemy castle wall and the squad catches up, but that recovery
   // takes ~46s — far too slow to help during the march itself, and this
   // window catches that regression instead of masking it.
+  const gap = UNIT_SEPARATION_RADIUS * 2 + 3;
   const crusader = addUnit(state, "crusader", "player", 500, y);
   const marksmen = [0, 1, 2].map((i) =>
-    addUnit(state, "marksman", "player", 500 - i * 4, y, {
+    addUnit(state, "marksman", "player", 500 - i * gap, y, {
       id: `marksman_${i}`,
     }),
   );
@@ -186,8 +188,12 @@ test("marching Crusader (340) does not outrun trailing Marksmen (200) and keeps 
     "Blessing must keep firing across cooldown cycles instead of stopping after the first cast",
   );
   // The caster must have actually kept pace with (not sprinted away from) its squad.
+  // Escort spans ~2 soft-body gaps behind the caster.
   const maxGap = Math.max(...marksmen.map((m) => Math.abs(crusader.x - m.x)));
-  assert.ok(maxGap < 100, `Crusader drifted ${maxGap}px away from its slowest ally`);
+  assert.ok(
+    maxGap < gap * 3 + 20,
+    `Crusader drifted ${maxGap}px away from its slowest ally`,
+  );
 });
 
 test("a lone support caster with no allies nearby still marches at full speed", () => {
@@ -327,7 +333,7 @@ test("Paladin Resurrection consumes one allied non-legendary corpse", () => {
   assert.equal(revived.hp, 250);
   assert.equal(revived.maxHp, 250);
   assert.ok(
-    Math.abs(revived.x - (x + 30)) < 4,
+    Math.abs(revived.x - (x + 30)) < UNIT_SEPARATION_RADIUS * 2 + 4,
     "revived near corpse after one march tick",
   );
   assert.ok(state.fx.some((fx) => fx.type === "resurrection"));

@@ -116,16 +116,19 @@ test("Frost Wolf critical strike multiplies damage on proc (rng=0)", () => {
 test("Polar Bear cleaving_attack damages a frontal neighbor", () => {
   const state = fresh(() => 0.99);
   const y = state.map.laneYs[0];
-  const bear = addUnit(state, "n018", "player", 500, y);
-  const primary = addUnit(state, "footman", "ai", 520, y, {
+  // Freeze bodies so soft separation does not shove the cleave victim out of the cone.
+  const bear = addUnit(state, "n018", "player", 500, y, { moveSpeed: 0 });
+  const primary = addUnit(state, "footman", "ai", 540, y, {
     id: "primary",
     hp: 10000,
     maxHp: 10000,
+    moveSpeed: 0,
   });
-  const nearby = addUnit(state, "footman", "ai", 522, y + 3, {
+  const nearby = addUnit(state, "footman", "ai", 570, y + 3, {
     id: "nearby",
     hp: 10000,
     maxHp: 10000,
+    moveSpeed: 0,
   });
   bear.target = { type: "unit", id: primary.id };
 

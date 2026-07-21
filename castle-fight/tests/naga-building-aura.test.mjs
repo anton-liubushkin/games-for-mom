@@ -66,7 +66,7 @@ test("Coral Statue's Restore Area grants nearby buildings +8 armor (does not sta
     col: 0,
     row: 0,
   }).building;
-  tryPlaceBuilding(buffed, "player", "h00G", { col: 1, row: 0 });
+  tryPlaceBuilding(buffed, "player", "h00G", { col: 2, row: 0 });
   const hpBefore2 = target2.hp;
   attackBuilding(buffed, target2);
   const buffedDamage = hpBefore2 - target2.hp;
@@ -81,8 +81,8 @@ test("Coral Statue's Restore Area grants nearby buildings +8 armor (does not sta
     col: 0,
     row: 0,
   }).building;
-  tryPlaceBuilding(twoStatues, "player", "h00G", { col: 1, row: 0 });
-  tryPlaceBuilding(twoStatues, "player", "h00G", { col: 0, row: 1 });
+  tryPlaceBuilding(twoStatues, "player", "h00G", { col: 2, row: 0 });
+  tryPlaceBuilding(twoStatues, "player", "h00G", { col: 0, row: 2 });
   const hpBefore3 = target3.hp;
   attackBuilding(twoStatues, target3);
   const twoStatueDamage = hpBefore3 - target3.hp;

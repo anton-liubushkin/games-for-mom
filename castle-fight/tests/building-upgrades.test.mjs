@@ -35,7 +35,8 @@ function fresh(overrides = {}) {
   return state;
 }
 
-function place(state, side, defId, col = 0) {
+function place(state, side, defId, slot = 0) {
+  const col = slot * 2;
   const result = tryPlaceBuilding(state, side, defId, { col, row: 0 });
   assert.equal(result.ok, true);
   return result.building;
@@ -131,7 +132,7 @@ test("every configured chain upgrades in place and branches are irreversible", (
         identity,
       );
       assert.equal(state.player.buildings.length, 1);
-      assert.equal(state.occupied.player.size, 1);
+      assert.equal(state.occupied.player.size, 4);
     }
     assert.deepEqual(
       tryUpgradeBuilding(state, "player", building.id, targets[0]),
