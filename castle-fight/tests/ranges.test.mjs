@@ -23,28 +23,26 @@ test("ranged attack distances preserve live CFDE Human values", () => {
   const artillery = towerRange("artillery");
   const mortar = unitRange("mortar");
   const watch = towerRange("watch_tower");
-  const castleArcher = castleDefense.types.archer.range;
-  const castleMage = castleDefense.types.mage.range;
+  const castleStaff = castleDefense.types.blast_staff.range;
   const marksman = unitRange("marksman");
   const sniper = unitRange("sniper");
   const gryphon = unitRange("gryphon_rider");
   const warlock = unitRange("warlock");
   const footman = unitRange("footman");
 
-  assert.ok(artillery > mortar, "Artillery outranges Mortar");
-  assert.ok(mortar > castleArcher, "Mortar outranges castle archer");
-  assert.ok(castleArcher > watch, "castle archer reaches past Watch Tower into the keep");
-  assert.ok(watch > castleMage, "Watch Tower outranges castle mage");
-  assert.ok(castleMage > marksman, "castle mage outranges Marksman");
+  assert.ok(artillery > castleStaff, "Artillery outranges castle Blast Staff");
+  assert.ok(castleStaff > watch, "Blast Staff reaches past Watch Tower into the keep");
+  assert.ok(castleStaff > mortar, "fixed Blast Staff outranges Mortar (boosted vs worker item)");
+  assert.ok(watch > marksman, "Watch Tower outranges Marksman");
   assert.ok(marksman > sniper, "Marksman outranges Sniper");
   assert.ok(sniper > gryphon, "Sniper outranges Gryphon Rider");
   assert.ok(gryphon > warlock, "Gryphon Rider outranges Warlock");
   assert.ok(warlock > footman, "Warlock outranges Footman");
 });
 
-test("after scale, artillery still outranges castle garrison", () => {
+test("after scale, artillery still outranges castle staff sockets", () => {
   const arty = effectiveRange({ range: towerRange("artillery") });
-  const garrison = effectiveRange(castleDefense.types.archer);
+  const garrison = effectiveRange(castleDefense.types.blast_staff);
   assert.ok(arty > garrison);
 });
 

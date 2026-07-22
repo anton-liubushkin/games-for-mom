@@ -1,32 +1,22 @@
 {
-  "maxDefenders": 4,
+  "maxDefenders": 6,
   "types": {
-    "archer": {
-      "id": "archer",
-      "name": "Лучник",
-      "gold": 90,
-      "damage": 34,
-      "attackType": "pierce",
-      "attackCooldown": 1.05,
-      "range": 975,
-      "sight": 1350,
-      "canAttackAir": true,
-      "canAttackGround": true,
-      "icon": "assets/icons/btnarcher.webp"
-    },
-    "mage": {
-      "id": "mage",
-      "name": "Маг",
-      "gold": 160,
-      "damage": 44,
+    "blast_staff": {
+      "id": "blast_staff",
+      "name": "Blast Staff",
+      "kind": "item",
+      "gold": 150,
+      "lumber": 150,
+      "damage": 60,
       "attackType": "magic",
-      "attackCooldown": 1.25,
-      "range": 900,
-      "sight": 1350,
+      "attackCooldown": 1,
+      "range": 1500,
+      "sight": 1700,
       "canAttackAir": true,
       "canAttackGround": true,
-      "icon": "assets/icons/btnsorceress.webp"
+      "icon": "assets/icons/btnstaffofsilence.webp",
+      "description": "CFDE Blast Staff: one magic bolt per second for 60 spell damage. Range 1500 so a fixed castle socket covers the keep approach. First socket is gold-only; further sockets also cost lumber."
     }
   },
-  "notes": "Range/sight ~1.5× pre-CFDE garrison so turrets cover most of the deep-keep approach. Still well below mortar/artillery so siege can pressure castles from outside return fire. Watch Tower stays the dedicated long AA building."
+  "notes": "Six castle item sockets. Blast Staff: 60 spell dmg / 1s, range 1500. Cost 150 gold; lumber 150 from the second socket onward (first staff is gold-only)."
 }

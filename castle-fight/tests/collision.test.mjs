@@ -103,7 +103,7 @@ test("separateUnits pushes stacked units apart", () => {
   pushFootman(g, "a", 700, y);
   pushFootman(g, "b", 700, y);
   pushFootman(g, "c", 700.5, y);
-  separateUnits(g);
+  for (let i = 0; i < 40; i += 1) separateUnits(g, 0.05);
   const [a, b, c] = g.units;
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= UNIT_SEPARATION_RADIUS * 1.5);
   assert.ok(Math.hypot(a.x - c.x, a.y - c.y) >= UNIT_SEPARATION_RADIUS * 1.5);
@@ -174,7 +174,8 @@ test("air units still separate from other air units", () => {
       pathPhase: "march",
     });
   }
-  separateUnits(g);
+  // Speed-capped separation may need several passes to fully unstack.
+  for (let i = 0; i < 40; i += 1) separateUnits(g, 0.05);
   const [a, b] = g.units.filter((u) => u.defId === "gryphon_rider");
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= UNIT_SEPARATION_RADIUS * 1.5);
 });
@@ -278,8 +279,9 @@ test("ground unit cannot remain inside enemy castle after separation", () => {
   const cx = c.x + c.w / 2;
   const cy = c.y + c.h / 2;
   pushFootman(g, "raider", cx, cy, "player");
-  separateUnits(g);
   const u = g.units.find((x) => x.id === "raider");
+  // Eject is speed-capped; walk it out over a few frames.
+  for (let i = 0; i < 80; i += 1) separateUnits(g, 0.05);
   const inside =
     u.x > c.x + UNIT_RADIUS &&
     u.x < c.x + c.w - UNIT_RADIUS &&

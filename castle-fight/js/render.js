@@ -669,25 +669,35 @@ function drawEmptyDisc(ctx, x, y, r) {
 }
 
 function drawCastleTurrets(ctx, state, rect, sideState) {
-  const slots = castleTurretPositions(rect, 4);
+  const max = state.castleDefense?.maxDefenders ?? 6;
+  const slots = castleTurretPositions(rect, max);
   const bySlot = new Map((sideState.castleDefenders ?? []).map((d) => [d.slot ?? 0, d]));
   const side = sideState.side === "ai" ? "ai" : "player";
   const r = 9 * WORLD_MARKER_SCALE;
   const outlineWidth = 2 * WORLD_MARKER_SCALE;
+  const selected =
+    side === "player" && state.castlePanelOpen ? state.selectedCastleSlot : null;
 
   for (let i = 0; i < slots.length; i++) {
     const p = slots[i];
     const def = bySlot.get(i);
     if (def) {
-      const kind = def.typeId === "mage" ? "mage" : "archer";
       const typeDef = state.castleDefense?.types?.[def.typeId];
       const img = getIconImage(typeDef?.icon);
-      drawIconCircle(ctx, img, p.x, p.y, r, factionAccent(side, kind), {
+      drawIconCircle(ctx, img, p.x, p.y, r, factionAccent(side, "mage"), {
         outline: factionOutline(side),
         outlineWidth,
       });
     } else {
       drawEmptyDisc(ctx, p.x, p.y, r);
+    }
+    if (selected === i) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r + 4 * WORLD_MARKER_SCALE, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 220, 120, 0.95)";
+      ctx.lineWidth = 2 * WORLD_MARKER_SCALE;
+      ctx.stroke();
+      ctx.lineWidth = 1;
     }
   }
 }

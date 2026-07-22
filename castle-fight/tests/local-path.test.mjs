@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import {
   findLocalPath,
   segmentBlocked,
+  buildBodyIndex,
   NAV_CELL_RADII,
   NAV_FAIL_WAIT,
   NAV_BLACKLIST_TTL,
+  NAV_DENSITY_COST,
 } from "../js/engine/local-path.js";
 import {
   createGame,
@@ -62,7 +64,7 @@ test("segmentBlocked detects standing body on the line", () => {
       solids: [],
       pad: 0,
       standing: [{ x: 100, y: 0, id: "a" }],
-      standingRadius: 28,
+      standingRadius: UNIT_SEPARATION_RADIUS,
     }),
     true,
   );
@@ -71,7 +73,7 @@ test("segmentBlocked detects standing body on the line", () => {
       solids: [],
       pad: 0,
       standing: [{ x: 100, y: 80, id: "a" }],
-      standingRadius: 28,
+      standingRadius: UNIT_SEPARATION_RADIUS,
     }),
     false,
   );
@@ -283,4 +285,114 @@ test("unreachable chase blacklists target after fail wait", () => {
   );
   assert.equal(rear.target, null);
   assert.equal(rear.pathPhase, "march");
+});
+
+test("jammed (high pathStall) ally hard-blocks local A* like a standing unit", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  // Not heldPosition — only stalled in a crowd spine.
+  const jammed = pushUnit(g, "jam", 1050, y, "player", {
+    pathStall: 12,
+    pathPhase: "chase",
+  });
+  const path = findLocalPath({
+    startX: 900,
+    startY: y,
+    goalX: 1300,
+    goalY: y,
+    mapWidth: g.map.width,
+    mapHeight: g.map.height,
+    cellSize: g.map.cellSize,
+    solids: [],
+    pad: PATH_CLEARANCE_PAD,
+    standing: [{ x: jammed.x, y: jammed.y, id: jammed.id }],
+    standingRadius: UNIT_SEPARATION_RADIUS,
+  });
+  assert.ok(path?.points?.length, "expected flank around jammed body");
+  const maxAbsDy = Math.max(...path.points.map((p) => Math.abs(p.y - y)));
+  assert.ok(maxAbsDy > UNIT_SEPARATION_RADIUS * 0.5, "must leave jammed spine");
+});
+
+test("chase treats pathStall jammer as blocking and builds a navPath", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  // Midfield — avoid ownCastleBypass redirecting the chase goal near the keep.
+  const x0 = g.map.width * 0.45;
+  pushUnit(g, "jam", x0 + 150, y, "player", {
+    pathStall: 14,
+    pathPhase: "chase",
+  });
+  const rear = pushUnit(g, "rear", x0, y, "player", {
+    pathPhase: "chase",
+    target: { type: "unit", id: "enemy" },
+  });
+  pushUnit(g, "enemy", x0 + 450, y, "ai", { moveSpeed: 0, heldPosition: true });
+  moveUnitToward(g, rear, { moveSpeed: 270, isAir: false }, x0 + 450, y, 0.05);
+  assert.ok(
+    rear.navPath?.points?.length,
+    "jammed ally on the line should trigger A* navPath",
+  );
+});
+
+test("soft density cost prefers the open flank over a packed corridor", () => {
+  const g = fresh();
+  const y = g.map.laneYs[0];
+  // Hard blocker on the spine; dense soft bodies only on the north flank.
+  const standing = [{ x: 1100, y, id: "anchor" }];
+  const densityBodies = [];
+  for (let i = 0; i < 10; i += 1) {
+    densityBodies.push({
+      x: 1050 + i * 12,
+      y: y - UNIT_SEPARATION_RADIUS * 1.4,
+      id: `crowd_${i}`,
+    });
+  }
+  const path = findLocalPath({
+    startX: 950,
+    startY: y,
+    goalX: 1300,
+    goalY: y,
+    mapWidth: g.map.width,
+    mapHeight: g.map.height,
+    cellSize: g.map.cellSize,
+    solids: [],
+    pad: PATH_CLEARANCE_PAD,
+    standing,
+    standingRadius: UNIT_SEPARATION_RADIUS,
+    densityBodies,
+    densityRadius: UNIT_SEPARATION_RADIUS * 1.15,
+    densityCost: NAV_DENSITY_COST,
+  });
+  assert.ok(path?.points?.length);
+  const avgY =
+    path.points.reduce((s, p) => s + p.y, 0) / path.points.length;
+  // South (higher y on this map? lane — actually both flanks; packed is NORTH = lower y).
+  // Prefer avgY on the open side: south of lane (avgY > y) vs into the pack (avgY < y).
+  assert.ok(
+    avgY > y - UNIT_SEPARATION_RADIUS * 0.35,
+    `path leaned into dense north pack (avgY=${avgY.toFixed(1)} lane=${y.toFixed(1)})`,
+  );
+});
+
+test("buildBodyIndex segment hit matches linear standing scan", () => {
+  const bodies = [
+    { x: 100, y: 0, id: "a" },
+    { x: 400, y: 200, id: "b" },
+  ];
+  const index = buildBodyIndex(bodies, 64);
+  assert.equal(
+    index.hitsSegment(0, 0, 200, 0, 28, null),
+    true,
+  );
+  assert.equal(
+    index.hitsSegment(0, 0, 200, 0, 28, new Set(["a"])),
+    false,
+  );
+  assert.equal(segmentBlocked(0, 0, 200, 0, {
+    solids: [],
+    pad: 0,
+    standing: bodies,
+    standingRadius: 28,
+    bodyIndex: index,
+  }), true);
 });

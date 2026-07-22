@@ -62,12 +62,12 @@ test("tower vs melee CF ratio is preserved at 1:1 scale", () => {
   assert.ok(Math.abs(tower / melee - 10) < 1e-9);
 });
 
-test("castle archer uses its authored combat range", () => {
-  const map = createMap();
-  const frontDepth = map.frontCols * map.cellSize;
-  const castleRange = effectiveRange({ range: castleDefense.types.archer.range });
-  assert.equal(castleRange, castleDefense.types.archer.range);
-  assert.ok(castleRange < frontDepth);
+test("castle blast staff uses its authored combat range", () => {
+  const castleRange = effectiveRange({
+    range: castleDefense.types.blast_staff.range,
+  });
+  assert.equal(castleRange, 1500);
+  assert.equal(castleRange, castleDefense.types.blast_staff.range);
 });
 
 test("projectile speeds and splash use authored CF world units", () => {

@@ -1,12 +1,28 @@
 /**
  * Local expanding-radius grid A* for blocked chase detours.
- * Obstacles: solid AABBs + standing unit circles (movers ignored).
+ *
+ * Hard obstacles: solid AABBs + body circles (standing / jammed).
+ * Soft cost: nearby moving bodies (Continuum Crowds–style density discomfort)
+ * so paths prefer open flanks without hard-blocking every walker.
+ *
+ * Perf: binary-heap open set, spatial body index, per-radius expansion caps,
+ * optional shared search budget from the caller.
  */
 
 export const NAV_CELL_RADII = [2, 4, 8, 16, 32];
 export const NAV_REPATH_INTERVAL = 0.75;
 export const NAV_FAIL_WAIT = 0.75;
 export const NAV_BLACKLIST_TTL = 2.5;
+/** Max A* node expansions per map-cell radius tier. */
+export const NAV_EXPANSIONS_BY_RADIUS = {
+  2: 800,
+  4: 1600,
+  8: 3200,
+  16: 5000,
+  32: 7000,
+};
+/** Soft density penalty per nearby body (added to edge cost). */
+export const NAV_DENSITY_COST = 18;
 
 export function pointHitsSolid(x, y, solids, pad) {
   for (const s of solids) {
@@ -66,13 +82,82 @@ export function distSegmentPoint(ax, ay, bx, by, cx, cy) {
 }
 
 /**
- * True when the open segment is blocked by a solid or a standing body.
+ * Spatial hash for body circles — O(1) neighborhood vs O(n) scans in A*.
+ * @param {{ x: number, y: number, id?: string }[]} bodies
+ * @param {number} cellSize
+ */
+export function buildBodyIndex(bodies, cellSize = 64) {
+  const cs = Math.max(16, cellSize);
+  const buckets = new Map();
+  for (const b of bodies ?? []) {
+    if (!b) continue;
+    const key = `${Math.floor(b.x / cs)},${Math.floor(b.y / cs)}`;
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(b);
+    else buckets.set(key, [b]);
+  }
+  return {
+    cellSize: cs,
+    buckets,
+    countNear(x, y, radius, ignore) {
+      if (!(radius > 0)) return 0;
+      const r2 = radius * radius;
+      const minC = Math.floor((x - radius) / cs);
+      const maxC = Math.floor((x + radius) / cs);
+      const minR = Math.floor((y - radius) / cs);
+      const maxR = Math.floor((y + radius) / cs);
+      let n = 0;
+      for (let row = minR; row <= maxR; row += 1) {
+        for (let col = minC; col <= maxC; col += 1) {
+          const bucket = buckets.get(`${col},${row}`);
+          if (!bucket) continue;
+          for (const u of bucket) {
+            if (ignore && ignore.has(String(u.id))) continue;
+            const dx = u.x - x;
+            const dy = u.y - y;
+            if (dx * dx + dy * dy < r2) n += 1;
+          }
+        }
+      }
+      return n;
+    },
+    hits(x, y, radius, ignore) {
+      return this.countNear(x, y, radius, ignore) > 0;
+    },
+    hitsSegment(ax, ay, bx, by, radius, ignore) {
+      if (!(radius > 0)) return false;
+      const minX = Math.min(ax, bx) - radius;
+      const maxX = Math.max(ax, bx) + radius;
+      const minY = Math.min(ay, by) - radius;
+      const maxY = Math.max(ay, by) + radius;
+      const minC = Math.floor(minX / cs);
+      const maxC = Math.floor(maxX / cs);
+      const minR = Math.floor(minY / cs);
+      const maxR = Math.floor(maxY / cs);
+      for (let row = minR; row <= maxR; row += 1) {
+        for (let col = minC; col <= maxC; col += 1) {
+          const bucket = buckets.get(`${col},${row}`);
+          if (!bucket) continue;
+          for (const u of bucket) {
+            if (ignore && ignore.has(String(u.id))) continue;
+            if (distSegmentPoint(ax, ay, bx, by, u.x, u.y) < radius) return true;
+          }
+        }
+      }
+      return false;
+    },
+  };
+}
+
+/**
+ * True when the open segment is blocked by a solid or a body circle.
  * @param {object} opts
  * @param {object[]} opts.solids
  * @param {number} opts.pad
  * @param {{ x: number, y: number, id?: string }[]} [opts.standing]
  * @param {number} [opts.standingRadius]
  * @param {Set<string>|string[]} [opts.ignoreStandingIds]
+ * @param {ReturnType<typeof buildBodyIndex>} [opts.bodyIndex]
  */
 export function segmentBlocked(ax, ay, bx, by, opts) {
   const solids = opts.solids ?? [];
@@ -80,27 +165,20 @@ export function segmentBlocked(ax, ay, bx, by, opts) {
   for (const s of solids) {
     if (segmentHitsAabb(ax, ay, bx, by, s, pad)) return true;
   }
-  const standing = opts.standing ?? [];
   const r = opts.standingRadius ?? 0;
-  if (r > 0 && standing.length) {
-    const ignore = opts.ignoreStandingIds
-      ? opts.ignoreStandingIds instanceof Set
-        ? opts.ignoreStandingIds
-        : new Set(opts.ignoreStandingIds)
-      : null;
-    for (const u of standing) {
-      if (ignore && ignore.has(String(u.id))) continue;
-      if (distSegmentPoint(ax, ay, bx, by, u.x, u.y) < r) return true;
-    }
+  if (!(r > 0)) return false;
+  const ignore = opts.ignoreStandingIds
+    ? opts.ignoreStandingIds instanceof Set
+      ? opts.ignoreStandingIds
+      : new Set(opts.ignoreStandingIds)
+    : null;
+  if (opts.bodyIndex) {
+    return opts.bodyIndex.hitsSegment(ax, ay, bx, by, r, ignore);
   }
-  return false;
-}
-
-function pointHitsStanding(x, y, standing, radius, ignore) {
-  if (!(radius > 0) || !standing.length) return false;
+  const standing = opts.standing ?? [];
   for (const u of standing) {
     if (ignore && ignore.has(String(u.id))) continue;
-    if (Math.hypot(u.x - x, u.y - y) < radius) return true;
+    if (distSegmentPoint(ax, ay, bx, by, u.x, u.y) < r) return true;
   }
   return false;
 }
@@ -109,9 +187,45 @@ function heuristic(ax, ay, bx, by) {
   return Math.hypot(bx - ax, by - ay);
 }
 
+/** Binary min-heap on `.f` for A* open set. */
+function heapPush(heap, node) {
+  heap.push(node);
+  let i = heap.length - 1;
+  while (i > 0) {
+    const p = (i - 1) >> 1;
+    if (heap[p].f <= heap[i].f) break;
+    const tmp = heap[p];
+    heap[p] = heap[i];
+    heap[i] = tmp;
+    i = p;
+  }
+}
+
+function heapPop(heap) {
+  const top = heap[0];
+  const last = heap.pop();
+  if (heap.length && last) {
+    heap[0] = last;
+    let i = 0;
+    for (;;) {
+      const l = i * 2 + 1;
+      const r = l + 1;
+      let smallest = i;
+      if (l < heap.length && heap[l].f < heap[smallest].f) smallest = l;
+      if (r < heap.length && heap[r].f < heap[smallest].f) smallest = r;
+      if (smallest === i) break;
+      const tmp = heap[i];
+      heap[i] = heap[smallest];
+      heap[smallest] = tmp;
+      i = smallest;
+    }
+  }
+  return top;
+}
+
 /**
  * Expanding-radius local A* (map-cell radii 2→4→8→16→32).
- * @returns {{ points: { x: number, y: number }[] } | null}
+ * @returns {{ points: { x: number, y: number }[], expansions?: number } | null}
  */
 export function findLocalPath(opts) {
   const {
@@ -128,6 +242,10 @@ export function findLocalPath(opts) {
     standingRadius = 0,
     ignoreStandingIds = null,
     radii = NAV_CELL_RADII,
+    densityBodies = null,
+    densityRadius = 0,
+    densityCost = NAV_DENSITY_COST,
+    expansionsByRadius = NAV_EXPANSIONS_BY_RADIUS,
   } = opts;
   const step = Math.max(16, Math.floor(cellSize / 4));
   const ignore =
@@ -137,30 +255,48 @@ export function findLocalPath(opts) {
         ? new Set(ignoreStandingIds)
         : new Set();
 
+  const hardIndex =
+    opts.bodyIndex ??
+    (standing.length ? buildBodyIndex(standing, Math.max(step, standingRadius * 2)) : null);
+  const softIndex =
+    densityBodies?.length && densityRadius > 0
+      ? buildBodyIndex(densityBodies, Math.max(step, densityRadius * 2))
+      : null;
+
   const isBlocked = (x, y) => {
     if (x < pad || y < pad || x > mapWidth - pad || y > mapHeight - pad) {
       return true;
     }
     if (pointHitsSolid(x, y, solids, pad)) return true;
-    if (pointHitsStanding(x, y, standing, standingRadius, ignore)) return true;
+    if (hardIndex && standingRadius > 0 && hardIndex.hits(x, y, standingRadius, ignore)) {
+      return true;
+    }
     return false;
   };
 
-  // Goal may sit on the chase target — allow that cell even if standing there.
   const goalWalkable = (x, y) => {
     if (x < pad || y < pad || x > mapWidth - pad || y > mapHeight - pad) {
       return false;
     }
     if (pointHitsSolid(x, y, solids, pad)) return false;
-    // Standing blockers except ignored (chase target).
-    if (pointHitsStanding(x, y, standing, standingRadius, ignore)) return false;
+    if (hardIndex && standingRadius > 0 && hardIndex.hits(x, y, standingRadius, ignore)) {
+      return false;
+    }
     return true;
+  };
+
+  const softPenalty = (x, y) => {
+    if (!softIndex || !(densityRadius > 0) || !(densityCost > 0)) return 0;
+    const n = softIndex.countNear(x, y, densityRadius, ignore);
+    return n * densityCost;
   };
 
   const snap = (x, y) => ({
     x: Math.round(x / step) * step,
     y: Math.round(y / step) * step,
   });
+
+  let totalExpansions = 0;
 
   for (const cellRadius of radii) {
     const worldR = cellRadius * cellSize;
@@ -175,7 +311,6 @@ export function findLocalPath(opts) {
 
     let start = snap(startX, startY);
     if (isBlocked(start.x, start.y) || !inBox(start.x, start.y)) {
-      // Nudge to nearest free neighbor inside the box.
       let found = null;
       let best = Infinity;
       for (let dy = -2; dy <= 2; dy += 1) {
@@ -218,10 +353,16 @@ export function findLocalPath(opts) {
     const startKey = key(start.x, start.y);
     const goalKey = key(goal.x, goal.y);
     if (startKey === goalKey) {
-      return { points: [{ x: goal.x, y: goal.y }] };
+      return { points: [{ x: goal.x, y: goal.y }], expansions: totalExpansions };
     }
 
-    const open = [{ x: start.x, y: start.y, g: 0, f: heuristic(start.x, start.y, goal.x, goal.y) }];
+    const open = [];
+    heapPush(open, {
+      x: start.x,
+      y: start.y,
+      g: 0,
+      f: heuristic(start.x, start.y, goal.x, goal.y),
+    });
     const came = new Map();
     const gScore = new Map([[startKey, 0]]);
     const closed = new Set();
@@ -237,16 +378,15 @@ export function findLocalPath(opts) {
     ];
 
     let guard = 0;
-    const guardMax = 12_000;
+    const guardMax = expansionsByRadius[cellRadius] ?? 4000;
     while (open.length && guard < guardMax) {
       guard += 1;
-      let bestI = 0;
-      for (let i = 1; i < open.length; i += 1) {
-        if (open[i].f < open[bestI].f) bestI = i;
-      }
-      const cur = open.splice(bestI, 1)[0];
+      totalExpansions += 1;
+      const cur = heapPop(open);
       const ck = key(cur.x, cur.y);
       if (closed.has(ck)) continue;
+      // Stale heap entry (worse g already recorded).
+      if (cur.g > (gScore.get(ck) ?? Infinity) + 1e-6) continue;
       closed.add(ck);
       if (ck === goalKey) {
         const points = [];
@@ -257,37 +397,35 @@ export function findLocalPath(opts) {
           k = came.get(k);
         }
         points.reverse();
-        // Drop the start node if it is basically under the unit.
         if (
           points.length > 1 &&
           Math.hypot(points[0].x - startX, points[0].y - startY) < step * 0.6
         ) {
           points.shift();
         }
-        return { points };
+        return { points, expansions: totalExpansions };
       }
 
       for (const [dx, dy, costMul] of dirs) {
         const nx = cur.x + dx;
         const ny = cur.y + dy;
         if (!inBox(nx, ny)) continue;
-        // Diagonals: both axial neighbors must be free (no corner cut).
         if (dx !== 0 && dy !== 0) {
           if (isBlocked(cur.x + dx, cur.y) || isBlocked(cur.x, cur.y + dy)) {
             continue;
           }
         }
-        const towardGoal =
-          Math.hypot(nx - goal.x, ny - goal.y) < step * 0.75;
+        const towardGoal = Math.hypot(nx - goal.x, ny - goal.y) < step * 0.75;
         if (towardGoal ? !goalWalkable(nx, ny) : isBlocked(nx, ny)) continue;
         const nk = key(nx, ny);
         if (closed.has(nk)) continue;
-        const tentative = (gScore.get(ck) ?? Infinity) + step * costMul;
+        const edge = step * costMul + softPenalty(nx, ny);
+        const tentative = (gScore.get(ck) ?? Infinity) + edge;
         if (tentative >= (gScore.get(nk) ?? Infinity)) continue;
         came.set(nk, ck);
         gScore.set(nk, tentative);
         const f = tentative + heuristic(nx, ny, goal.x, goal.y);
-        open.push({ x: nx, y: ny, g: tentative, f });
+        heapPush(open, { x: nx, y: ny, g: tentative, f });
       }
     }
   }
@@ -309,4 +447,15 @@ export function navPathSteerPoint(navPath, unitX, unitY, arriveR) {
     return p;
   }
   return null;
+}
+
+/** Deterministic jitter in [0, 1) from unit id — desync repaths in a crowd. */
+export function navRepathJitter(unitId) {
+  const s = String(unitId ?? "");
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967296;
 }

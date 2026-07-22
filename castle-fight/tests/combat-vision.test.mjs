@@ -146,3 +146,51 @@ test("attack reveal flash lets midfield unit acquire the plateau shooter", () =>
   assert.equal(target?.type, "unit");
   assert.equal(target?.id, plateauArcher.id);
 });
+
+test("siege approach acquires enemy castle without attack-reveal FoW", () => {
+  const state = fresh();
+  const depth = state.map.castleZoneDepth;
+  const keep = state.map.playerCastle;
+  const aimX = keep.x + keep.w / 2;
+  const aimY = keep.y + keep.h / 2;
+
+  // AI footman already inside the player base strip — keep itself is still fogged.
+  const sieger = addUnit(state, "footman", "ai", depth - 40, state.map.laneYs[0], {
+    id: "sieger",
+  });
+  assert.ok(sieger.x <= depth, "fixture must sit in enemy castle approach");
+  assert.equal(
+    isWorldVisible(state, aimX, aimY, "ai"),
+    false,
+    "keep must stay fogged without a staff flash",
+  );
+
+  const target = pickTarget(state, sieger, effectiveUnitStats(state, sieger));
+  assert.equal(target?.type, "castle");
+  assert.equal(target?.side, "player");
+});
+
+test("outside siege approach, fogged keep is not acquired", () => {
+  const state = fresh();
+  const depth = state.map.castleZoneDepth;
+  const keep = state.map.playerCastle;
+  const aimX = keep.x + keep.w / 2;
+  const aimY = keep.y + keep.h / 2;
+
+  const raider = addUnit(
+    state,
+    "footman",
+    "ai",
+    depth + 200,
+    state.map.laneYs[0],
+    { id: "midfield-raider" },
+  );
+  assert.ok(raider.x > depth, "fixture must sit outside approach");
+  assert.equal(isWorldVisible(state, aimX, aimY, "ai"), false);
+
+  const target = pickTarget(state, raider, effectiveUnitStats(state, raider));
+  assert.ok(
+    !(target?.type === "castle" && target.side === "player"),
+    "must not lock a fogged keep from midfield",
+  );
+});

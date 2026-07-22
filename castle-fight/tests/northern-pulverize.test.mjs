@@ -60,18 +60,27 @@ test("Wandigoo's Pulverize (always-proc rng) hits nearby enemies for 80, farther
   const state = fresh(() => 0);
   const y = state.map.laneYs[0];
   const wandigoo = addUnit(state, "n012", "player", 500, y);
-  const primary = addUnit(state, "footman", "ai", 520, y, { id: "primary", hp: 10000, maxHp: 10000 });
+  // Root splash fixtures (moveSpeed 0) so icon-sized body separation cannot
+  // shove victims out of the authored 75/125-wu pulverize rings.
+  const primary = addUnit(state, "footman", "ai", 520, y, {
+    id: "primary",
+    hp: 10000,
+    maxHp: 10000,
+    moveSpeed: 0,
+  });
   // Pulverize's authored 150/250 diameters become 75/125-wu radii measured
   // from the primary target (not the attacker).
   const innerVictim = addUnit(state, "footman", "ai", 580, y, {
     id: "innerVictim",
     hp: 10000,
     maxHp: 10000,
+    moveSpeed: 0,
   });
   const outerVictim = addUnit(state, "footman", "ai", 620, y, {
     id: "outerVictim",
     hp: 10000,
     maxHp: 10000,
+    moveSpeed: 0,
   });
   primary.target = { type: "unit", id: wandigoo.id };
 

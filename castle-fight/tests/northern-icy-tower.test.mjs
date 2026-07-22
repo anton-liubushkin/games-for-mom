@@ -100,12 +100,15 @@ test("Icy Tower splash damages a nearby foe and Chilling Attack slows whoever it
     id: "foe",
     hp: 10000,
     maxHp: 10000,
+    moveSpeed: 0,
   });
   // The authored 120-wu diameter gives a 60-wu outer splash radius.
+  // Root fixtures so icon-sized separation cannot shove splashFoe out of the ring.
   const splashFoe = addUnit(state, "footman", "ai", 718, 500, {
     id: "splashFoe",
     hp: 10000,
     maxHp: 10000,
+    moveSpeed: 0,
   });
 
   for (let i = 0; i < 15; i += 1) tick(state, 0.1);

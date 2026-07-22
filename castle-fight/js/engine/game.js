@@ -109,10 +109,36 @@ import {
   findLocalPath,
   segmentBlocked,
   navPathSteerPoint,
+  buildBodyIndex,
+  navRepathJitter,
   NAV_REPATH_INTERVAL,
   NAV_FAIL_WAIT,
   NAV_BLACKLIST_TTL,
+  NAV_DENSITY_COST,
 } from "./local-path.js";
+import {
+  engagementGoal,
+  clearUnitEngagement,
+} from "./engagement.js";
+
+export {
+  engagementGoal,
+  clearUnitEngagement,
+  engagementRingRadius,
+  engagementSlotCount,
+  engagementSlotPoint,
+} from "./engagement.js";
+
+/** Max local A* searches per simulation tick (crowd throttle). */
+const NAV_SEARCHES_PER_TICK = 8;
+/** pathStall / idle ticks before a mover counts as a hard body obstacle. */
+const NAV_JAM_STALL_TICKS = 6;
+const NAV_JAM_IDLE_TICKS = 10;
+/** Crowded unit-chase: stronger soft density so flanks beat spine grinding. */
+const NAV_CROWD_DENSITY_COST = NAV_DENSITY_COST * 2;
+const NAV_CROWD_DENSITY_RADIUS_MULT = 1.4;
+/** Full A* fails before orbit gives up and blacklists a unit target. */
+const NAV_ORBIT_MAX_TRIES = 3;
 import { sideCanSeePoint } from "./vision-query.js";
 
 export { HIGH_GROUND_MISS_CHANCE };
@@ -189,11 +215,15 @@ export function createGame(config) {
     selectedBuildingId: null,
     selectedPlacedBuildingId: null,
     castlePanelOpen: false,
+    selectedCastleSlot: null,
     player,
     ai,
     units: [],
     unitIndex: createUnitSpatialIndex([]),
     effectiveStatsCache: new Map(),
+    tickIndex: 0,
+    _navCache: null,
+    _navCacheTick: -1,
     corpses: [],
     pendingRevives: [],
     revealAreas: [],
@@ -210,7 +240,6 @@ export function createGame(config) {
 }
 
 function createSide(side, config, roster) {
-  const archer = config.castleDefense?.types?.archer;
   const allBuildingDefinitions = [
     ...(roster.buildings ?? []),
     ...(roster.upgrades ?? []),
@@ -256,10 +285,8 @@ function createSide(side, config, roster) {
     buildings: [],
     castleHp: config.castleHp ?? 4500,
     castleMaxHp: config.castleHp ?? 4500,
-    // Start with one free archer in turret slot 0.
-    castleDefenders: archer
-      ? [{ id: uid("cd"), typeId: "archer", slot: 0, attackTimer: 0 }]
-      : [],
+    // Castle item sockets start empty — buy Blast Staff (etc.) per slot.
+    castleDefenders: [],
   };
 }
 
@@ -304,7 +331,7 @@ function canCast(state, caster, ability, targetValid) {
 }
 
 export function castleMaxDefenders(state) {
-  return state.castleDefense?.maxDefenders ?? 4;
+  return state.castleDefense?.maxDefenders ?? 6;
 }
 
 export function hitTestCastle(state, side, x, y) {
@@ -313,27 +340,77 @@ export function hitTestCastle(state, side, x, y) {
 }
 
 /**
+ * Hit-test a castle item socket: each slot owns 1/6 of the keep (3×2 grid).
+ * Returns slot index or null.
+ */
+export function hitTestCastleSlot(state, side, x, y) {
+  const rect = castleRect(state, side);
+  if (x < rect.x || y < rect.y || x > rect.x + rect.w || y > rect.y + rect.h) {
+    return null;
+  }
+  const max = castleMaxDefenders(state);
+  const cols = 3;
+  const rows = Math.max(1, Math.ceil(max / cols));
+  const localX = Math.min(Math.max(x - rect.x, 0), rect.w * (1 - Number.EPSILON));
+  const localY = Math.min(Math.max(y - rect.y, 0), rect.h * (1 - Number.EPSILON));
+  const col = Math.min(cols - 1, Math.floor((localX / rect.w) * cols));
+  const row = Math.min(rows - 1, Math.floor((localY / rect.h) * rows));
+  const slot = row * cols + col;
+  return slot < max ? slot : null;
+}
+
+/**
+ * Purchase cost for a castle socket item.
+ * The first item on a keep is gold-only; further sockets pay the authored lumber.
  * @param {ReturnType<typeof createGame>} state
  * @param {"player"|"ai"} side
- * @param {"archer"|"mage"} typeId
+ * @param {string} typeId
+ * @returns {{ gold: number, lumber: number } | null}
  */
-export function tryRecruitCastleDefender(state, side, typeId) {
+export function castleItemCost(state, side, typeId) {
+  const def = state.castleDefense?.types?.[typeId];
+  if (!def) return null;
+  const owned = state[side]?.castleDefenders?.length ?? 0;
+  return {
+    gold: Number(def.gold) || 0,
+    lumber: owned === 0 ? 0 : Number(def.lumber) || 0,
+  };
+}
+
+/**
+ * @param {ReturnType<typeof createGame>} state
+ * @param {"player"|"ai"} side
+ * @param {string} typeId
+ * @param {number|null} [slot] specific socket; null = first free
+ */
+export function tryRecruitCastleDefender(state, side, typeId, slot = null) {
   if (state.phase !== "playing") return { ok: false, reason: "ended" };
   const def = state.castleDefense?.types?.[typeId];
   if (!def) return { ok: false, reason: "unknown" };
   const team = state[side];
-  if (team.castleDefenders.length >= castleMaxDefenders(state)) {
+  const max = castleMaxDefenders(state);
+  if (team.castleDefenders.length >= max) {
     return { ok: false, reason: "full" };
   }
-  const cost = { gold: def.gold, lumber: def.lumber ?? 0 };
-  if (!canAfford(team.eco, cost)) return { ok: false, reason: "resources" };
-  const slot = nextCastleSlot(team, castleMaxDefenders(state));
-  if (slot == null) return { ok: false, reason: "full" };
+  let chosen = slot;
+  if (chosen != null) {
+    if (!Number.isInteger(chosen) || chosen < 0 || chosen >= max) {
+      return { ok: false, reason: "bad_slot" };
+    }
+    if (team.castleDefenders.some((d) => d.slot === chosen)) {
+      return { ok: false, reason: "occupied" };
+    }
+  } else {
+    chosen = nextCastleSlot(team, max);
+    if (chosen == null) return { ok: false, reason: "full" };
+  }
+  const cost = castleItemCost(state, side, typeId);
+  if (!cost || !canAfford(team.eco, cost)) return { ok: false, reason: "resources" };
   spend(team.eco, cost);
-  // Stagger first shot so multiple turrets don't look like a single bolt.
-  const attackTimer = (slot * def.attackCooldown) / castleMaxDefenders(state);
-  team.castleDefenders.push({ id: uid("cd"), typeId, slot, attackTimer });
-  return { ok: true };
+  // Stagger first shot so multiple sockets don't look like a single bolt.
+  const attackTimer = (chosen * def.attackCooldown) / max;
+  team.castleDefenders.push({ id: uid("cd"), typeId, slot: chosen, attackTimer });
+  return { ok: true, slot: chosen };
 }
 
 function nextCastleSlot(team, max) {
@@ -344,18 +421,35 @@ function nextCastleSlot(team, max) {
   return null;
 }
 
-/** Four round turrets at the castle corners (slot 0..3). */
-export function castleTurretPositions(rect, max = 4) {
-  // Match WORLD_MARKER_SCALE turret discs (~9×6) so corner icons sit inside the keep.
-  const ox = 56;
-  const oy = 64;
-  const all = [
-    { x: rect.x + ox, y: rect.y + oy },
-    { x: rect.x + rect.w - ox, y: rect.y + oy },
-    { x: rect.x + ox, y: rect.y + rect.h - oy },
-    { x: rect.x + rect.w - ox, y: rect.y + rect.h - oy },
-  ];
-  return all.slice(0, max);
+/**
+ * Divide the keep into equal rectangles (3 columns × 2 rows for 6 sockets).
+ * Slot order is left→right, top→bottom.
+ */
+export function castleSlotCells(rect, max = 6) {
+  const cols = 3;
+  const rows = Math.max(1, Math.ceil(max / cols));
+  const cellW = rect.w / cols;
+  const cellH = rect.h / rows;
+  const cells = [];
+  for (let i = 0; i < max; i += 1) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    cells.push({
+      x: rect.x + col * cellW,
+      y: rect.y + row * cellH,
+      w: cellW,
+      h: cellH,
+    });
+  }
+  return cells;
+}
+
+/** Item socket muzzles / icons: center of each 3×2 keep cell. */
+export function castleTurretPositions(rect, max = 6) {
+  return castleSlotCells(rect, max).map((c) => ({
+    x: c.x + c.w / 2,
+    y: c.y + c.h / 2,
+  }));
 }
 
 export function castleTurretPos(state, side, slot) {
@@ -373,14 +467,20 @@ export function castleTurretPos(state, side, slot) {
  */
 export const CASTLE_TURRET_MISSILE_SPEED_MULT = 1.35;
 
-export function openCastlePanel(state) {
+export function openCastlePanel(state, slot = null) {
   state.castlePanelOpen = true;
+  if (slot != null && Number.isInteger(slot)) {
+    state.selectedCastleSlot = slot;
+  } else if (state.selectedCastleSlot == null) {
+    state.selectedCastleSlot = 0;
+  }
   state.selectedBuildingId = null;
   state.selectedPlacedBuildingId = null;
 }
 
 export function closeCastlePanel(state) {
   state.castlePanelOpen = false;
+  state.selectedCastleSlot = null;
 }
 
 function cellKey(cell) {
@@ -1017,7 +1117,7 @@ function isTrappedInOwnBuildingPocket(state, unit) {
   });
 }
 
-/** Nearest free lane-band sample (teleport eject target). */
+/** Nearest free lane-band sample (steer target for speed-capped pocket exit). */
 function findOwnPocketEjectPoint(state, unit) {
   const solids = topologySolidsFor(state);
   const pad = PATH_CLEARANCE_PAD;
@@ -1294,11 +1394,11 @@ function spawnUnit(state, building, def) {
  */
 export const UNIT_RADIUS = 11;
 /**
- * Soft body vs other units — units try to keep ~2× this apart.
- * Tracks the drawn icon (~7 × UNIT_SCALE ≈ 42 wu in render.js) so oversized
- * sprites do not stack on a tiny pathing radius.
+ * Soft body vs other units — centers stay ≥ 2× this apart.
+ * Matches ground icon radius in render.js (`7 * UNIT_SCALE` = 42 wu) so
+ * portraits do not heavily overlap while collision still allows.
  */
-export const UNIT_SEPARATION_RADIUS = 28;
+export const UNIT_SEPARATION_RADIUS = 42;
 /** WC3-style clearance: corridors narrower than this are not pathable. */
 export const PATH_CLEARANCE_PAD = UNIT_RADIUS + 1;
 /** Chase/march stall window before forcing a gate/lane repath. */
@@ -1803,33 +1903,171 @@ export function routeGoalThroughGates(state, unit, goalX, goalY) {
   return { x: goalX, y: goalY };
 }
 
-function collectStandingObstacles(state, unit) {
-  const out = [];
+/** Standing, jammed, or failed-nav bodies that hard-block local A*. */
+function isPathBodyObstacle(state, u) {
+  if (isSeparationLocked(state, u)) return true;
+  if ((u.pathStall ?? 0) >= NAV_JAM_STALL_TICKS) return true;
+  if ((u.navPath?.failWait ?? 0) > 0) return true;
+  if ((u.navIdleTicks ?? 0) >= NAV_JAM_IDLE_TICKS) return true;
+  return false;
+}
+
+/**
+ * Once per tick: solids + hard/soft body lists + spatial indexes.
+ * Avoids O(units²) rebuilds when dozens of skeletons repath together.
+ */
+function ensureNavObstacleCache(state) {
+  if (state._navCacheTick === state.tickIndex) return state._navCache;
+  const hard = [];
+  const soft = [];
   for (const u of state.units) {
-    if (u.hp <= 0 || u.id === unit.id) continue;
-    if (!sameMotionLayer(state, unit, u)) continue;
-    if (!isSeparationLocked(state, u)) continue;
-    out.push({ x: u.x, y: u.y, id: u.id });
+    if (u.hp <= 0) continue;
+    if (isAirUnit(state, u)) {
+      soft.push({ x: u.x, y: u.y, id: u.id, air: true });
+      continue;
+    }
+    const body = { x: u.x, y: u.y, id: u.id, air: false };
+    if (isPathBodyObstacle(state, u)) hard.push(body);
+    else soft.push(body);
   }
-  return out;
+  const step = Math.max(16, Math.floor(state.map.cellSize / 4));
+  const indexCell = Math.max(step, UNIT_SEPARATION_RADIUS * 2);
+  const softGround = soft.filter((b) => !b.air);
+  const allyPlayer = [];
+  const allyAi = [];
+  const sideOf = (id) => indexedUnit(state, id)?.side;
+  for (const b of hard) {
+    const side = sideOf(b.id);
+    if (side === "player") allyPlayer.push(b);
+    else if (side === "ai") allyAi.push(b);
+  }
+  for (const b of softGround) {
+    const side = sideOf(b.id);
+    if (side === "player") allyPlayer.push(b);
+    else if (side === "ai") allyAi.push(b);
+  }
+  const cache = {
+    solidsPlayer: groundSolidsFor(state, { side: "player", id: "_nav" }),
+    solidsAi: groundSolidsFor(state, { side: "ai", id: "_nav" }),
+    hard,
+    softGround,
+    hardIndex: buildBodyIndex(hard, indexCell),
+    softIndex: buildBodyIndex(softGround, indexCell),
+    allyPlayer,
+    allyAi,
+    // hard ∪ allies for unit-chase LOS / A* (enemy movers stay soft-only)
+    chaseStandingPlayer: (() => {
+      const seen = new Set(hard.map((b) => String(b.id)));
+      const list = hard.slice();
+      for (const b of allyPlayer) {
+        if (seen.has(String(b.id))) continue;
+        list.push(b);
+        seen.add(String(b.id));
+      }
+      return list;
+    })(),
+    chaseStandingAi: (() => {
+      const seen = new Set(hard.map((b) => String(b.id)));
+      const list = hard.slice();
+      for (const b of allyAi) {
+        if (seen.has(String(b.id))) continue;
+        list.push(b);
+        seen.add(String(b.id));
+      }
+      return list;
+    })(),
+    searchesLeft: NAV_SEARCHES_PER_TICK,
+  };
+  cache.chaseStandingPlayerIndex = buildBodyIndex(
+    cache.chaseStandingPlayer,
+    indexCell,
+  );
+  cache.chaseStandingAiIndex = buildBodyIndex(cache.chaseStandingAi, indexCell);
+  state._navCache = cache;
+  state._navCacheTick = state.tickIndex;
+  return cache;
+}
+
+function navSolidsFor(state, unit) {
+  const cache = ensureNavObstacleCache(state);
+  return unit.side === "ai" ? cache.solidsAi : cache.solidsPlayer;
 }
 
 function chaseIgnoreStandingIds(unit) {
-  const ignore = new Set();
+  const ignore = new Set([String(unit.id)]);
   if (unit.target?.type === "unit" && unit.target.id != null) {
     ignore.add(String(unit.target.id));
   }
   return ignore;
 }
 
+/** Standing set for chase A* / LOS: hard world bodies + all allies when hunting a unit. */
+function chaseStandingBodies(state, unit) {
+  const cache = ensureNavObstacleCache(state);
+  if (unit.target?.type !== "unit") {
+    return { standing: cache.hard, bodyIndex: cache.hardIndex };
+  }
+  if (unit.side === "ai") {
+    return {
+      standing: cache.chaseStandingAi,
+      bodyIndex: cache.chaseStandingAiIndex,
+    };
+  }
+  return {
+    standing: cache.chaseStandingPlayer,
+    bodyIndex: cache.chaseStandingPlayerIndex,
+  };
+}
+
 function chaseLineBlocked(state, unit, goalX, goalY) {
+  const { standing, bodyIndex } = chaseStandingBodies(state, unit);
   return segmentBlocked(unit.x, unit.y, goalX, goalY, {
-    solids: groundSolidsFor(state, unit),
+    solids: navSolidsFor(state, unit),
     pad: PATH_CLEARANCE_PAD,
-    standing: collectStandingObstacles(state, unit),
-    standingRadius: UNIT_SEPARATION_RADIUS,
+    standing,
+    // Slight pad so flanks clear icon rims, not just body centers.
+    standingRadius: UNIT_SEPARATION_RADIUS * 1.08,
     ignoreStandingIds: chaseIgnoreStandingIds(unit),
+    bodyIndex,
   });
+}
+
+function freshNavRepathIn(unitId) {
+  // Desync crowd repaths: 0.55s … 1.05s around the nominal interval.
+  return NAV_REPATH_INTERVAL * (0.7 + navRepathJitter(unitId) * 0.6);
+}
+
+/** Higher = spend A* budget earlier this tick (stalled / orbiting chasers). */
+function navUrgency(unit) {
+  let u = 0;
+  if (unit.navPath?.orbit) u += 100;
+  if ((unit.navOrbitTries ?? 0) > 0) u += 50;
+  u += Math.min(40, unit.pathStall ?? 0) * 2;
+  u += Math.min(40, unit.navIdleTicks ?? 0) * 2;
+  if (unit.pathPhase === "chase") u += 5;
+  return u;
+}
+
+function compareNavUrgency(a, b) {
+  const d = navUrgency(b) - navUrgency(a);
+  if (d !== 0) return d;
+  // Stable vs push order so same-tick acquisition (mover then hunter) is preserved.
+  return (a._navOrder ?? 0) - (b._navOrder ?? 0);
+}
+
+/** Lateral orbit waypoint so failed A* keeps circling instead of freezing. */
+function makeOrbitWaypoint(unit, goalX, goalY) {
+  const dx = goalX - unit.x;
+  const dy = goalY - unit.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const side = navRepathJitter(unit.id) < 0.5 ? 1 : -1;
+  const px = -dy / len;
+  const py = dx / len;
+  const dist = UNIT_SEPARATION_RADIUS * (2.2 + navRepathJitter(unit.id) * 1.2);
+  return {
+    x: unit.x + px * side * dist + (dx / len) * dist * 0.35,
+    y: unit.y + py * side * dist + (dy / len) * dist * 0.35,
+  };
 }
 
 /**
@@ -1838,8 +2076,25 @@ function chaseLineBlocked(state, unit, goalX, goalY) {
  */
 function updateChaseNavPath(state, unit, goalX, goalY, dt) {
   const goalKey = `${goalX.toFixed(0)},${goalY.toFixed(0)}`;
+  const cache = ensureNavObstacleCache(state);
+  const ignore = chaseIgnoreStandingIds(unit);
+  const unitChase = unit.target?.type === "unit";
 
   const runSearch = () => {
+    // Per-tick budget only while the main movement pass is running.
+    if (state._navBudgetActive) {
+      if ((cache.searchesLeft ?? 0) <= 0) return false;
+      cache.searchesLeft -= 1;
+    }
+    const { standing, bodyIndex } = chaseStandingBodies(state, unit);
+    // Unit chase: allies are hard obstacles (with pad). Remaining soft bodies
+    // are mostly enemy movers — keep a light density nudge only.
+    const densityBodies = unitChase
+      ? cache.softGround.filter((b) => {
+          const u = indexedUnit(state, b.id);
+          return u && u.side !== unit.side;
+        })
+      : cache.softGround;
     const found = findLocalPath({
       startX: unit.x,
       startY: unit.y,
@@ -1848,34 +2103,33 @@ function updateChaseNavPath(state, unit, goalX, goalY, dt) {
       mapWidth: state.map.width,
       mapHeight: state.map.height,
       cellSize: state.map.cellSize,
-      solids: groundSolidsFor(state, unit),
+      solids: navSolidsFor(state, unit),
       pad: PATH_CLEARANCE_PAD,
-      standing: collectStandingObstacles(state, unit),
-      standingRadius: UNIT_SEPARATION_RADIUS,
-      ignoreStandingIds: chaseIgnoreStandingIds(unit),
+      standing,
+      standingRadius: unitChase
+        ? UNIT_SEPARATION_RADIUS * 1.08
+        : UNIT_SEPARATION_RADIUS,
+      ignoreStandingIds: ignore,
+      bodyIndex,
+      densityBodies,
+      densityRadius: unitChase
+        ? UNIT_SEPARATION_RADIUS * NAV_CROWD_DENSITY_RADIUS_MULT
+        : UNIT_SEPARATION_RADIUS * 1.15,
+      densityCost: unitChase ? NAV_CROWD_DENSITY_COST : NAV_DENSITY_COST,
     });
     if (found?.points?.length) {
+      unit.navOrbitTries = 0;
       unit.navPath = {
         points: found.points,
         goalKey,
         nextIndex: 0,
-        repathIn: NAV_REPATH_INTERVAL,
+        repathIn: freshNavRepathIn(unit.id),
         failWait: 0,
+        orbit: false,
       };
       return true;
     }
     return false;
-  };
-
-  const blacklistAndClear = () => {
-    const tid = unit.target?.type === "unit" ? unit.target.id : null;
-    if (tid != null) {
-      if (!unit.targetBlacklist) unit.targetBlacklist = {};
-      unit.targetBlacklist[String(tid)] = NAV_BLACKLIST_TTL;
-    }
-    unit.target = null;
-    unit.navPath = null;
-    unit.pathPhase = "march";
   };
 
   const steerFromNav = () => {
@@ -1889,14 +2143,43 @@ function updateChaseNavPath(state, unit, goalX, goalY, dt) {
     return { steerX: steer.x, steerY: steer.y };
   };
 
+  const blacklistAndClear = () => {
+    const tid = unit.target?.type === "unit" ? unit.target.id : null;
+    if (tid != null) {
+      if (!unit.targetBlacklist) unit.targetBlacklist = {};
+      unit.targetBlacklist[String(tid)] = NAV_BLACKLIST_TTL;
+      unit.target = null;
+      unit.pathPhase = "march";
+      clearUnitEngagement(unit);
+    }
+    // Never drop a castle/building focus just because local A* timed out —
+    // gate/flow steering still applies.
+    unit.navPath = null;
+    unit.navOrbitTries = 0;
+  };
+
+  const commitOrbit = () => {
+    const orbit = makeOrbitWaypoint(unit, goalX, goalY);
+    unit.navPath = {
+      points: [orbit, { x: goalX, y: goalY }],
+      goalKey,
+      nextIndex: 0,
+      repathIn: freshNavRepathIn(unit.id) * 0.5,
+      failWait: 0,
+      orbit: true,
+    };
+    return steerFromNav();
+  };
+
   if (!chaseLineBlocked(state, unit, goalX, goalY)) {
     unit.navPath = null;
+    unit.navOrbitTries = 0;
     return null;
   }
 
   let nav = unit.navPath;
 
-  // Waiting after a full-radius search failure.
+  // Waiting after a full-radius search failure (sealed pocket, post-orbit).
   if (nav && nav.goalKey === goalKey && (nav.failWait ?? 0) > 0) {
     nav.failWait -= dt;
     if (runSearch()) return steerFromNav();
@@ -1912,16 +2195,20 @@ function updateChaseNavPath(state, unit, goalX, goalY, dt) {
     if (!n?.points?.length) return true;
     const next = n.points[n.nextIndex];
     if (!next) return true;
+    const { standing, bodyIndex } = chaseStandingBodies(state, unit);
     return segmentBlocked(unit.x, unit.y, next.x, next.y, {
-      solids: groundSolidsFor(state, unit),
+      solids: navSolidsFor(state, unit),
       pad: PATH_CLEARANCE_PAD,
-      standing: collectStandingObstacles(state, unit),
-      standingRadius: UNIT_SEPARATION_RADIUS,
-      ignoreStandingIds: chaseIgnoreStandingIds(unit),
+      standing,
+      standingRadius: unitChase
+        ? UNIT_SEPARATION_RADIUS * 1.08
+        : UNIT_SEPARATION_RADIUS,
+      ignoreStandingIds: ignore,
+      bodyIndex,
     });
   };
 
-  let needRepath =
+  const needRepath =
     !nav ||
     nav.goalKey !== goalKey ||
     !nav.points?.length ||
@@ -1935,12 +2222,38 @@ function updateChaseNavPath(state, unit, goalX, goalY, dt) {
 
   if (runSearch()) return steerFromNav();
 
+  // Budget exhausted: keep prior path if still usable; else defer.
+  if (state._navBudgetActive && (cache.searchesLeft ?? 0) <= 0) {
+    if (nav?.points?.length && nav.goalKey === goalKey && !edgeBlocked()) {
+      nav.repathIn = 0.05 + navRepathJitter(unit.id) * 0.1;
+      return steerFromNav();
+    }
+    unit.navPath = {
+      points: nav?.points ?? [],
+      goalKey,
+      nextIndex: nav?.nextIndex ?? 0,
+      repathIn: 0.05,
+      failWait: 0,
+      orbit: nav?.orbit ?? false,
+    };
+    return steerFromNav();
+  }
+
+  // Unit chase: orbit around the crowd before blacklisting the target.
+  if (unitChase) {
+    unit.navOrbitTries = (unit.navOrbitTries ?? 0) + 1;
+    if (unit.navOrbitTries <= NAV_ORBIT_MAX_TRIES) {
+      return commitOrbit();
+    }
+  }
+
   unit.navPath = {
     points: [],
     goalKey,
     nextIndex: 0,
     repathIn: 0,
     failWait: NAV_FAIL_WAIT,
+    orbit: false,
   };
   return null;
 }
@@ -1953,25 +2266,27 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
   let skipSolidDetour = false;
   let usingNavPath = false;
   if (!stats.isAir) {
-    // Own-building courtyard: teleport to the nearest open lane mouth.
+    // Own-building courtyard: steer toward the lane mouth (no teleport).
     // Skip while already on a road band — armies marching there never need this.
     if (!pointOnLaneBand(state.map, unit.x, unit.y)) {
       const pocketCd = unit.pocketEjectCd ?? 0;
       if (pocketCd <= 0) {
-        unit.pocketEjectCd = 12;
-        if (isTrappedInOwnBuildingPocket(state, unit)) {
-          const eject = findOwnPocketEjectPoint(state, unit);
-          if (eject) {
-            unit.x = eject.x;
-            unit.y = eject.y;
-            unit.pathStall = 0;
-            state.unitIndex?.update(unit);
-            return;
-          }
-        }
+        unit.pocketEjectCd = 8;
+        unit._pocketTrapped = isTrappedInOwnBuildingPocket(state, unit);
       } else {
         unit.pocketEjectCd = pocketCd - 1;
       }
+      if (unit._pocketTrapped) {
+        const eject = findOwnPocketEjectPoint(state, unit);
+        if (eject) {
+          goalX = eject.x;
+          goalY = eject.y;
+          unit.pathStall = 0;
+          skipSolidDetour = true;
+        }
+      }
+    } else {
+      unit._pocketTrapped = false;
     }
     // Stall recovery: slide laterally to clear space, don't re-enter the pinch.
     if ((unit.pathStall ?? 0) >= PATH_STALL_TICKS) {
@@ -1994,47 +2309,16 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
       unit.pathStall = 0;
       skipSolidDetour = true;
     }
-    const around = ownCastleBypassGoal(state, unit);
-    if (around) {
-      const castle =
-        unit.side === "player" ? state.map.playerCastle : state.map.aiCastle;
-      const clearX =
-        unit.side === "player"
-          ? castle.x + castle.w + UNIT_RADIUS
-          : castle.x - UNIT_RADIUS;
-      const goalPastKeep =
-        unit.side === "player" ? goalX >= clearX : goalX <= clearX;
-      // Also divert when the chase line itself clips the keep (melee on
-      // opposite faces used to ignore bypass because goalX was not "past").
-      const pad = UNIT_RADIUS + 6;
-      const keepSolid = {
-        cx: castle.x + castle.w / 2,
-        cy: castle.y + castle.h / 2,
-        hw: castle.w / 2,
-        hh: castle.h / 2,
-      };
-      const chaseHitsKeep = segmentHitsSolid(
-        unit.x,
-        unit.y,
-        goalX,
-        goalY,
-        keepSolid,
-        pad,
-      );
-      if (goalPastKeep || chaseHitsKeep) {
-        goalX = around.x;
-        goalY = around.y;
-      }
-    }
-    const gated = routeGoalThroughGates(state, unit, goalX, goalY);
-    goalX = gated.x;
-    goalY = gated.y;
-    // Chase with a focused target: local A* when the straight line is blocked.
+    // Chase A* must see the real focus point. Keep/gate shortcuts would
+    // otherwise "clear" the line past a jammed crowd and skip nav entirely.
     const useNav =
+      !skipSolidDetour &&
       unit.target &&
       (unit.pathPhase === "chase" || unit.pathPhase === "attack");
-    if (useNav && !skipSolidDetour) {
-      const steered = updateChaseNavPath(state, unit, goalX, goalY, dt);
+    const navGoalX = goalX;
+    const navGoalY = goalY;
+    if (useNav) {
+      const steered = updateChaseNavPath(state, unit, navGoalX, navGoalY, dt);
       if (steered) {
         goalX = steered.steerX;
         goalY = steered.steerY;
@@ -2042,10 +2326,50 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
         skipSolidDetour = true;
         unit.pathBypass = null;
       } else if (unit.navPath && (unit.navPath.failWait ?? 0) > 0) {
-        // Waiting for a path to open — do not grind into spines.
-        state.unitIndex?.update(unit);
-        return;
+        // Sealed unit-pocket: hold. Structure/castle chase must keep marching
+        // through gates — freezing here made armies stutter backward when many
+        // units failed A* on the same tick.
+        if (unit.target?.type === "unit") {
+          state.unitIndex?.update(unit);
+          return;
+        }
+        unit.navPath = null;
       }
+    }
+    if (!usingNavPath) {
+      const around = ownCastleBypassGoal(state, unit);
+      if (around) {
+        const castle =
+          unit.side === "player" ? state.map.playerCastle : state.map.aiCastle;
+        const clearX =
+          unit.side === "player"
+            ? castle.x + castle.w + UNIT_RADIUS
+            : castle.x - UNIT_RADIUS;
+        const goalPastKeep =
+          unit.side === "player" ? goalX >= clearX : goalX <= clearX;
+        const pad = UNIT_RADIUS + 6;
+        const keepSolid = {
+          cx: castle.x + castle.w / 2,
+          cy: castle.y + castle.h / 2,
+          hw: castle.w / 2,
+          hh: castle.h / 2,
+        };
+        const chaseHitsKeep = segmentHitsSolid(
+          unit.x,
+          unit.y,
+          goalX,
+          goalY,
+          keepSolid,
+          pad,
+        );
+        if (goalPastKeep || chaseHitsKeep) {
+          goalX = around.x;
+          goalY = around.y;
+        }
+      }
+      const gated = routeGoalThroughGates(state, unit, goalX, goalY);
+      goalX = gated.x;
+      goalY = gated.y;
     }
     if (!skipSolidDetour) {
       const detoured = routeGoalAroundSolids(state, unit, goalX, goalY);
@@ -2056,8 +2380,9 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
   // Body ahead: commit a side/forward waypoint so rear ranks slip past instead
   // of grinding into the spine (same pathBypass slot as solid detours).
   // Skip when following an A* nav path — that already chose the flank.
+  // Only when nearly overlapping — light bumps must not snap a far flank goal.
   if (!stats.isAir && !usingNavPath) {
-    const bodyLook = UNIT_SEPARATION_RADIUS * 3.4;
+    const bodyLook = UNIT_SEPARATION_RADIUS * 2.25;
     let bodyBlock = null;
     let bestAhead = -Infinity;
     const chaseX = goalX;
@@ -2070,17 +2395,25 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
     for (const other of nearbyUnits(state, unit.x, unit.y, bodyLook)) {
       if (other.id === unit.id || other.hp <= 0) continue;
       if (!sameMotionLayer(state, unit, other)) continue;
-      // Fellow marchers: soft sidestep / escort pacing only. Hard body bypass
-      // is for anchored allies (fighting/stunned) and enemy bodies.
-      if (other.side === unit.side && !isSeparationLocked(state, other)) continue;
+      // March: soft sidestep / escort only. Chase: bypass fellow marchers too
+      // so rear ranks skirt ally backs instead of twitching into them.
+      if (
+        other.side === unit.side &&
+        !isSeparationLocked(state, other) &&
+        unit.pathPhase !== "chase"
+      ) {
+        continue;
+      }
       const ox = other.x - unit.x;
       const oy = other.y - unit.y;
       const od = Math.hypot(ox, oy);
       if (od > bodyLook || od < 0.05) continue;
+      // Require real contact / deep overlap before committing a bypass hop.
+      if (od > UNIT_SEPARATION_RADIUS * 2.05) continue;
       const ahead = ox * gvx + oy * gvy;
       if (ahead < UNIT_RADIUS * 0.2) continue;
       const sideDist = Math.abs(ox * -gvy + oy * gvx);
-      if (sideDist > UNIT_SEPARATION_RADIUS * 1.35) continue;
+      if (sideDist > UNIT_SEPARATION_RADIUS * 1.15) continue;
       // Front-most body in the chase cone (anchored fighters win ties).
       const rank = ahead + (isSeparationLocked(state, other) ? 8 : 0);
       if (rank > bestAhead) {
@@ -2259,7 +2592,7 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
 
   const prevX = unit.x;
   const prevY = unit.y;
-  const step = stats.moveSpeed * dt;
+  const step = Math.max(0, stats.moveSpeed * dt);
   const solidsNow = !stats.isAir ? groundSolidsFor(state, unit) : null;
   const prevClear =
     !solidsNow ||
@@ -2267,7 +2600,7 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
   unit.x += vx * step;
   unit.y += vy * step;
   if (!stats.isAir) {
-    resolveUnitOutOfSolids(state, unit);
+    resolveUnitOutOfSolids(state, unit, step);
     // Do not tunnel into / through AABBs: if we left free space and still
     // overlap after resolve, try axis slides then stay put.
     if (prevClear) {
@@ -2281,11 +2614,11 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
       if (stillBlocked()) {
         unit.x = prevX + vx * step;
         unit.y = prevY;
-        resolveUnitOutOfSolids(state, unit);
+        resolveUnitOutOfSolids(state, unit, step);
         if (stillBlocked()) {
           unit.x = prevX;
           unit.y = prevY + vy * step;
-          resolveUnitOutOfSolids(state, unit);
+          resolveUnitOutOfSolids(state, unit, step);
           if (stillBlocked()) {
             unit.x = prevX;
             unit.y = prevY;
@@ -2296,13 +2629,28 @@ export function moveUnitToward(state, unit, stats, goalX, goalY, dt) {
   }
   // Living units are hard obstacles: only the mover yields (WC3-style body).
   // Cap per-frame push to moveSpeed*dt so yields never look like teleports.
-  resolveUnitOutOfUnits(state, unit, stats.moveSpeed * dt);
+  resolveUnitOutOfUnits(state, unit, step);
+  // Hard cap: intentional step + any eject/yield cannot exceed moveSpeed*dt.
+  if (step > 0) {
+    const moved = Math.hypot(unit.x - prevX, unit.y - prevY);
+    if (moved > step + 1e-6) {
+      const s = step / moved;
+      unit.x = prevX + (unit.x - prevX) * s;
+      unit.y = prevY + (unit.y - prevY) * s;
+    }
+  }
   if (!stats.isAir) {
     const moved = Math.hypot(unit.x - prevX, unit.y - prevY);
-    if (moved < PATH_STALL_MOVE_EPS && dist > stats.moveSpeed * dt * 2) {
+    if (moved < PATH_STALL_MOVE_EPS && dist > step * 2) {
       unit.pathStall = (unit.pathStall ?? 0) + 1;
     } else {
       unit.pathStall = 0;
+    }
+    // Idle while trying to advance → eventually a hard nav obstacle for others.
+    if (moved < PATH_STALL_MOVE_EPS * 1.5 && dist > step) {
+      unit.navIdleTicks = (unit.navIdleTicks ?? 0) + 1;
+    } else {
+      unit.navIdleTicks = 0;
     }
   }
   state.unitIndex?.update(unit);
@@ -2449,13 +2797,36 @@ function groundSolidsFor(state, unit) {
   return solids;
 }
 
-/** Push a ground unit fully outside enemy-building / castle AABBs. */
-export function resolveUnitOutOfSolids(state, unit) {
+/**
+ * Push a ground unit outside enemy-building / castle AABBs.
+ * @param {number} [maxPush] max displacement this call (≈ moveSpeed*dt)
+ */
+export function resolveUnitOutOfSolids(state, unit, maxPush = Infinity) {
   if (isAirUnit(state, unit)) return;
+  let budget = Number.isFinite(maxPush) ? Math.max(0, maxPush) : Infinity;
+  if (budget <= 0) return;
   const solids = groundSolidsFor(state, unit);
+  const applyToward = (tx, ty) => {
+    const dx = tx - unit.x;
+    const dy = ty - unit.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1e-6) return false;
+    if (!Number.isFinite(budget)) {
+      unit.x = tx;
+      unit.y = ty;
+      return true;
+    }
+    const use = Math.min(budget, dist);
+    unit.x += (dx / dist) * use;
+    unit.y += (dy / dist) * use;
+    budget -= use;
+    return use > 0;
+  };
   for (let n = 0; n < 4; n++) {
+    if (budget <= 0) break;
     let moved = false;
     for (const s of solids) {
+      if (budget <= 0) break;
       const hPad = UNIT_RADIUS + 1;
       const vPad = s.isForest ? 0 : hPad;
       const left = s.cx - s.hw - hPad;
@@ -2482,23 +2853,20 @@ export function resolveUnitOutOfSolids(state, unit) {
         }
         const gateInner = state.map.laneHalf - 2;
         if (nearestDist <= state.map.laneHalf + pad) {
+          let ty = unit.y;
           if (nearestDist > gateInner) {
-            unit.y =
+            ty =
               nearestLane + Math.sign(unit.y - nearestLane || 1) * gateInner;
           }
           // Nudge out of the wall slab along march direction so crowds don't pin in X.
           const march = unit.side === "player" ? 1 : -1;
-          if (dl < dr) unit.x = left;
-          else unit.x = right;
-          // If horizontal eject pushed us backward into the base, prefer forward exit.
-          if (march > 0 && unit.x < s.cx) unit.x = right;
-          if (march < 0 && unit.x > s.cx) unit.x = left;
-          moved = true;
+          let tx = dl < dr ? left : right;
+          if (march > 0 && tx < s.cx) tx = right;
+          if (march < 0 && tx > s.cx) tx = left;
+          if (applyToward(tx, ty)) moved = true;
           continue;
         }
-        if (dl < dr) unit.x = left;
-        else unit.x = right;
-        moved = true;
+        if (applyToward(dl < dr ? left : right, unit.y)) moved = true;
         continue;
       }
       // Own/enemy keep: prefer the lane-facing face when it lands in free space.
@@ -2510,8 +2878,7 @@ export function resolveUnitOutOfSolids(state, unit) {
         if (yDist <= xDist + 8) {
           const ny = preferTop ? top : bottom;
           if (!pointBlockedBySolids(unit.x, ny, solids, hPad)) {
-            unit.y = ny;
-            moved = true;
+            if (applyToward(unit.x, ny)) moved = true;
             continue;
           }
         }
@@ -2554,11 +2921,7 @@ export function resolveUnitOutOfSolids(state, unit) {
           best = c;
         }
       }
-      if (best) {
-        unit.x = best.x;
-        unit.y = best.y;
-        moved = true;
-      }
+      if (best && applyToward(best.x, best.y)) moved = true;
     }
     if (!moved) break;
   }
@@ -2591,20 +2954,19 @@ function bypassWaypointForUnit(state, unit, blocker, goalX, goalY) {
   const fy = dy / len;
   const px = -fy;
   const py = fx;
-  const forward = UNIT_SEPARATION_RADIUS * 2 + 12;
+  // Near waypoints only — far flank hops read as teleports even when walked.
+  const forward = UNIT_SEPARATION_RADIUS * 1.35;
   const laterals = [
     UNIT_SEPARATION_RADIUS * 0.55,
     UNIT_SEPARATION_RADIUS * 0.95,
-    UNIT_SEPARATION_RADIUS * 1.35,
-    UNIT_SEPARATION_RADIUS * 1.9,
+    UNIT_SEPARATION_RADIUS * 1.25,
   ];
   const candidates = [
     { x: blocker.x + fx * forward, y: blocker.y + fy * forward },
-    { x: blocker.x + fx * forward * 1.45, y: blocker.y + fy * forward * 1.45 },
   ];
   for (const lat of laterals) {
     for (const side of [1, -1]) {
-      for (const along of [0.15, 0.65, 1.15, 1.6]) {
+      for (const along of [0.2, 0.7, 1.15]) {
         candidates.push({
           x: blocker.x + fx * forward * along + px * lat * side,
           y: blocker.y + fy * forward * along + py * lat * side,
@@ -2613,11 +2975,12 @@ function bypassWaypointForUnit(state, unit, blocker, goalX, goalY) {
     }
   }
   const curGoalDist = Math.hypot(goalX - unit.x, goalY - unit.y);
+  const maxHop = UNIT_SEPARATION_RADIUS * 2.4;
   let best = null;
   let bestScore = Infinity;
   for (const c of candidates) {
     const hop = Math.hypot(c.x - unit.x, c.y - unit.y);
-    if (hop < UNIT_RADIUS * 2) continue;
+    if (hop < UNIT_RADIUS * 2 || hop > maxHop) continue;
     if (!pointHasPathClearance(state, unit, c.x, c.y, PATH_CLEARANCE_PAD)) continue;
     if (unitOverlapsOthersAt(state, unit, c.x, c.y)) continue;
     const via = Math.hypot(goalX - c.x, goalY - c.y);
@@ -2638,10 +3001,16 @@ function bypassWaypointForUnit(state, unit, blocker, goalX, goalY) {
 /**
  * De-overlap same-layer units without bowling the front rank down the lane.
  * Lateral (Y) split is shared; along-march (X) displacement hits only the rear body.
+ * Per-unit displacement this call is capped to moveSpeed*dt.
  */
-export function separateUnits(state) {
+export function separateUnits(state, dt = 0.05) {
   const units = state.units.filter((u) => u.hp > 0);
   const minDist = UNIT_SEPARATION_RADIUS * 2 + 3;
+  const budget = new Map();
+  for (const u of units) {
+    const sp = Number(effectiveUnitStats(state, u).moveSpeed) || 0;
+    budget.set(u.id, Math.max(0, sp * dt));
+  }
   for (let iter = 0; iter < 3; iter++) {
     const index = createUnitSpatialIndex(units);
     for (const a of units) {
@@ -2666,15 +3035,33 @@ export function separateUnits(state) {
         const pushB = bLocked ? 0 : aLocked ? 1 : 0.5;
         // Lateral only — along-lane shove is forbidden (hard bodies). Movers
         // yield in resolveUnitOutOfUnits instead of bowling the front rank.
-        const ySep = (Math.abs(uy) > 0.05 ? uy : steerSide(a.id)) * overlap;
-        a.y -= ySep * pushA;
-        b.y += ySep * pushB;
+        const dirY = Math.abs(uy) > 0.05 ? uy : steerSide(a.id);
+        let ySep = dirY * overlap;
+        const aBudget = budget.get(a.id) ?? 0;
+        const bBudget = budget.get(b.id) ?? 0;
+        const wantA = Math.abs(ySep * pushA);
+        const wantB = Math.abs(ySep * pushB);
+        const useA = Math.min(wantA, aBudget);
+        const useB = Math.min(wantB, bBudget);
+        if (wantA > 1e-6) a.y -= Math.sign(ySep * pushA || dirY) * useA;
+        if (wantB > 1e-6) b.y += Math.sign(ySep * pushB || dirY) * useB;
+        budget.set(a.id, aBudget - useA);
+        budget.set(b.id, bBudget - useB);
         index.update(a);
         index.update(b);
       }
     }
     for (const u of units) {
-      if (!isStunned(u)) resolveUnitOutOfSolids(state, u);
+      if (!isStunned(u)) {
+        const left = budget.get(u.id) ?? 0;
+        if (left > 0) {
+          const beforeX = u.x;
+          const beforeY = u.y;
+          resolveUnitOutOfSolids(state, u, left);
+          const used = Math.hypot(u.x - beforeX, u.y - beforeY);
+          budget.set(u.id, Math.max(0, left - used));
+        }
+      }
       index.update(u);
     }
   }
@@ -3194,9 +3581,22 @@ export const CROSS_LANE_ACQUIRE = 400;
 /** How far a unit may keep a lock after leaving pure sight (anti-flicker leash). */
 const SIGHT_LEASH = 1.25;
 
-/** Weapon / attack range — only this gates dealing damage / firing. */
+/** Weapon / attack range — authored edge reach (before body radii). */
 export function effectiveRange(stats, _mapWidth) {
   return Math.max(80, (stats.range ?? 90) * COMBAT_RANGE_SCALE);
+}
+
+/**
+ * Center-to-center distance at which a weapon can hit.
+ * Unit targets: add half a body radius so authored melee still lands near
+ * icon contact without standing a full sep apart. Buildings/castles already
+ * use nearest-edge distance → no body pad.
+ */
+export function weaponReach(attackRange, targetType = "unit") {
+  if (targetType === "unit") {
+    return attackRange + UNIT_SEPARATION_RADIUS * 0.5;
+  }
+  return attackRange;
 }
 
 /**
@@ -3339,6 +3739,11 @@ function targetStillValid(state, attacker, attackerStats, target) {
   if (target.type === "castle") {
     if (!attackerStats.canAttackGround) return false;
     if (state[target.side].castleHp <= 0) return false;
+    // Siege approach: keep the keep locked without depending on attack-reveal
+    // flashes (those used to drop + re-acquire the castle in sync with staff fire).
+    if (inEnemyCastleApproach(state, attacker)) {
+      return true;
+    }
     const aim = nearestPointOnCastle(state, target.side, attacker.x, attacker.y);
     if (!sideCanSeePoint(state, attacker.side, aim.x, aim.y)) return false;
     return distToCastle(state, target.side, attacker.x, attacker.y) <= Math.max(leash, 120);
@@ -3507,10 +3912,14 @@ export function pickTarget(state, unit, stats) {
   if (state[enemySide].castleHp > 0) {
     const cd = distToCastle(state, enemySide, unit.x, unit.y);
     const castleAim = nearestPointOnCastle(state, enemySide, unit.x, unit.y);
-    if (
-      (cd <= sight || inEnemyCastleApproach(state, unit)) &&
-      sideCanSeePoint(state, unit.side, castleAim.x, castleAim.y)
-    ) {
+    // Inside the enemy base strip, the keep is always a valid siege objective —
+    // do not wait for a FoW attack-reveal flash from castle staff. That flash
+    // made every unit on both lanes acquire the castle on the same tick and
+    // briefly bounce backward in the resulting pile-up.
+    const inApproach = inEnemyCastleApproach(state, unit);
+    const seeKeep =
+      inApproach || sideCanSeePoint(state, unit.side, castleAim.x, castleAim.y);
+    if ((cd <= sight || inApproach) && seeKeep) {
       structureCandidates.push({ type: "castle", side: enemySide, dist: cd, rank: 2 });
     }
   }
@@ -10208,6 +10617,7 @@ function tryBuildingRevealOnHit(state, building, x, y) {
 export function tick(state, dt) {
   if (state.phase !== "playing") return;
   const clamped = Math.min(dt, 0.05);
+  state.tickIndex = (state.tickIndex ?? 0) + 1;
   rebuildUnitIndex(state);
   state.effectiveStatsCache = new Map();
   tickRevealAreas(state, clamped);
@@ -10339,7 +10749,18 @@ export function tick(state, dt) {
 
   rebuildUnitIndex(state);
   state.effectiveStatsCache.clear();
-  for (const unit of state.units) {
+  // Warm shared nav obstacle cache once; throttle A* only during this pass.
+  // Stalled / orbiting chasers run first so they claim the search budget.
+  state._navBudgetActive = true;
+  ensureNavObstacleCache(state);
+  const movers = state.units
+    .map((u, i) => {
+      u._navOrder = i;
+      return u;
+    })
+    .filter((u) => u.hp > 0)
+    .sort(compareNavUrgency);
+  for (const unit of movers) {
     if (unit.hp <= 0) continue;
     if (unit.justRevived) {
       delete unit.justRevived;
@@ -10385,6 +10806,15 @@ export function tick(state, dt) {
       target = pickTarget(state, unit, stats);
       unit.target = target;
     }
+    if (!target) {
+      clearUnitEngagement(unit);
+    } else if (
+      target.type !== "unit" ||
+      unit.engagementTargetId !== target.id
+    ) {
+      // Drop stale ring claim when focus leaves the unit ring.
+      if (target.type !== "unit") clearUnitEngagement(unit);
+    }
 
     // Support cast (or armed support windup) this think → skip AA so healers
     // actually deliver heals/buffs instead of weaving pointless swings.
@@ -10411,14 +10841,25 @@ export function tick(state, dt) {
       const pos = resolveTargetPos(state, target, unit);
       if (!pos) {
         unit.target = null;
+        clearUnitEngagement(unit);
         continue;
       }
       const d = distanceToTarget(state, unit, target, pos);
-      if (d <= attackRange) {
+      const reach = weaponReach(attackRange, target.type);
+      // Hysteresis: once swinging, keep the lock a bit past the edge so
+      // separation / icon padding cannot twitch chase↔attack every frame.
+      const holdReach =
+        unit.pathPhase === "attack"
+          ? reach + UNIT_SEPARATION_RADIUS * 0.2
+          : reach;
+      if (d <= holdReach) {
         // Anchored while swinging / holding range — separation must not shove us.
         unit.heldPosition = true;
         unit.pathPhase = "attack";
-        if (unit.attackTimer <= 0) {
+        unit.navPath = null;
+        unit.pathBypass = null;
+        unit.navOrbitTries = 0;
+        if (unit.attackTimer <= 0 && d <= reach) {
           const suicide = suicideAbility(stats);
           if (suicide) {
             triggerSuicide(state, unit, suicide);
@@ -10433,7 +10874,7 @@ export function tick(state, dt) {
               attackStats,
               target,
               pos,
-              attackRange,
+              reach,
             )) {
               fireAttack(state, unit, unit.side, attackStats, extra.target, extra.aim);
             }
@@ -10442,9 +10883,31 @@ export function tick(state, dt) {
           // Retarget happens at the start of the next tick (nearest unit / tower).
         }
       } else {
-        // In sight but out of weapon range → walk toward the target.
+        // In sight but out of weapon range → walk toward engagement slot
+        // (unit targets) or the structure aim point.
         unit.pathPhase = "chase";
-        moveUnitToward(state, unit, stats, pos.x, pos.y, clamped);
+        let moveX = pos.x;
+        let moveY = pos.y;
+        if (target.type === "unit") {
+          const foe = indexedUnit(state, target.id);
+          if (foe) {
+            const slot = engagementGoal(
+              state,
+              unit,
+              foe,
+              reach,
+              UNIT_SEPARATION_RADIUS,
+              {
+                lineClear: (x, y) => !chaseLineBlocked(state, unit, x, y),
+              },
+            );
+            moveX = slot.x;
+            moveY = slot.y;
+          }
+        } else {
+          clearUnitEngagement(unit);
+        }
+        moveUnitToward(state, unit, stats, moveX, moveY, clamped);
       }
     } else {
       // No target → castle-forward flow with soft lane attraction.
@@ -10453,8 +10916,9 @@ export function tick(state, dt) {
       marchWithFlow(state, unit, paced ?? stats, clamped);
     }
   }
+  state._navBudgetActive = false;
 
-  separateUnits(state);
+  separateUnits(state, clamped);
   tickProjectiles(state, clamped);
   tickFx(state, clamped);
   tickCorpses(state, clamped);
@@ -10506,26 +10970,24 @@ function tickCastleDefenders(state, side, dt) {
     if (defender.attackTimer > 0) continue;
 
     const range = effectiveRange(def, state.map.width);
-    const castle = castleRect(state, side);
-    const centerX = castle.x + castle.w / 2;
-    const centerY = castle.y + castle.h / 2;
-    const searchRadius = range + Math.hypot(castle.w, castle.h) / 2;
-    const foes = nearbyUnits(state, centerX, centerY, searchRadius).filter((u) => {
+    // Each socket aims like its own tower: range + priority from the muzzle.
+    const muzzle = castleTurretPos(state, side, defender.slot);
+    const foes = nearbyUnits(state, muzzle.x, muzzle.y, range).filter((u) => {
       if (u.side === side || u.hp <= 0) return false;
       if (isInvulnerable(unitStats(state, u))) return false;
       if (!sideCanSeePoint(state, side, u.x, u.y)) return false;
       const air = isAirUnit(state, u);
       if (air && !def.canAttackAir) return false;
       if (!air && !def.canAttackGround) return false;
-      return distToCastle(state, side, u.x, u.y) <= range;
+      return Math.hypot(u.x - muzzle.x, u.y - muzzle.y) <= range;
     });
     if (!foes.length) continue;
     foes.sort(
       (a, b) =>
-        distToCastle(state, side, a.x, a.y) - distToCastle(state, side, b.x, b.y),
+        Math.hypot(a.x - muzzle.x, a.y - muzzle.y) -
+        Math.hypot(b.x - muzzle.x, b.y - muzzle.y),
     );
     const targetUnit = foes[0];
-    const muzzle = castleTurretPos(state, side, defender.slot);
     const aim = { x: targetUnit.x, y: targetUnit.y };
     const target = { type: "unit", id: targetUnit.id };
     const profile = projectileProfile(def, worldScale(state.map?.width));

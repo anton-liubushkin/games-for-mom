@@ -2,6 +2,7 @@ import {
   freeBuildingAnchors,
   tryPlaceBuilding,
   tryRecruitCastleDefender,
+  castleItemCost,
   castleMaxDefenders,
   tryUpgradeBuilding,
 } from "./game.js";
@@ -601,15 +602,15 @@ export function aiTryUpgrade(state, personality, rng = state.rng, side = "ai") {
   return null;
 }
 
-/** Garrison more castle defenders when pressured or when rich. */
+/** Buy castle socket items when pressured or when the economy can spare them. */
 export function aiTryCastleRecruit(state, rng = state.rng) {
   const team = state.ai;
   const max = castleMaxDefenders(state);
   if (team.castleDefenders.length >= max) return null;
 
   const producers = producerCount(state, "ai");
-  // Never drain the opening bank into garrison before the economy exists.
-  if (producers < 1) return null;
+  // Blast Staff costs gold+lumber — never drain the opening bank before a line exists.
+  if (producers < 2) return null;
 
   const castle = state.map.aiCastle;
   const cx = castle.x + castle.w / 2;
@@ -621,26 +622,24 @@ export function aiTryCastleRecruit(state, rng = state.rng) {
       Math.hypot(u.x - cx, u.y - cy) < 280,
   );
 
-  const archerCost = Number(state.castleDefense.types.archer?.gold) || 90;
+  const staff = state.castleDefense.types.blast_staff;
+  if (!staff) return null;
+  const cost = castleItemCost(state, "ai", "blast_staff");
+  if (!cost) return null;
   const reserve = cheapestProducerGold(state);
-  if (!enemiesNear && team.eco.gold < reserve + archerCost) return null;
-
-  const earlyCap = producers < 2 ? 1 : producers < 3 ? 2 : max;
-  const underCap = team.castleDefenders.length < earlyCap;
-  if (!(underCap || enemiesNear || rng() < 0.18)) return null;
-
-  const preferMage =
-    team.castleDefenders.length >= 2 &&
-    canAfford(team.eco, state.castleDefense.types.mage) &&
-    rng() < 0.35;
-  const typeId = preferMage ? "mage" : "archer";
-  const res = tryRecruitCastleDefender(state, "ai", typeId);
-  if (res.ok) return typeId;
-  if (typeId === "mage") {
-    const fallback = tryRecruitCastleDefender(state, "ai", "archer");
-    return fallback.ok ? "archer" : null;
+  // Keep upgrade/producer headroom; lumber shops must not starve the tech line.
+  if (!enemiesNear && team.eco.gold < reserve + cost.gold * 2) return null;
+  if (!enemiesNear && cost.lumber > 0 && team.eco.lumber < cost.lumber + reserve) {
+    return null;
   }
-  return null;
+  if (!canAfford(team.eco, cost)) return null;
+
+  const earlyCap = producers < 3 ? 1 : producers < 4 ? 2 : max;
+  const underCap = team.castleDefenders.length < earlyCap;
+  if (!(underCap || enemiesNear || rng() < 0.12)) return null;
+
+  const res = tryRecruitCastleDefender(state, "ai", "blast_staff");
+  return res.ok ? "blast_staff" : null;
 }
 
 function preferredLaneFor(state, personality, enemyArmor, rng) {

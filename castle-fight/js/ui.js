@@ -5,6 +5,7 @@ import { canAfford } from "./engine/economy.js";
 import {
   buildingProductionToggleReason,
   buildingUpgradeReason,
+  castleItemCost,
 } from "./engine/game.js";
 import {
   buildingTooltipHtml,
@@ -408,19 +409,33 @@ export function createUi(handlers) {
 
     const max = state.castleDefense.maxDefenders;
     const n = state.player.castleDefenders.length;
-    const archers = state.player.castleDefenders.filter((d) => d.typeId === "archer").length;
-    const mages = state.player.castleDefenders.filter((d) => d.typeId === "mage").length;
-    castleCount.textContent = `${n} / ${max} (лучников: ${archers}, магов: ${mages})`;
+    const slot = state.selectedCastleSlot ?? 0;
+    const occupied = state.player.castleDefenders.some((d) => d.slot === slot);
+    const occupant = state.player.castleDefenders.find((d) => d.slot === slot);
+    const occName = occupant
+      ? state.castleDefense.types[occupant.typeId]?.name ?? occupant.typeId
+      : "пусто";
+    castleCount.textContent = `ячейка ${slot + 1} · ${occName} · ${n} / ${max}`;
 
     const eco = state.player.eco;
-    const full = n >= max;
     for (const btn of castlePanel.querySelectorAll("[data-defender-type]")) {
       const typeId = btn.dataset.defenderType;
       const def = state.castleDefense.types[typeId];
       if (!def) continue;
-      btn.disabled = full || eco.gold < def.gold;
+      const cost = castleItemCost(state, "player", typeId) ?? {
+        gold: Number(def.gold) || 0,
+        lumber: 0,
+      };
+      const canBuy =
+        !occupied && n < max && canAfford(eco, cost);
+      btn.disabled = !canBuy;
       const costEl = btn.querySelector(".cost");
-      if (costEl) costEl.textContent = `${def.gold}з`;
+      if (costEl) {
+        costEl.textContent =
+          cost.lumber > 0
+            ? `${cost.gold}з / ${cost.lumber}д`
+            : `${cost.gold}з`;
+      }
       let img = btn.querySelector("img.build-icon");
       if (!img && def.icon) {
         img = document.createElement("img");

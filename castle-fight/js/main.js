@@ -8,7 +8,7 @@ import {
   canPlaceBuildingFootprint,
   placementAnchorFromWorld,
   pointerInBuildZone,
-  hitTestCastle,
+  hitTestCastleSlot,
   openCastlePanel,
   closeCastlePanel,
   tryRecruitCastleDefender,
@@ -76,7 +76,8 @@ const ui = createUi({
   },
   onRecruitDefender: (typeId) => {
     if (!state || state.phase !== "playing") return;
-    tryRecruitCastleDefender(state, "player", typeId);
+    const slot = state.selectedCastleSlot;
+    tryRecruitCastleDefender(state, "player", typeId, slot);
     ui.updateHud(state);
   },
   onCloseCastlePanel: () => {
@@ -368,10 +369,11 @@ function bindInput() {
     const { x, y } = canvasCoords(ev);
     if (ev.button === 2) return;
 
-    if (hitTestCastle(state, "player", x, y)) {
+    const castleSlot = hitTestCastleSlot(state, "player", x, y);
+    if (castleSlot != null) {
       cancelPlacement(state);
       ghostCell = null;
-      openCastlePanel(state);
+      openCastlePanel(state, castleSlot);
       ui.updateHud(state);
       return;
     }
